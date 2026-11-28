@@ -285,6 +285,7 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
       else refresh(room);
     },
     pullRoom: pull,
+    refreshWallet: wallet.refresh,
     ...remoteRoomSync(sync, deps.preview ?? [], deps.roomIds), // refreshOpenRoom · syncRooms
   };
   return {
