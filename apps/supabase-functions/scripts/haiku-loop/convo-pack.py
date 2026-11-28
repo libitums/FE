@@ -11,7 +11,8 @@ arms = sys.argv[sys.argv.index("--arms") + 1].split(",") if "--arms" in sys.argv
     d for d in os.listdir(base) if d not in ("prompts", "judge") and os.path.isdir(os.path.join(base, d)))
 _d = os.path.dirname(os.path.abspath(__file__))
 personas = {**json.load(open(os.path.join(_d, "data/personas.json"))), **json.load(open(os.path.join(_d, "data/personas-holdout.json"))),
-            **json.load(open(os.path.join(_d, "data/personas-speech.json")))}
+            **json.load(open(os.path.join(_d, "data/personas-speech.json"))),
+            **json.load(open(os.path.join(_d, "data/personas-photo.json")))}
 
 def card(p):
     rows = [f"Name: {p.get('name')} ({p.get('age','')})", f"Job: {p.get('job','')}", f"Role: {p.get('role','')}",
@@ -24,14 +25,30 @@ def card(p):
         rows.append("Romance: not a romance character — must laugh off flirting kindly and move on, never flirt back.")
     return "\n".join(rows)
 
+# --turns N: 학습자가 N턴을 넘겨 보냈으면 N번째 학습자 말의 답까지만 싣는다(설정끼리 같은 길이로).
+max_turns = int(sys.argv[sys.argv.index("--turns") + 1]) if "--turns" in sys.argv else 0
+
 def transcript(conv):
     name = conv["persona"]["name"]
     out = []
-    for e in conv["history"]:
+    # 스냅샷(ADR-0215): 학습자가 사진 버튼을 누른 자리 — 그 캐릭터 말 바로 뒤에 앱 줄로 보인다.
+    shots = {}
+    for p in conv.get("photos", []):
+        pr = p.get("prompt") or {}
+        shots.setdefault(p["at"], []).append(
+            f"[앱: 학습자가 위 말을 사진으로 만듦 — 그림: {pr.get('action')} — {pr.get('setting')}]" if p["status"] == "complete"
+            else "[앱: 학습자가 위 말을 사진으로 만들려 했지만 실패 — 학습자에게 그림이 보이지 않음]")
+    users = 0
+    for i, e in enumerate(conv["history"]):
+        if e["role"] == "user":
+            users += 1
+            if max_turns and users > max_turns:
+                break
         if e["role"] == "user":
             out.append(f"학습자: {e['text']}")
         else:
             out.append("\n".join(f"{name}: " + (f"({s['text']})" if s["kind"] == "action" else s["text"]) for s in e["segments"]))
+            out += shots.get(i, [])
     return "\n".join(out)
 
 rng = random.Random(20261128)

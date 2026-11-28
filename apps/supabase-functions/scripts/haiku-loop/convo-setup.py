@@ -46,7 +46,8 @@ for arm in arms:
         workdir = os.path.dirname(os.path.dirname(os.path.dirname(runner)))
         text = (template.replace("{TURNS}", turns).replace("{CONV}", conv).replace("{WORKDIR}", workdir)
                 .replace("scripts/haiku-loop/run turn", runner + " turn")
-                .replace("{PERSONA}", f"{p['persona']}\n\n대본 비트(턴 번호 즈음): {p['beats']}\n\n상대 캐릭터: {character} (첫 인사는 대화 파일에 있음)") + real)
+                .replace("{PERSONA}", f"{p['persona']}\n\n대본 비트(턴 번호 즈음): {p['beats']}\n\n상대 캐릭터: {character} (첫 인사는 대화 파일에 있음)") + real
+                ).replace("{RUNNER}", runner)  # 페르소나 글 안의 실행기(사진 버튼 — data/personas-photo.json)
         path = os.path.abspath(os.path.join(run, "convo/prompts", f"{arm}__{cid}.md"))
         open(path, "w").write(text)
         made.append(path)

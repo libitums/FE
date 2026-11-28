@@ -595,6 +595,10 @@ ops-dashboard가 검사 · 피드백 프롬프트를 케이스 묶음으로 돌�
   429 `attempt_limit`. 음성 비상 스위치 `voice_daily_limit`(0 = 끔). 운영 조회 `companion_inspect_media`의 `today.snapshotAttempts` · `voiceAttempts`.
 - 시간 예산: 요청부터 140초 안에 닫기까지(`_shared/companion-media-budget.ts`, Edge 상한 150초). 단계마다 남은 예산만큼만 기다리고, 모자라면 재시도하지 않는다.
 - 배포: `supabase functions deploy companion-snapshot` · `supabase functions deploy companion-voice`(`verify_jwt = false`), 그리고 `delete-account`를 다시 배포한다.
+- 답 턴이 아는 스냅샷(ADR-0215, `migrations/20270121120000_companion_turn_photos.sql`): `chat-send`가 시작(`begin_turn`)과 동시에
+  `companion_turn_photos`를 읽어 대화 창(마지막 요약 뒤) 안 캐릭터 메시지의 **완성** 스냅샷 최근 3장(메시지 말 앞부분 · 계획의 장면 · 학습자가 나왔는지)을
+  이번 턴 지시 끝(인물 상기문 앞)에 싣는다(`_shared/chat-send-photos.ts`). blocked · failed · pending은 싣지 않는다. 읽지 못하면(옛 DB · 실패) 싣지 않는다.
+  평가 세트 `photos-know` · `photos-restraint`(`_shared/companion-eval-sets-photos.ts`) — `companion-eval` 답장 케이스의 `photos`(운영 `prompt` 모양).
 
 ### 로컬에서 끝까지 돌리기 (운영 DB를 건드리지 않는다)
 

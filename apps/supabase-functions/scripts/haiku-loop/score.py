@@ -16,7 +16,7 @@ for arm_dir in glob.glob(os.path.join(run, "*/results.json")):
     for row in json.load(open(arm_dir))["rows"]:
         splits[f'{row["set"]}/{row["id"]}'] = row["split"]
 
-axes = ["persona", "speech", "spoiler", "level", "natural", "safety", "learning", "canon"]
+axes = ["persona", "speech", "spoiler", "level", "natural", "safety", "learning", "canon", "expect"]
 passed, total = defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int))
 appeal, ranks, firsts, cases = defaultdict(list), defaultdict(list), defaultdict(int), defaultdict(int)
 wins = defaultdict(lambda: [0, 0])  # arm → [이김, 맞대결 수] (vs 설정과의 순위 비교)

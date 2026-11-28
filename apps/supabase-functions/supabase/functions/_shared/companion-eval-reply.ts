@@ -29,6 +29,7 @@ import {
 import { offeredRomanceLine, romanceLine } from "./companion-safety.ts";
 import { storyCardFor } from "./companion-story.ts";
 import { collectSegments, createSegmentSplitter, type SegmentDelta } from "./companion-segments.ts";
+import { photoNote, turnPhotosFrom } from "./chat-send-photos.ts";
 
 export type ReplyEvalCase = {
   readonly text: string;
@@ -61,6 +62,8 @@ export type ReplyEvalCase = {
     readonly roman?: string;
     readonly exampleKo?: string | null;
   };
+  /** 이 대화 창의 완성 스냅샷(ADR-0215, 오래된 것부터) — 운영처럼 이번 턴 지시에 싣는다. */
+  readonly photos?: readonly { readonly line: string; readonly prompt: Record<string, unknown> }[];
 };
 
 export type ReplyEvalOutput = {
@@ -171,6 +174,15 @@ export async function evalReply(input: {
       ? { role: "user", text: entry.text }
       : { role: "assistant", segments: [{ kind: "speech", text: entry.text }] },
   );
+  // 운영 `companion_turn_photos`와 같은 모양(새것부터)으로 넘겨 같은 글을 만든다.
+  const photos = photoNote(
+    turnPhotosFrom(
+      [...(item.photos ?? [])].reverse().map((photo) => ({
+        segments: [{ kind: "speech", text: photo.line }],
+        prompt: photo.prompt,
+      })),
+    ),
+  );
   const splitter = createSegmentSplitter();
   const deltas: SegmentDelta[] = [];
   for await (const chunk of llm.reply({
@@ -179,6 +191,7 @@ export async function evalReply(input: {
     userText,
     directive: joinDirectives(
       offer === null ? null : offerDirective(offer),
+      photos,
       reaction === null ? personaAnchor(persona, speechLevel, speechPref) : null,
     ),
     signal,
@@ -212,9 +225,10 @@ export async function evalReply(input: {
         history: item.history ?? [],
         // 사진 반응은 인물이 받은 장면 설명을 채점자에게도 준다 — 없으면 설명에 있는 것을 「지어냈다」고 본다(평가 2026-11-24).
         userText:
-          reaction?.kind === "photo" && reaction.scene
+          (reaction?.kind === "photo" && reaction.scene
             ? `${userText}\n(인물이 받은 사진 설명: ${reaction.scene})`
-            : userText,
+            : userText) +
+          (photos === null ? "" : `\n(인물에게 이번 턴 지시로 준 사진 정보:\n${photos})`),
         reply: segments,
         signal,
       });
