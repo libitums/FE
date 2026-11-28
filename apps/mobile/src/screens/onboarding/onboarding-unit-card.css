@@ -47,3 +47,13 @@
   line-height: var(--libitum-typography-caption-line-height);
   letter-spacing: var(--libitum-typography-caption-letter-spacing);
 }
+
+/* 큰 글자(배율 1.5 이상): 카드 영역이 최소 높이만 받고 내용만큼 자라므로, 카드 사슬이 `flex-basis: auto`로 표식 ·
+   제목 · 메타의 높이를 재고 줄지 않습니다(QA-U5 — 0 기준이면 내용이 카드 밖으로 넘칩니다). */
+.onboarding-screen-large .onboarding-screen-unit-area,
+.onboarding-screen-large .onboarding-screen-unit-area .ui-lynx-card,
+.onboarding-screen-large .onboarding-screen-unit-area .ui-lynx-card-regions,
+.onboarding-screen-large .onboarding-screen-unit-area .ui-lynx-card-content,
+.onboarding-screen-large .onboarding-screen-unit {
+  flex: 1 0 auto;
+}

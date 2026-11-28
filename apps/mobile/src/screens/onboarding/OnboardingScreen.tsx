@@ -9,6 +9,7 @@ import { PageIndicator } from "@libitums/ui-lynx/page-indicator";
 import { playSound } from "../../lib/sound-effects";
 import { useUiCopy } from "../../lib/ui-copy";
 import { useScreenBack } from "../../lib/use-back-handler";
+import { useLargeText } from "../../lib/use-large-text";
 import { layoutHeightFrom } from "../learning/learning-shell.contract";
 
 import {
@@ -64,6 +65,9 @@ export function OnboardingScreen({ onComplete, onEvent }: OnboardingScreenProps)
   const [viewport, setViewport] = useState<number | undefined>(undefined);
   const [textHeight, setTextHeight] = useState<number | undefined>(undefined);
   const stageHeight = onboardingStageHeight({ viewport, text: textHeight });
+  // 큰 글자(배율 1.5 이상)에서는 카드 영역이 그 높이를 하한으로만 받고 카드 내용만큼 자랍니다 — 고정 높이 안에서 카드
+  // 글자가 서로 덮였습니다(QA-U5, 배율 2). 넘친 만큼은 스크롤 영역이 받습니다.
+  const large = useLargeText();
 
   const handleViewportLayout = (event: unknown) => {
     "background only";
@@ -143,7 +147,11 @@ export function OnboardingScreen({ onComplete, onEvent }: OnboardingScreenProps)
   }
 
   return (
-    <view className="onboarding-screen" data-testid="onboarding-screen" data-step={step}>
+    <view
+      className={large ? "onboarding-screen onboarding-screen-large" : "onboarding-screen"}
+      data-testid="onboarding-screen"
+      data-step={step}
+    >
       {/* 좌상단 뒤로 버튼은 두지 않습니다(사용자 결정 2026-11-19 — 밀기 · 자동 넘김으로 충분). 돌아가기는
           오른쪽으로 밀기와 시스템 뒤로가기가 맡습니다. 행 높이는 위 여백으로 남겨 레이아웃을 바꾸지 않습니다. */}
       <view className="onboarding-screen-header" data-testid="onboarding-screen-header" />
@@ -170,7 +178,7 @@ export function OnboardingScreen({ onComplete, onEvent }: OnboardingScreenProps)
           <view
             className="onboarding-screen-stage"
             data-testid="onboarding-screen-stage"
-            style={{ height: `${stageHeight}px` }}
+            style={large ? { minHeight: `${stageHeight}px` } : { height: `${stageHeight}px` }}
           >
             {step === 2 ? (
               <OnboardingUnitCard />
