@@ -90,9 +90,11 @@ const NEXT_FRAME_MS = 16;
  * 단추를 찾아 헤매지 않게 합니다. 저절로 넘기는 걸음은 옮기지 않습니다.
  */
 export function useFocusShellAction(waiting: LearningShellProps["advance"]): void {
+  // 기다림에 들어서는 순간에만 옮깁니다 — 걸음 객체가 렌더마다 새로 와도 초점을 다시 당기지 않습니다.
+  const entered = waiting !== undefined;
   useEffect(() => {
-    if (waiting === undefined) return;
+    if (!entered) return;
     const handle = setTimeout(() => focusAccessibilityElement(SHELL_ACTION_ID), NEXT_FRAME_MS);
     return () => clearTimeout(handle);
-  }, [waiting]);
+  }, [entered]);
 }

@@ -75,3 +75,15 @@ test("[SW3] 기다리는 걸음이 서면 다음 프레임에 스크린리더 �
   });
   expect(focused).toEqual(["learning-shell-action"]);
 });
+
+test("[SW4] 기다리는 동안 걸음 객체가 새로 와도 초점을 다시 당기지 않는다", () => {
+  const view = render(shell({ advance: { label: "Continue", run: () => {}, delayMs: null } }));
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
+  view.rerender(shell({ advance: { label: "Continue", run: () => {}, delayMs: null } }));
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
+  expect(focused).toEqual(["learning-shell-action"]);
+});
