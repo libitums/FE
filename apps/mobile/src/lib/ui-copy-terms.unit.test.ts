@@ -21,6 +21,8 @@ const CANDIDATES: readonly unknown[] = [
   "no-coins",
   "blocked",
   "failed",
+  // 객체를 받는 함수(가입 보상 무제한 끝 시각 `WelcomeGiftEnd` 등)도 글을 내도록.
+  { day: "today", hours: 12, minutes: 0 },
 ];
 
 type Leaf = { readonly path: string; readonly value: string };

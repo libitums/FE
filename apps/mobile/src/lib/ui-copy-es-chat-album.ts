@@ -56,7 +56,7 @@ export const messengerChatAlbumEs: ChatAlbumCopy = {
   recordBody: (name) => `${name} volverá a decir esta frase en una nueva toma.`,
   confirmRedraw: (price) => `Redibujar por ${price} monedas`,
   confirmRecord: (price) => `Grabar por ${price} monedas`,
-  balance: (coins) => `Tienes ${coins} monedas`,
+  balance: (coins) => `Tienes ${coins} ${coins === 1 ? "moneda" : "monedas"}`,
   getCoins: "Conseguir monedas",
   cancel: "Cancelar",
   refused: (notice, media, name) => {
