@@ -1,6 +1,11 @@
 import { expect, test, vi } from "vitest";
 
-import { companionL1Sync } from "./companion-l1-sync";
+import {
+  companionL1Sync,
+  resyncCompanionL1,
+  startCompanionL1Sync,
+  stopCompanionL1Sync,
+} from "./companion-l1-sync";
 
 // `unit` 계층(L1-U1 ~ U4, 2026-11-17): 서버 방은 앱 화면 언어를 학습자 언어(L1)로 서버 프로필에 맞춘다 — 번역 · 교정 설명 · 추천
 // 답변 뜻이 그 언어로 온다. 시작할 때 한 번, 화면 언어를 바꿀 때마다. 같은 언어는 다시 보내지 않는다.
@@ -49,9 +54,51 @@ test("L1-U4 프로필 포트가 없으면(가짜 방 · 옛 원격) 아무것도
   const s = setup("vi");
   const none = companionL1Sync(undefined, s.current, s.subscribe);
   expect(s.listeners.size).toBe(0);
-  none();
-  const stop = companionL1Sync({ syncL1: s.syncL1 }, s.current, s.subscribe);
+  none.stop();
+  none.resync();
+  const sync = companionL1Sync({ syncL1: s.syncL1 }, s.current, s.subscribe);
   expect(s.listeners.size).toBe(1);
-  stop();
+  sync.stop();
+  expect(s.listeners.size).toBe(0);
+});
+
+// L1-U5 ~ U7(QA R-1, 2026-11-28): 서버 l1은 계정에 하나라 다른 기기가 바꿀 수 있다 — 방에 들어갈 때 · 앱이 앞으로 올 때 같은 언어도
+// 다시 맞춘다(서버 값과 같으면 `syncL1`이 쓰지 않는다). 같은 언어가 아직 가는 중이면 겹쳐 보내지 않는다.
+
+const settle = async () => {
+  for (let i = 0; i < 4; i += 1) await Promise.resolve();
+};
+
+test("L1-U5 다시 맞추기는 이미 보낸 같은 언어도 다시 보낸다", async () => {
+  const s = setup("vi");
+  const sync = companionL1Sync({ syncL1: s.syncL1 }, s.current, s.subscribe);
+  await settle();
+  sync.resync();
+  expect(s.syncL1.mock.calls.map(([l1]) => l1)).toEqual(["vi", "vi"]);
+});
+
+test("L1-U6 같은 언어가 아직 가는 중이면 다시 맞추기를 겹쳐 보내지 않고, 끝난 뒤에는 보낸다", async () => {
+  const s = setup("vi");
+  let finish: (ok: boolean) => void = () => undefined;
+  s.syncL1.mockImplementationOnce(() => new Promise<boolean>((resolve) => (finish = resolve)));
+  const sync = companionL1Sync({ syncL1: s.syncL1 }, s.current, s.subscribe);
+  sync.resync();
+  expect(s.syncL1).toHaveBeenCalledTimes(1);
+  finish(true);
+  await settle();
+  sync.resync();
+  expect(s.syncL1).toHaveBeenCalledTimes(2);
+});
+
+test("L1-U7 지금 출처의 맞추기를 바깥(방 들어감 · 앞으로 옴)에서 다시 부르고, 멈추면 부르지 않는다", async () => {
+  const s = setup("ja");
+  startCompanionL1Sync({ syncL1: s.syncL1 }, s.current, s.subscribe);
+  await settle();
+  resyncCompanionL1();
+  expect(s.syncL1.mock.calls.map(([l1]) => l1)).toEqual(["ja", "ja"]);
+  stopCompanionL1Sync();
+  await settle();
+  resyncCompanionL1();
+  expect(s.syncL1).toHaveBeenCalledTimes(2);
   expect(s.listeners.size).toBe(0);
 });

@@ -17,3 +17,14 @@ export function fontScaleFrom(globalProps: unknown): number | null {
 export function viewportWidthFrom(globalProps: unknown): number | null {
   return positiveNumberAt(globalProps, "viewportWidth");
 }
+
+/**
+ * 이 배율부터 큰 글자 배치(옆으로 늘어선 것을 접어 아래로 쌓기)를 씁니다. Android 시스템 글꼴의 1.5 · 1.8 · 2.0단과
+ * iOS 접근성 크기(AX1 약 1.65부터 — 호스트가 2.0에서 멈춤, ADR-0020 정정 기록 2026-11-28)가 여기 듭니다.
+ */
+export const largeTextFontScale = 1.5;
+
+/** 큰 글자 배치를 쓰는가. 배율을 모르면(`null`) 쓰지 않습니다. */
+export function isLargeText(fontScale: number | null): boolean {
+  return fontScale !== null && fontScale >= largeTextFontScale;
+}

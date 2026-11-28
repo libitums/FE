@@ -41,10 +41,10 @@ const timeOf = (value: unknown): number | null => {
   return Number.isFinite(ms) ? ms : null;
 };
 
-/** 말풍선 하나 — 말은 그대로, 행동 · 서술 지문은 「*…*」(사용자 결정 2026-11-12). 번역은 그대로. */
+/** 말풍선 하나 — 말은 그대로, 행동 · 서술 지문은 「*…*」(사용자 결정 2026-11-12). 번역은 그대로, 원문과 같으면(모델이 옮기지 않음, QA I1-2) 비웁니다. */
 export function segmentText(segment: RemoteSegment): { readonly ko: string; readonly en: string } {
-  if (segment.kind === "speech") return { ko: segment.text, en: segment.translation };
-  return { ko: `*${segment.text}*`, en: segment.translation };
+  const en = segment.translation.trim() === segment.text.trim() ? "" : segment.translation;
+  return { ko: segment.kind === "speech" ? segment.text : `*${segment.text}*`, en };
 }
 
 /** 낭독 문장 — 별표를 떼고 「이름: 지문, 번역」. */

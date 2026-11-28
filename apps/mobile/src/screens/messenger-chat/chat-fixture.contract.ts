@@ -113,4 +113,6 @@ export type FixtureChatSourceOptions = {
    * 첫 인사를 주므로 보지 않습니다.
    */
   readonly greetOnOpen?: boolean;
+  /** 열린 방에 들어갈 때마다 알립니다(QA R-1 — 결선이 학습자 언어를 다시 맞춤). 없으면 알리지 않습니다. */
+  readonly onRoomOpen?: (roomId: string) => void;
 };

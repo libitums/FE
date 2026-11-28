@@ -91,7 +91,10 @@ export function renderEntryScreen(screen: EntryScreen, wiring: ScreenWiring) {
           initialName={screen.initialName}
           port={wiring.learnerPort}
           onContinue={wiring.onContinueLearnerName}
-          onBack={wiring.onLearnerProfileStepBack}
+          // 로그인한 회원의 앞 단계는 로그인뿐이라 뒤로가 없습니다(QA F1-2). 비회원은 로그인 화면으로 돌아갑니다.
+          {...(wiring.accountState === "signed-in"
+            ? {}
+            : { onBack: wiring.onLearnerProfileStepBack })}
           stepCount={signupStepCount(wiring)}
         />
       );
@@ -112,7 +115,7 @@ export function renderEntryScreen(screen: EntryScreen, wiring: ScreenWiring) {
           selected={wiring.entryLanguage}
           onSelect={wiring.onSelectEntryLanguage}
           onContinue={wiring.onContinueLanguageSelect}
-          onBack={wiring.onLanguageSelectBack}
+          {...(screen.resumed === true ? {} : { onBack: wiring.onLanguageSelectBack })}
           stepCount={signupStepCount(wiring)}
         />
       );

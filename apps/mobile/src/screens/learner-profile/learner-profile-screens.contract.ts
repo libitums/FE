@@ -8,7 +8,8 @@ export type LearnerNameScreenProps = {
   readonly port: LearnerProfilePort;
   /** 이름 규칙을 지난 정규화된 이름입니다. */
   readonly onContinue: (name: string) => void;
-  readonly onBack: () => void;
+  /** 없으면 뒤로 버튼이 없고 시스템 뒤로를 삼킵니다 — 로그인한 회원은 앞 단계(로그인)로 돌아가지 않습니다(QA F1-2). */
+  readonly onBack?: () => void;
   /** 가입 흐름 단계 수 — 회원은 넷(④ 출생 연도까지), 비회원은 셋(ADR-0059 개정 2026-11-27). 기본 4. */
   readonly stepCount?: number;
 };

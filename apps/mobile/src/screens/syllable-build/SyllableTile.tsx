@@ -6,6 +6,7 @@ import {
   AnswerNudgeGlow,
 } from "../../components/answer-nudge/AnswerNudgeGlow";
 import { playSound } from "../../lib/sound-effects";
+import { useLearningInputGate } from "../learning/learning-input-gate";
 import { useUiCopy } from "../../lib/ui-copy";
 import { syllableTileAccessibilityLabel } from "./syllable-build";
 import type { SyllableTilePlaceholderProps, SyllableTileProps } from "./syllable-build.contract";
@@ -27,8 +28,10 @@ export function SyllableTile({
 }: SyllableTileProps): ReactNode {
   const copy = useUiCopy();
   const motion = useMotion();
+  const gate = useLearningInputGate();
   const handleTap = () => {
     "background only";
+    if (!gate.open()) return;
     playSound("button");
     onTap(index);
   };

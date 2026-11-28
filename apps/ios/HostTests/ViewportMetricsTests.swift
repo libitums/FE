@@ -35,3 +35,25 @@ final class ViewportMetricsTests: XCTestCase {
     XCTAssertTrue(ViewportMetrics.globalProps(fontScale: 0, width: -1).isEmpty)
   }
 }
+
+/// `FontScale.capped`의 순수 부분을 잰다(HI3 · HI4). 시스템 값을 읽는 `current`는 시뮬레이터 접근성 크기를 바꿔 보는
+/// e2e의 몫이다.
+final class FontScaleTests: XCTestCase {
+  // HI3: 상한(2.0) 이하는 그대로, 넘으면 2.0이다 — iOS 접근성 최대(약 3.1배)도 Android 시스템 최대(2.0)와 같은 자리에 선다.
+  func testHI3ScaleAboveTheMaximumIsCappedAtTwo() {
+    XCTAssertEqual(FontScale.maximum, 2.0)
+    for scale in [CGFloat(0.82), 1, 1.35, 1.94, 2] {
+      XCTAssertEqual(FontScale.capped(scale), scale)
+    }
+    for scale in [CGFloat(2.35), 2.76, 3.12] {
+      XCTAssertEqual(FontScale.capped(scale), 2)
+    }
+  }
+
+  // HI4: 못 읽은 값(0 · 음수 · NaN · infinity)은 기본 배율 1이다 — 코어에 0이나 NaN을 넘기지 않는다.
+  func testHI4InvalidScaleFallsBackToOne() {
+    for invalid in [CGFloat(0), -1, CGFloat.nan, CGFloat.infinity] {
+      XCTAssertEqual(FontScale.capped(invalid), 1)
+    }
+  }
+}

@@ -7,6 +7,7 @@ import {
   canAnswerWordChoice,
   wordChoicePictureAnswerOf,
   wordChoicePictureLabel,
+  wordChoicePictureRatioOf,
   wordChoicePictureStateAfter,
   wordChoicePictureTimeoutMs,
 } from "./word-choice-picture";
@@ -115,5 +116,18 @@ describe("그림 문항은 단어 선택의 판정을 그대로 쓴다", () => {
     ]);
     expect(choiceResultAt(state, pictureQuestion, 2)).toBe("correct");
     expect(choiceResultAt(state, pictureQuestion, 1)).toBeNull();
+  });
+});
+
+describe("wordChoicePictureRatioOf", () => {
+  it("보기가 한 행(2개 이하)이면 정사각, 두 행이면 4:3이다", () => {
+    expect(wordChoicePictureRatioOf(2)).toBe("1-1");
+    expect(wordChoicePictureRatioOf(3)).toBe("4-3");
+    expect(wordChoicePictureRatioOf(4)).toBe("4-3");
+  });
+
+  // QA I5-2: 큰 글자에서는 지시문 · 보기가 커져 그림이 첫 화면을 다 차지하고 보기 첫 줄이 화면 밖으로 밀렸다 — 그림을 낮춘다.
+  it("큰 글자에서는 보기 수와 무관하게 16:9다", () => {
+    for (const count of [2, 3, 4]) expect(wordChoicePictureRatioOf(count, true)).toBe("16-9");
   });
 });
