@@ -15,18 +15,38 @@ import { useUiCopy } from "../../lib/ui-copy";
 import { useScreenBack } from "../../lib/use-back-handler";
 
 import type { FeedbackScreenProps, FeedbackStatus } from "./feedback.contract";
+import { feedbackKeyboardSpace, sessionFeedbackDraft } from "./feedback-draft";
+import { feedbackSendAnchorId, revealFeedbackSend } from "./feedback-scroll";
 
 import "./feedback-screen.css";
 
 // 머리(나가기 · 제목)는 프로필 화면과 같은 모양입니다. 흐름: 별점(필수, 1~5) → 글(선택, 500자) → 보내기.
 // 보내면 폼 대신 감사 문구가 서고 낭독합니다. 실패하면 폼이 남고 실패 문구를 읽어 줍니다.
-export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): ReactNode {
+// 쓰던 별점 · 글은 초안(`draft`)에 바로 남아 나갔다 와도 이어 쓰고, 보내기에 성공하면 비웁니다(QA I6-3).
+// 키보드가 서면 그 높이만큼 스크롤 아래를 비우고 Send를 키보드 위로 끌어옵니다 — 호스트가 화면을 줄이지 않습니다.
+export function FeedbackScreen({
+  onSubmit,
+  onExit,
+  draft = sessionFeedbackDraft,
+  bottomInset = 0,
+}: FeedbackScreenProps): ReactNode {
   const copy = useUiCopy();
   // 시스템 뒤로가기 = 보이는 나가기와 같은 함수입니다.
   useScreenBack(onExit);
-  const [rating, setRating] = useState<FeedbackRating | null>(null);
-  const [message, setMessage] = useState("");
+  const [initialDraft] = useState(() => draft.read());
+  const [rating, setRating] = useState<FeedbackRating | null>(initialDraft.rating);
+  const [message, setMessage] = useState(initialDraft.message);
   const [status, setStatus] = useState<FeedbackStatus>("editing");
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const keyboardSpace = feedbackKeyboardSpace(keyboardHeight, bottomInset);
+  const chooseRating = (next: FeedbackRating): void => {
+    setRating(next);
+    draft.write({ rating: next, message });
+  };
+  const typeMessage = (next: string): void => {
+    setMessage(next);
+    draft.write({ rating, message: next });
+  };
 
   const handleSend = async (): Promise<void> => {
     "background only";
@@ -38,6 +58,7 @@ export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): React
     } catch {
       // 예외도 전송 실패로 처리해 입력을 유지하고 다시 보낼 수 있게 합니다.
     }
+    if (ok) draft.clear();
     setStatus(ok ? "sent" : "failed");
     announce(ok ? copy.feedback.sent : copy.feedback.failed);
   };
@@ -92,7 +113,7 @@ export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): React
                 size="s"
                 onChange={(ids) => {
                   const next = feedbackRatings.find((value) => String(value) === ids[0]);
-                  if (next !== undefined) setRating(next);
+                  if (next !== undefined) chooseRating(next);
                 }}
               />
             </view>
@@ -102,7 +123,9 @@ export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): React
                 accessibilityLabel={copy.feedback.messageLabel}
                 availability={status === "sending" ? "read-only" : "enabled"}
                 counter={{ maxLength: feedbackMessageMaxLength }}
-                bindinput={setMessage}
+                defaultValue={initialDraft.message === "" ? undefined : initialDraft.message}
+                bindinput={typeMessage}
+                bindkeyboardheightchange={setKeyboardHeight}
               />
             </view>
             {status === "failed" ? (
@@ -110,7 +133,7 @@ export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): React
                 {copy.feedback.failed}
               </text>
             ) : null}
-            <view data-testid="feedback-screen-send">
+            <view id={feedbackSendAnchorId} data-testid="feedback-screen-send">
               <Button
                 label={copy.feedback.send}
                 variant="brand"
@@ -124,6 +147,13 @@ export function FeedbackScreen({ onSubmit, onExit }: FeedbackScreenProps): React
           </view>
         )}
       </scroll-view>
+      {keyboardSpace > 0 ? (
+        <view
+          data-testid="feedback-screen-keyboard"
+          style={{ height: `${keyboardSpace}px`, flexShrink: 0 }}
+          bindlayoutchange={revealFeedbackSend}
+        />
+      ) : null}
       <view
         className="feedback-screen-fog"
         data-testid="feedback-screen-fog"

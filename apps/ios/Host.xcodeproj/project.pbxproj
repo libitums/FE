@@ -40,6 +40,7 @@
 		2B94A3DD2D66149800608981 /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = 2B94A3DC2D66149800608980 /* fonts */; };
 		2B94A3E12D6614980060892E /* FontScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B94A3E02D6614980060892E /* FontScale.swift */; };
 		7C1D0A012E1000010060AA01 /* ViewportMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A012E1000010060AA02 /* ViewportMetrics.swift */; };
+		7C1D0A892E1000010089AA01 /* EdgeSwipeBack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A892E1000010089AA02 /* EdgeSwipeBack.swift */; };
 		7C1D0A862E1000010086AA03 /* AppUpdateModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AA04 /* AppUpdateModule.swift */; };
 		7C1D0A862E1000010086AB01 /* NetworkStatusModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AB02 /* NetworkStatusModule.swift */; };
 		7C1D0A872E1000010087AB01 /* ChatStreamModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A872E1000010087AB02 /* ChatStreamModule.swift */; };
@@ -52,6 +53,7 @@
 		4C1D0C5E0A1F2B3C4D8E0000 /* LegalDocumentModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1D0C5E0A1F2B3C4D7E0000 /* LegalDocumentModuleTests.swift */; };
 		2B94A3E52D6614980060892E /* ReducedMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B94A3E42D6614980060892E /* ReducedMotionTests.swift */; };
 		7C1D0A012E1000010060AA04 /* ViewportMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A012E1000010060AA03 /* ViewportMetricsTests.swift */; };
+		7C1D0A892E1000010089AA04 /* EdgeSwipeBackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A892E1000010089AA03 /* EdgeSwipeBackTests.swift */; };
 		7C1D0A862E1000010086AA07 /* AppUpdateModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AA08 /* AppUpdateModuleTests.swift */; };
 		7C1D0A862E1000010086AB03 /* NetworkStatusModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AB04 /* NetworkStatusModuleTests.swift */; };
 		7C1D0A872E1000010087AB03 /* ChatStreamModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */; };
@@ -145,6 +147,7 @@
 		2B94A3DE2D6614DC0060892C /* Host-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Host-Bridging-Header.h"; sourceTree = "<group>"; };
 		2B94A3E02D6614980060892E /* FontScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontScale.swift; sourceTree = "<group>"; };
 		7C1D0A012E1000010060AA02 /* ViewportMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportMetrics.swift; sourceTree = "<group>"; };
+		7C1D0A892E1000010089AA02 /* EdgeSwipeBack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeSwipeBack.swift; sourceTree = "<group>"; };
 		7C1D0A862E1000010086AA04 /* AppUpdateModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateModule.swift; sourceTree = "<group>"; };
 		7C1D0A862E1000010086AB02 /* NetworkStatusModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusModule.swift; sourceTree = "<group>"; };
 		7C1D0A872E1000010087AB02 /* ChatStreamModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStreamModule.swift; sourceTree = "<group>"; };
@@ -161,6 +164,7 @@
 		4C1D0C5E0A1F2B3C4D7E0000 /* LegalDocumentModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocumentModuleTests.swift; sourceTree = "<group>"; };
 		2B94A3E42D6614980060892E /* ReducedMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReducedMotionTests.swift; sourceTree = "<group>"; };
 		7C1D0A012E1000010060AA03 /* ViewportMetricsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewportMetricsTests.swift; sourceTree = "<group>"; };
+		7C1D0A892E1000010089AA03 /* EdgeSwipeBackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EdgeSwipeBackTests.swift; sourceTree = "<group>"; };
 		7C1D0A862E1000010086AA08 /* AppUpdateModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUpdateModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A862E1000010086AB04 /* NetworkStatusModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStreamModuleTests.swift; sourceTree = "<group>"; };
@@ -295,6 +299,7 @@
 				2B94A3E02D6614980060892E /* FontScale.swift */,
 				2B94A3E32D6614980060892E /* ReducedMotion.swift */,
 				7C1D0A012E1000010060AA02 /* ViewportMetrics.swift */,
+				7C1D0A892E1000010089AA02 /* EdgeSwipeBack.swift */,
 				7C1D0A862E1000010086AA04 /* AppUpdateModule.swift */,
 				7C1D0A862E1000010086AB02 /* NetworkStatusModule.swift */,
 				7C1D0A872E1000010087AB02 /* ChatStreamModule.swift */,
@@ -325,6 +330,7 @@
 				4C1D0C5E0A1F2B3C4D7E0000 /* LegalDocumentModuleTests.swift */,
 				2B94A3E42D6614980060892E /* ReducedMotionTests.swift */,
 				7C1D0A012E1000010060AA03 /* ViewportMetricsTests.swift */,
+				7C1D0A892E1000010089AA03 /* EdgeSwipeBackTests.swift */,
 				7C1D0A862E1000010086AA08 /* AppUpdateModuleTests.swift */,
 				7C1D0A862E1000010086AB04 /* NetworkStatusModuleTests.swift */,
 				7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */,
@@ -593,6 +599,7 @@
 				2B94A3E12D6614980060892E /* FontScale.swift in Sources */,
 				2B94A3E22D6614980060892E /* ReducedMotion.swift in Sources */,
 				7C1D0A012E1000010060AA01 /* ViewportMetrics.swift in Sources */,
+				7C1D0A892E1000010089AA01 /* EdgeSwipeBack.swift in Sources */,
 				7C1D0A862E1000010086AA03 /* AppUpdateModule.swift in Sources */,
 				7C1D0A862E1000010086AB01 /* NetworkStatusModule.swift in Sources */,
 				7C1D0A872E1000010087AB01 /* ChatStreamModule.swift in Sources */,
@@ -620,6 +627,7 @@
 				4C1D0C5E0A1F2B3C4D8E0000 /* LegalDocumentModuleTests.swift in Sources */,
 				2B94A3E52D6614980060892E /* ReducedMotionTests.swift in Sources */,
 				7C1D0A012E1000010060AA04 /* ViewportMetricsTests.swift in Sources */,
+				7C1D0A892E1000010089AA04 /* EdgeSwipeBackTests.swift in Sources */,
 				7C1D0A862E1000010086AA07 /* AppUpdateModuleTests.swift in Sources */,
 				7C1D0A862E1000010086AB03 /* NetworkStatusModuleTests.swift in Sources */,
 				7C1D0A872E1000010087AB03 /* ChatStreamModuleTests.swift in Sources */,
