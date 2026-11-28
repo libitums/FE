@@ -39,16 +39,16 @@ export const messengerChatAlbumZhTw: ChatAlbumCopy = {
   redrawBody: (name) => `${name} 會重新畫下這個時刻。兩張照片都會保留在你的相簿中。`,
   recordTitle: "要重新錄製嗎？",
   recordBody: (name) => `${name} 會用新的一次錄音再說一遍這句話。`,
-  confirmRedraw: (price) => `用 ${price} Yeopjeon 重畫`,
-  confirmRecord: (price) => `用 ${price} Yeopjeon 重錄`,
-  balance: (coins) => `你有 ${coins} Yeopjeon`,
-  getCoins: "取得 Yeopjeon",
+  confirmRedraw: (price) => `用 ${price}枚錢幣重畫`,
+  confirmRecord: (price) => `用 ${price}枚錢幣重錄`,
+  balance: (coins) => `你有${coins}枚錢幣`,
+  getCoins: "取得錢幣",
   cancel: "取消",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "你的 Yeopjeon 不足。";
+        return "你的錢幣不足。";
       case "busy":
         return photo ? `${name} 還在畫另一張照片。` : `${name} 還在錄另一則語音訊息。`;
       case "limit":

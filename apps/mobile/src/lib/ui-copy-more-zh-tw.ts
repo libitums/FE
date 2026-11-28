@@ -12,7 +12,7 @@ export const moreCopyZhTw: MoreCopy = {
     wordbook: "我的單字",
     wordbookDescription: (words, due) => `${words}個單字 · ${due}個待複習`,
     settings: "設定",
-    settingsDescription: "帳號、語言、聲音",
+    settingsDescription: "帳號、語言",
     opened: "選單，3個項目",
   },
   letters: {

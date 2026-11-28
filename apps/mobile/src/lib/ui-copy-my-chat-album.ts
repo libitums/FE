@@ -54,16 +54,16 @@ export const messengerChatAlbumMy: ChatAlbumCopy = {
   redrawBody: (name) => `${name} က ဒီအခိုက်အတန့်ကို ပြန်ဆွဲပေးပါမယ်။ ပုံနှစ်ပုံလုံး အယ်လ်ဘမ်ထဲမှာ ရှိနေပါမယ်။`,
   recordTitle: "အသံ ပြန်ဖမ်းမလား",
   recordBody: (name) => `${name} က ဒီစာကြောင်းကို အသံဖိုင်အသစ်ဖြင့် ပြန်ပြောပေးပါမယ်။`,
-  confirmRedraw: (price) => `Yeopjeon ${price} ဖြင့် ပြန်ဆွဲရန်`,
-  confirmRecord: (price) => `Yeopjeon ${price} ဖြင့် ပြန်ဖမ်းရန်`,
-  balance: (coins) => `Yeopjeon ${coins} ရှိပါတယ်`,
-  getCoins: "Yeopjeon ရယူရန်",
+  confirmRedraw: (price) => `ဒင်္ဂါး ${price} ဖြင့် ပြန်ဆွဲရန်`,
+  confirmRecord: (price) => `ဒင်္ဂါး ${price} ဖြင့် ပြန်ဖမ်းရန်`,
+  balance: (coins) => `ဒင်္ဂါး ${coins} ရှိပါတယ်`,
+  getCoins: "ဒင်္ဂါး ရယူရန်",
   cancel: "ပယ်ဖျက်ရန်",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "Yeopjeon မလုံလောက်ပါ။";
+        return "ဒင်္ဂါး မလုံလောက်ပါ။";
       case "busy":
         return photo ? `${name} က တခြားပုံတစ်ပုံ ဆွဲနေတုန်းပါ။` : `${name} က တခြားမက်ဆေ့ချ်တစ်ခု အသံဖမ်းနေတုန်းပါ။`;
       case "limit":

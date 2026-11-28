@@ -476,7 +476,7 @@ test("[IL9] 설정 › 언어에서 인도네시아어를 고르면 탭이 바�
   });
   openSettingsFromMore();
   const languageRow = screen.getByTestId("ui-lynx-settings-group-item-language");
-  expect(languageRow).toHaveTextContent("Intermediate English");
+  expect(languageRow).toHaveTextContent("English");
   fireEvent.tap(within(languageRow).getByTestId("ui-lynx-settings-cell"), {});
   expect(screen.getByTestId("language-select-screen-title")).toBeInTheDocument();
 

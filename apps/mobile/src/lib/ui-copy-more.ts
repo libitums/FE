@@ -23,7 +23,7 @@ const en: MoreCopy = {
     wordbook: "My words",
     wordbookDescription: (words, due) => `${n(words, "word", "words")} · ${due} to review`,
     settings: "Settings",
-    settingsDescription: "Account, language, sound",
+    settingsDescription: "Account, language",
     opened: "Menu, 3 items",
   },
   letters: {
@@ -114,7 +114,7 @@ const es: MoreCopy = {
     wordbookDescription: (words, due) =>
       `${words} ${words === 1 ? "palabra" : "palabras"} · ${due} por repasar`,
     settings: "Ajustes",
-    settingsDescription: "Cuenta, idioma, sonido",
+    settingsDescription: "Cuenta, idioma",
     opened: "Menú, 3 opciones",
   },
   letters: {
@@ -210,7 +210,7 @@ const id: MoreCopy = {
     wordbook: "Kosakataku",
     wordbookDescription: (words, due) => `${words} kata · ${due} perlu diulang`,
     settings: "Pengaturan",
-    settingsDescription: "Akun, bahasa, suara",
+    settingsDescription: "Akun, bahasa",
     opened: "Menu, 3 item",
   },
   letters: {

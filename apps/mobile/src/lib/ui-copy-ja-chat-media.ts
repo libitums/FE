@@ -8,12 +8,12 @@ export const messengerChatMediaJa: ChatMediaCopy = {
     switch (notice) {
       case "blocked":
         return photo
-          ? `${name}はその場面を送れませんでした。Yeopjeonはお返ししました。`
-          : `${name}はそのメッセージを録音できませんでした。Yeopjeonはお返ししました。`;
+          ? `${name}はその場面を送れませんでした。コインはお返ししました。`
+          : `${name}はそのメッセージを録音できませんでした。コインはお返ししました。`;
       case "failed":
         return photo
-          ? "写真が届きませんでした。Yeopjeonはお返ししました。"
-          : "ボイスメッセージが届きませんでした。Yeopjeonはお返ししました。";
+          ? "写真が届きませんでした。コインはお返ししました。"
+          : "ボイスメッセージが届きませんでした。コインはお返ししました。";
       case "limit":
         return until === null
           ? "今日の上限に達しました。しばらくしてからお試しください。"
@@ -23,7 +23,7 @@ export const messengerChatMediaJa: ChatMediaCopy = {
           ? `${name}は別の写真を準備中です。`
           : `${name}は別のボイスメッセージを録音中です。`;
       case "no-coins":
-        return "Yeopjeonが足りません。追加してからもう一度お願いしてください。";
+        return "コインが足りません。追加してからもう一度お願いしてください。";
       case "not-eligible":
         return photo
           ? "このメッセージは写真にできません。"
@@ -32,8 +32,8 @@ export const messengerChatMediaJa: ChatMediaCopy = {
         return "写真とボイスメッセージは今は使えません。";
       case "sample-gift":
         return photo
-          ? "今の1枚はサービスです！次のSnapshotからはYeopjeonを使います。"
-          : "今の1回はサービスです！次のスナップボイスからはYeopjeonを使います。";
+          ? "今の1枚はサービスです！次のスナップ写真からはコインを使います。"
+          : "今の1回はサービスです！次のスナップボイスからはコインを使います。";
       default:
         return "リクエストを送れませんでした。接続を確認してもう一度お試しください。";
     }

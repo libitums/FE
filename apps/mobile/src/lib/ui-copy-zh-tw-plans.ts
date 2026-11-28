@@ -1,7 +1,7 @@
 // 대만 중국어(번체, zh-TW) 문구표 구획 — 요금제(ADR-0144) · 구독 고지 · 하나의 상점 · 구독 입구(ADR-0160) 덩어리(ADR-0185).
 // 번역 초안 — 원어민 검수 필요(ADR-0185).
 // 요금제 · 상품 이름(Unlimited Tickets · Chat Plus · Premium, 칩의 PREMIUM · CHAT+ · TICKETS)은 스토어 상품명과 같게 영어로 둡니다(ADR-0144 · ADR-0160).
-// 엽전은 「Yeopjeon」(ADR-0116). 날짜는 달 이름 표 없이 숫자 「月日」로 씁니다(Android PrimJS).
+// 엽전은 이름 자리(상점 탭)만 「Yeopjeon」, 수 · 단위는 「錢幣」입니다(ADR-0116, QA I1-3). 날짜는 달 이름 표 없이 숫자 「月日」로 씁니다(Android PrimJS).
 
 import type { PlansCopy } from "./ui-copy-plans";
 import type { ShopCopy } from "./ui-copy-shop";
@@ -16,7 +16,7 @@ export const shopCopyZhTw: ShopCopy = {
   planShort: { free: "免費", ...planShort },
   yourPlanLabel: (plan) => `你的方案：${plan}`,
   promo: {
-    premium: (coins) => `訂閱 Premium，每月獲得 ${coins} Yeopjeon`,
+    premium: (coins) => `訂閱 Premium，每月獲得 ${coins}枚錢幣`,
     chatPlus: (perDay) => `繼續聊天 — Chat Plus 每天免費${perDay}則`,
     action: "方案 ›",
   },
@@ -30,8 +30,8 @@ export const shopCopyZhTw: ShopCopy = {
   detail: {
     everyUnit: "所有單元，票券無限制",
     allFriends: "所有朋友",
-    coinsShort: (coins) => `+${coins} Yeopjeon/月`,
-    coinsLong: (coins) => `每月 +${coins} Yeopjeon`,
+    coinsShort: (coins) => `+${coins}枚錢幣/月`,
+    coinsLong: (coins) => `每月 +${coins}枚錢幣`,
   },
   perMonthShort: "/ 月",
   perYearShort: "/ 年",
@@ -47,7 +47,7 @@ export const shopCopyZhTw: ShopCopy = {
     switch: "變更",
   },
   cta: {
-    continueWith: (name) => `繼續使用 ${name}`,
+    continueWith: (name) => `選擇 ${name} 繼續`,
     upgradeTo: (name) => `升級到 ${name}`,
     switchTo: (name) => `變更為 ${name}`,
     switchPeriod: { monthly: "改為月繳", yearly: "改為年繳" },
@@ -94,10 +94,10 @@ export const plansZhTw: PlansCopy = {
     freeMessages: (perDay) => `每天${perDay}則免費訊息`,
     unlimitedChat: (fairUse) =>
       fairUse === null ? "無限聊天" : `無限聊天（合理使用每天${fairUse}則）`,
-    monthlyCoins: (coins) => `每月 +${coins} Yeopjeon`,
+    monthlyCoins: (coins) => `每月 +${coins}枚錢幣`,
     allCharacters: "和所有角色聊天",
   },
-  continueWith: (name) => `繼續使用 ${name}`,
+  continueWith: (name) => `選擇 ${name} 繼續`,
   restore: "恢復購買",
   unavailable: "付款功能即將推出 — 準備好時我們會通知你。",
   loadFailed: "無法載入方案。請檢查網路連線後再試一次。",

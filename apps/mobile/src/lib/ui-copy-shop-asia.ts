@@ -26,7 +26,7 @@ export const shopCopyId: ShopCopy = {
   planShort: { free: "Gratis", ...planShort },
   yourPlanLabel: (plan) => `Paketmu: ${plan}`,
   promo: {
-    premium: (coins) => `Dapat ${coins} Yeopjeon tiap bulan dengan Premium`,
+    premium: (coins) => `Dapat ${coins} koin tiap bulan dengan Premium`,
     chatPlus: (perDay) => `Terus ngobrol — ${perDay} gratis per hari dengan Chat Plus`,
     action: "Paket ›",
   },
@@ -40,8 +40,8 @@ export const shopCopyId: ShopCopy = {
   detail: {
     everyUnit: "Semua unit, tanpa batas tiket",
     allFriends: "Semua teman",
-    coinsShort: (coins) => `+${coins} Yeopjeon/bln`,
-    coinsLong: (coins) => `+${coins} Yeopjeon setiap bulan`,
+    coinsShort: (coins) => `+${coins} koin/bln`,
+    coinsLong: (coins) => `+${coins} koin setiap bulan`,
   },
   perMonthShort: "/ bln",
   perYearShort: "/ thn",
@@ -98,7 +98,7 @@ export const shopCopyJa: ShopCopy = {
   planShort: { free: "無料", ...planShort },
   yourPlanLabel: (plan) => `現在のプラン：${plan}`,
   promo: {
-    premium: (coins) => `Premiumなら毎月${coins} Yeopjeon`,
+    premium: (coins) => `Premiumなら毎月コイン${coins}枚`,
     chatPlus: (perDay) => `Chat Plusなら1日${perDay}通まで無料でチャット`,
     action: "プラン ›",
   },
@@ -112,8 +112,8 @@ export const shopCopyJa: ShopCopy = {
   detail: {
     everyUnit: "全ユニット、チケット制限なし",
     allFriends: "すべての友だち",
-    coinsShort: (coins) => `毎月+${coins} Yeopjeon`,
-    coinsLong: (coins) => `毎月+${coins} Yeopjeon`,
+    coinsShort: (coins) => `毎月コイン+${coins}枚`,
+    coinsLong: (coins) => `毎月コイン+${coins}枚`,
   },
   perMonthShort: "/ 月",
   perYearShort: "/ 年",
@@ -164,7 +164,7 @@ export const shopCopyVi: ShopCopy = {
   planShort: { free: "Miễn phí", ...planShort },
   yourPlanLabel: (plan) => `Gói của bạn: ${plan}`,
   promo: {
-    premium: (coins) => `Nhận ${coins} Yeopjeon mỗi tháng với Premium`,
+    premium: (coins) => `Nhận ${coins} xu mỗi tháng với Premium`,
     chatPlus: (perDay) => `Trò chuyện tiếp — ${perDay} tin miễn phí mỗi ngày với Chat Plus`,
     action: "Gói ›",
   },
@@ -178,8 +178,8 @@ export const shopCopyVi: ShopCopy = {
   detail: {
     everyUnit: "Mọi bài, không giới hạn vé",
     allFriends: "Mọi bạn",
-    coinsShort: (coins) => `+${coins} Yeopjeon/tháng`,
-    coinsLong: (coins) => `+${coins} Yeopjeon mỗi tháng`,
+    coinsShort: (coins) => `+${coins} xu/tháng`,
+    coinsLong: (coins) => `+${coins} xu mỗi tháng`,
   },
   perMonthShort: "/ tháng",
   perYearShort: "/ năm",
