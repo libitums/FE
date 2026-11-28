@@ -12,8 +12,12 @@ describe("keepsKoreanWords", () => {
     expect(keepsKoreanWords(["물 주세요.", "KTX 표 2장", "네, 괜찮아요!"])).toBe(true);
   });
 
-  test("KLB2. 하나라도 한글이 없거나 띄어쓰기 없는 문자가 섞이면 거짓", () => {
-    expect(keepsKoreanWords(["안녕하세요", "Hello"])).toBe(false);
+  test("KLB1b. 한국어 보기에 라틴 보기가 섞여도 참 — 라틴은 keep-all이어도 띄어쓰기에서 접힌다(리뷰)", () => {
+    expect(keepsKoreanWords(["안녕하세요", "Hello"])).toBe(true);
+  });
+
+  test("KLB2. 한글이 하나도 없거나 띄어쓰기 없는 문자가 섞이면 거짓", () => {
+    expect(keepsKoreanWords(["Hello", "Thanks"])).toBe(false);
     expect(keepsKoreanWords(["現金"])).toBe(false);
     expect(keepsKoreanWords(["お金", "안녕"])).toBe(false);
     expect(keepsKoreanWords(["เงินสด"])).toBe(false);

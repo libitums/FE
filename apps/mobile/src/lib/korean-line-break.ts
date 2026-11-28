@@ -5,9 +5,12 @@
 const HANGUL = /[가-힣ㄱ-ㆎ]/;
 const UNSPACED_SCRIPT = /[぀-ヿ㐀-鿿豈-﫿฀-໿က-႟ក-៿]/;
 
-/** 묶음의 글이 모두 한국어(한글이 들고 띄어쓰기 없는 문자가 없음)인가. 빈 묶음은 거짓입니다. */
+/**
+ * 묶음에 한글 글이 하나라도 있고 띄어쓰기 없는 문자가 하나도 없는가. 라틴 글처럼 띄어쓰기로 끊는 글은 keep-all이어도 그대로라
+ * 섞여도 됩니다(리뷰). 빈 묶음은 거짓입니다.
+ */
 export function keepsKoreanWords(texts: readonly string[]): boolean {
   return (
-    texts.length > 0 && texts.every((text) => HANGUL.test(text) && !UNSPACED_SCRIPT.test(text))
+    texts.some((text) => HANGUL.test(text)) && !texts.some((text) => UNSPACED_SCRIPT.test(text))
   );
 }
