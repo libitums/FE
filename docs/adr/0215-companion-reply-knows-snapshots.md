@@ -139,6 +139,7 @@ Haiku 2차 3회 중 2회가 「여기는 사진이 안 보여」 · 「나는 �
 
 ## 배포 순서
 
+0. #741(말 단계 요청, ADR-0218)이 먼저 머지 · 배포된다 — 이 PR은 그 위에 쌓였다(`turnDirective`의 말 단계 모양 · 자주 오는 요청 줄이 겹친다).
 1. 마이그레이션 `20270124120000_companion_turn_photos.sql`을 운영 SQL 편집기에서 이 파일 하나만 적용(`db push` 금지).
 2. `chat-send` 배포(`companion-eval`도 — 평가 케이스의 `photos`). 함수가 먼저 나가도 RPC가 없으면 사진 덩이만 빠진다.
 3. `companion-eval`로 `photos-know` · `photos-restraint` 세트를 운영 모델로 한 번 돌려 확인.
