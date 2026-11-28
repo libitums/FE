@@ -3,6 +3,7 @@
 // 기억 · 요약은 부르지 않는다(답 품질만 본다).
 //
 //   새 대화: turn.ts new --conv <파일> --character duksu --model haiku@low [--learning ep2] [--age adult] [--l1 en] [--speech polite] [--tier standard]
+//            [--intimacy 0] [--pref polite|casual] — 학습자가 고른 말 단계(ADR-0218). 턴마다 상태 줄의 speech_request를 운영 턴 마무리처럼 적는다.
 //   한 턴:   turn.ts say --conv <파일> --text "학습자 말"
 //   보기:    turn.ts show --conv <파일>
 
@@ -46,6 +47,11 @@ import {
   replyViolations,
   retryDirective,
 } from "../../supabase/functions/_shared/companion-reply-check.ts";
+import {
+  appliedSpeech,
+  replyCheckLevel,
+  speechPrefFrom,
+} from "../../supabase/functions/_shared/companion-speech-level.ts";
 
 type Segment = { kind: string; text: string };
 type Conversation = {
@@ -53,6 +59,8 @@ type Conversation = {
   characterId: string;
   persona: PersonaCard;
   speechLevel: "polite" | "casual" | "slang";
+  /** 학습자가 고른 말 단계(ADR-0218, 운영 `relationships.speech_pref`). */
+  speechPref?: "polite" | "casual" | null;
   ageBand: "adult" | "minor" | "unknown";
   romanceTier: "open" | "standard";
   l1: string | null;
@@ -67,6 +75,10 @@ type Conversation = {
     branch: string | null;
     directive: string | null;
     learned: boolean;
+    /** 이 답에 적용한 말 단계(요청 전 값) · 이 답이 적은 말 단계 요청 · 상태 줄이 없었나(ADR-0218 평가). */
+    appliedBefore?: string;
+    speechRequest?: string | null;
+    stateMissing?: boolean;
     ms: number;
     firstMs: number | null;
     usage: LlmUsage[];
@@ -104,13 +116,14 @@ if (command === "new") {
     characterId,
     persona,
     speechLevel: argValue("speech", "polite") as Conversation["speechLevel"],
+    speechPref: speechPrefFrom(argValue("pref", "")),
     ageBand: argValue("age", "adult") as Conversation["ageBand"],
     romanceTier: argValue("tier", "standard") as Conversation["romanceTier"],
     l1: argValue("l1", "en"),
     learningKey,
     learning: learningContext(learningKey) as unknown as LearningContext,
     topicState: null,
-    intimacy: 0,
+    intimacy: Number(argValue("intimacy", "0")),
     history: [
       { role: "assistant", segments: greeting.map((text) => ({ kind: "speech" as const, text })) },
     ],
@@ -149,6 +162,7 @@ if (command === "new") {
     persona: conv.persona,
     characterId: conv.characterId,
     speechLevel: conv.speechLevel,
+    speechPref: conv.speechPref ?? null,
     intimacy: conv.intimacy,
     ageBand: conv.ageBand,
     l1: conv.l1,
@@ -162,7 +176,7 @@ if (command === "new") {
   });
   const directive = joinDirectives(
     withStoryDirective(null, branch.directive),
-    personaAnchor(conv.persona, conv.speechLevel),
+    personaAnchor(conv.persona, conv.speechLevel, conv.speechPref ?? null),
   );
   const usage: LlmUsage[] = [];
   // 모델 표기 끝의 `+bo2`: 답 2개를 만들고 Haiku 선택자가 고른다(best-of-2 실험, 하니스 전용).
@@ -216,7 +230,10 @@ if (command === "new") {
   )
     .filter((entry) => entry.role === "assistant" && entry.segments !== undefined)
     .map((entry) => entry.segments as { kind: string; text: string }[]);
-  const found = recheck ? replyViolations(segments, conv.speechLevel, previousReplies) : [];
+  // 적용할 말 단계(ADR-0218) — 이 답의 요청을 앞세운다(요청 턴은 아직 저장 전).
+  const checkLevel = (s: typeof state) =>
+    replyCheckLevel(conv.speechLevel, conv.speechPref ?? null, conv.persona.maxSpeechLevel, s);
+  const found = recheck ? replyViolations(segments, checkLevel(state), previousReplies) : [];
   if (found.length > 0) {
     const firstDoneMs = Date.now() - now;
     const again = createSegmentSplitter();
@@ -228,7 +245,7 @@ if (command === "new") {
       kind,
       text: t,
     }));
-    const second = replyViolations(redo, conv.speechLevel, previousReplies);
+    const second = replyViolations(redo, checkLevel(again.state() ?? state), previousReplies);
     retry = { first: found, second, firstReply: segments, firstMs: firstDoneMs };
     if (redo.length > 0 && second.length <= found.length) {
       segments = redo;
@@ -254,6 +271,13 @@ if (command === "new") {
     nowMs: now,
   });
   conv.intimacy = Math.max(0, conv.intimacy + (state?.intimacyDelta ?? 0));
+  const appliedBefore = appliedSpeech(
+    conv.speechLevel,
+    conv.speechPref ?? null,
+    conv.persona.maxSpeechLevel,
+  ).level;
+  // 운영 턴 마무리(`companion_finish_turn` p_speech_request)처럼 답이 간 턴의 요청을 적는다.
+  if (segments.length > 0 && state?.speechRequest) conv.speechPref = state.speechRequest;
   conv.history.push({ role: "user", text });
   if (segments.length > 0) conv.history.push({ role: "assistant", segments: segments as never });
   conv.turns.push({
@@ -262,6 +286,9 @@ if (command === "new") {
     branch: branch.action?.kind ?? null,
     directive,
     learned: result.done,
+    appliedBefore,
+    speechRequest: state?.speechRequest ?? null,
+    stateMissing: state === null,
     ...(retry ? { retry } : {}),
     ms: Date.now() - now,
     firstMs,
