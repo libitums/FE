@@ -8,6 +8,7 @@ import volume from "@libitums/icons/lynx/volume";
 import type { WordbookEntry } from "../../app/wordbook-entries";
 import { WordStarButton } from "../../components/WordStarButton";
 import { playSound } from "../../lib/sound-effects";
+import { useLargeText } from "../../lib/use-large-text";
 import { useUiCopy } from "../../lib/ui-copy";
 import { entriesForFilter, wordbookFilters } from "./wordbook-filter";
 import {
@@ -36,6 +37,8 @@ export function WordbookScreen({
   const [filter, setFilter] = useState<WordbookFilter>("all");
   // Starred에서 방금 별을 뗀 줄 — 칩을 바꿀 때까지 꺼진 별로 남깁니다(낭독 초점 유지, 접근성 점검 M1).
   const [kept, setKept] = useState<readonly string[]>([]);
+  // 큰 글자에서는 줄이 옆으로 늘어선 것을 아래로 쌓습니다(QA I5-4 — 칩 · 단추에 폭을 뺏겨 한국어가 한 자씩 접혔다).
+  const large = useLargeText();
   const shown = entriesForFilter(entries, filter, kept);
   const toggleStar = (entry: WordbookEntry, starred: boolean) => {
     "background only";
@@ -139,6 +142,7 @@ export function WordbookScreen({
                 key={entry.key}
                 index={entries.indexOf(entry)}
                 entry={entry}
+                large={large}
                 sound={sound}
                 onOpen={onOpenWord}
                 onToggleStar={toggleStar}
@@ -154,12 +158,14 @@ export function WordbookScreen({
 function WordbookRow({
   index,
   entry,
+  large,
   sound,
   onOpen,
   onToggleStar,
 }: {
   readonly index: number;
   readonly entry: WordbookEntry;
+  readonly large: boolean;
   readonly sound: WordbookScreenProps["sound"];
   readonly onOpen: (entry: WordbookEntry) => void;
   readonly onToggleStar: WordbookScreenProps["onToggleStar"];
@@ -169,7 +175,7 @@ function WordbookRow({
   const episode = copy.episodeShort(entry.episodeOrder);
   // 재생 단추는 줄 단추 밖 형제입니다 — 단추 안 단추는 iOS에서 묶이고 Android에서 닿지 않습니다(접근성 감사 C2).
   return (
-    <view className="wordbook-row">
+    <view className={large ? "wordbook-row wordbook-row-large" : "wordbook-row"}>
       <view
         className={source === null ? "wordbook-play wordbook-play-off" : "wordbook-play"}
         data-testid={ids.rowPlay(index)}
