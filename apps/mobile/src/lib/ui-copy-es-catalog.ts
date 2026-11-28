@@ -185,8 +185,14 @@ export const catalogStoryFinalEs: CatalogStoryFinalCopy = {
   redo: "Rehacer",
   listen: "Escuchar",
   nextLetter: "Siguiente letra",
+  traceHint: {
+    stroke: "Esa línea quedó fuera de la letra y se borró.",
+    cover: "Casi. Repasa todas las partes de la letra.",
+    stay: "Casi. Mantén tus trazos sobre la letra.",
+    missed: "Sigamos. Esta letra cuenta como fallada.",
+  },
   letterLabel: (ordinal, total, state) =>
-    `Letra ${ordinal} de ${total}, ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "escribiendo" : "vacía"}`,
+    `Letra ${ordinal} de ${total}, ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}, fallada` : state.kind === "writing" ? "escribiendo" : "vacía"}`,
   padLabel: (syllable) => `Área de escritura. Traza ${syllable}`,
 };
 

@@ -18,7 +18,7 @@ export type StoryCallLineView = {
   readonly text: StoryCallText;
   /** 그 줄의 소리 — 녹음이 없거나 해석하지 못하면 `null`. */
   readonly audioSource: string | null;
-  /** 가운데 머무는 시간 — 소리 길이를 알면 말이 끝난 뒤 틈까지, 모르면 글 길이로 잡습니다. */
+  /** 가운데 머무는 시간 — 글 읽는 시간과 소리 길이 + 틈 중 긴 쪽(소리가 없으면 읽는 시간). 소리가 끝나기도 기다립니다. */
   readonly holdMs: number;
 };
 
@@ -48,9 +48,15 @@ export type StoryCallCopy = {
   readonly connecting: string;
   readonly callEnded: (clock: string) => string;
   readonly me: string;
+  /** 통화 단추(QA I6-2) — 앞 줄 · 멈춤 · 이어 가기 · 대사 소리 끄기 · 켜기 · 끊기. */
+  readonly previous: string;
+  readonly pause: string;
+  readonly resume: string;
   readonly mute: string;
-  readonly speaker: string;
+  readonly unmute: string;
   readonly end: string;
+  /** 대사 면 낭독 이름 — 누르면 다음 줄입니다. */
+  readonly nextLine: string;
   readonly back: string;
   readonly finish: string;
 };
@@ -63,6 +69,11 @@ export const storyCallTestIds = {
   clock: "story-call-clock",
   photo: "story-call-photo",
   line: "story-call-line",
+  next: "story-call-next",
+  previous: "story-call-previous",
+  pause: "story-call-pause",
+  mute: "story-call-mute",
+  end: "story-call-end",
   lineLabel: "story-call-line-label",
   lineText: "story-call-line-text",
   ended: "story-call-ended",

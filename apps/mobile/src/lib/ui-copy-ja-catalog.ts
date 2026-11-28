@@ -183,8 +183,14 @@ export const catalogStoryFinalJa: CatalogStoryFinalCopy = {
   redo: "やり直す",
   listen: "聞く",
   nextLetter: "次の文字",
+  traceHint: {
+    stroke: "線が文字の外に出たので消しました。",
+    cover: "おしい！文字の全部をなぞりましょう。",
+    stay: "おしい！線が文字からはみ出さないようにしましょう。",
+    missed: "次へ進みます。この文字は不正解になります。",
+  },
   letterLabel: (ordinal, total, state) =>
-    `${total}文字中${ordinal}文字目、${state.kind === "written" ? state.syllable : state.kind === "writing" ? "書いています" : "空"}`,
+    `${total}文字中${ordinal}文字目、${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}、不正解` : state.kind === "writing" ? "書いています" : "空"}`,
   padLabel: (syllable) => `書くエリア。${syllable}をなぞってください`,
 };
 

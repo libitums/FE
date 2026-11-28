@@ -183,8 +183,14 @@ export const catalogStoryFinalZhTw: CatalogStoryFinalCopy = {
   redo: "重寫",
   listen: "聽聽看",
   nextLetter: "下一個字",
+  traceHint: {
+    stroke: "那一筆超出字的範圍，已經擦掉了。",
+    cover: "差一點！請把字的每個部分都描到。",
+    stay: "差一點！筆畫不要超出字的範圍。",
+    missed: "先往下走吧，這個字算未通過。",
+  },
   letterLabel: (ordinal, total, state) =>
-    `第${ordinal}個字，共${total}個，${state.kind === "written" ? state.syllable : state.kind === "writing" ? "書寫中" : "空白"}`,
+    `第${ordinal}個字，共${total}個，${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}，未通過` : state.kind === "writing" ? "書寫中" : "空白"}`,
   padLabel: (syllable) => `書寫區。照著寫 ${syllable}`,
 };
 
