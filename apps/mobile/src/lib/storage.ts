@@ -38,6 +38,8 @@
 // 사람이 물려받고 지웁니다(ADR-0032 · ADR-0139 · ADR-0054 개정).
 // 단어장(ADR-0169 D4)은 계정마다 `libitum.wordbook.<userId>`, 비회원은 `libitum.wordbook.guest`(로그인 때 계정 칸으로 합치며 지움) —
 // 서버로 가지 않고 로그아웃에 남으며 계정 삭제 성공에 지웁니다.
+// 가입 중 표식 `libitum.entry.signup-pending`(ADR-0059 적용 기록 2026-11-28)은 가입 흐름을 시작한 계정 id 하나 — ④ 출생 연도를
+// 저장하거나 기존 회원으로 들어서면 지웁니다. 서버로 가지 않습니다.
 
 /** 호스트가 `StorageModule`이라는 이름으로 등록합니다. */
 interface StorageModule {

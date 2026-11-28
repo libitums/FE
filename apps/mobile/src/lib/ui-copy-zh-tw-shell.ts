@@ -33,6 +33,7 @@ export const commonZhTw: CommonCopy = {
   back: "返回",
   answerResult: { correct: "正確", incorrect: "錯誤" },
   answerResultSuffix: { correct: "正確", incorrect: "錯誤" },
+  correctAnswerSuffix: "正確答案",
   resultAnnouncement: (result) => `結果，${result === "correct" ? "正確" : "錯誤"}`,
   allQuestionsDone: "所有題目都完成了",
   seeResults: "查看結果",

@@ -23,3 +23,12 @@ describe("choiceAccessibilityLabel — 로마자 (CR12)", () => {
     expect(choiceAccessibilityLabel("가요.", "correct", uiCopyEn)).toBe("가요., correct");
   });
 });
+
+describe("choiceAccessibilityLabel — 오답 뒤 정답 보기 (D1-C)", () => {
+  it("드러난 정답 보기는 끝에 correct answer가 붙는다", () => {
+    expect(choiceAccessibilityLabel("가요.", "answer", uiCopyEn, "gayo.")).toBe(
+      "가요., Pronunciation: gayo., correct answer",
+    );
+    expect(choiceAccessibilityLabel("가요.", "answer", uiCopyEn)).toBe("가요., correct answer");
+  });
+});

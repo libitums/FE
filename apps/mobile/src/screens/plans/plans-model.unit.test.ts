@@ -6,6 +6,7 @@ import {
   planBenefitsOf,
   planCardsFor,
   plansForPlacement,
+  plansFooterScrolls,
 } from "./plans-model";
 import { catalogV1, usdOffers } from "./plans.test-support";
 
@@ -123,5 +124,16 @@ describe("PP-U5 스토어 가격이 없으면 임시 추천 가격(ADR-0144 추�
   test("지역을 주지 않으면 미국 달러", () => {
     const [tickets] = planCardsFor(catalogV1, "tickets", "monthly", null);
     expect(tickets?.price).toBe("$3.99");
+  });
+});
+
+describe("SB-U7 큰 글씨면 구매 단추 · 고지 한 줄이 스크롤 안으로(QA I4-4)", () => {
+  test("접근성 큰 글씨(배율 1.6 이상)만 스크롤 안 — 보통 · 큰 글씨 · 모르는 배율은 바닥 고정", () => {
+    expect(plansFooterScrolls(1.65)).toBe(true);
+    expect(plansFooterScrolls(3.1)).toBe(true);
+    expect(plansFooterScrolls(1.6)).toBe(true);
+    expect(plansFooterScrolls(1.35)).toBe(false);
+    expect(plansFooterScrolls(1)).toBe(false);
+    expect(plansFooterScrolls(null)).toBe(false);
   });
 });

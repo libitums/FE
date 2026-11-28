@@ -77,13 +77,13 @@ test("LS1. 정답을 고르면 고른 보기만 correct이고 나머지는 disab
   expect(document.querySelector(".listening-screen-verdict-slot")).toBeNull();
 });
 
-test("LS1. 오답을 고르면 그 보기만 incorrect이고 정답 보기는 칠해지지 않는다 — 정답 노출 방지", () => {
+test("LS1. 오답을 고르면 그 보기는 incorrect이고 정답 보기는 correct로 드러난다(D1-C)", () => {
   mount();
 
   fireEvent.tap(screen.getByTestId(choiceItemId(wrongIndex)), {});
 
   expectChoiceResult(screen.getByTestId(choiceItemId(wrongIndex)), "incorrect");
-  expectChoiceResult(screen.getByTestId(choiceItemId(answerIndex)), "none");
+  expectChoiceResult(screen.getByTestId(choiceItemId(answerIndex)), "correct");
   expect(
     within(screen.getByTestId("learning-shell-verdict")).getByTestId("answer-verdict"),
   ).toHaveAttribute("data-result", "incorrect");

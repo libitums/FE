@@ -173,6 +173,7 @@
   (`opacity: 0; transform: translateX(var(--libitum-spacing-16)); transition: none`), `entering`은 정착값으로 가는 전환(`page` · `enter`), reduced는 `transform: none` + 불투명도만 `d2` · `linear`.
   트리거는 키 `complete ? "complete" : String(questionIndex)`의 변화다.
   - **퇴장이 없는 이유**: 옛 문항을 300 ms 더 보이면 그 동안의 탭이 옛 문항에 간다 — 「전환 중 입력이 다음 문항에 간다」(정본 원칙 2)와 양립하지 않는다. 새 내용은 즉시 DOM에 서서 입력을 받는다.
+    ⟨2026-11-28 정정 2⟩ 학습 문항은 전환이 끝난 뒤에만 입력을 받는다 — 「정정 기록」 2.
     정본 짝 규칙(「나타남과 사라짐은 같은 시간」)은 사라짐이 **없는** 전환에는 걸리지 않는다고 읽었다 — DS-Q3(「되묻는 것」).
   - **전환 중 재입력은 `entering`을 유지**해 현재 값에서 이어간다. **종료는 타이머**(`motionDurationMs(page | d2)`)다 — `bindtransitionend`는 벤더된 Lynx 문서에도 저장소에도 없다.
   - 세션 헤더 · 지시문 · 액션 행 · 넘김 층 · Dialog에는 전환 **클래스**가 붙지 않는다(3단계 그대로).
@@ -311,6 +312,33 @@ e2e의 판정 조건은 플랫폼으로 가른다 — 즉시성(정착 전 나�
      기존 `:active` 색(disabled 클래스가 없어 색이 걸리는 기존 결함 — 같은 경계로 scale도 걸린다, 고치지 않음) · OptionSelector item/surface 전환 시간 차이(둘 다 150 ms).
    - **기본값으로 닫은 사용자 결정 넷**(답이 오면 이 기록에 덧붙인다): 눌림 확장 **Q1** 어두운 면 막 = white(black이면 CSS 한 줄 · e2e 기대값 두 칸) · **Q2** 잠긴 카드 제외 = 상태 클래스 ·
      **Q3** placed 칩 · disabled bank 칩 = 그대로(줄이지 않음 / 기존 경계) · **Q4** `PremiumRoleplayCard` = 범위 밖(같은 목록에서 혼자 안 줄어든다).
+
+2. **2026-11-28 — D5의 「전환은 입력을 막지 않는다」를 뒤집었다. 새 문항은 전환이 끝나(`idle`) 실제로 선 뒤에만 탭을 받는다(QA I8-1 · F9-1, 브랜치 `fix/lesson-answer-tap-guard`).**
+   야간 QA에서 보기를 연타하면 문항 2 → 4, 6 → 9로 건너뛰고(Android 1/13 → 3/13), 화면에 서지 않은 문항이 오답으로 세어져 복습에 들어갔다. 첫 탭이 답하고, 둘째 탭이 넘김 층을 눌러
+   넘기고, 셋째 탭이 아직 `primed`(불투명도 0)인 새 문항의 보기에 닿았다. 탭은 메인 스레드가 그린 화면에서 나지만 판정은 백그라운드의 지금 상태로 하므로 「새 내용이 즉시 DOM에 서서 입력을
+   받는다」는 사용자가 보지 못한 문항에 답을 넣는 길이었다.
+   - **자물쇠 둘**(`learning-input-gate.ts`): ① `learningInputOpen(phase)` — 문항(또는 완료 장면) 키가 바뀐 **그 렌더부터** 전환이 `idle`이 될 때까지(standard 300 ms · reduced 100 ms + 한 틱)
+     셸 안의 탭을 받지 않는다. 셸이 Context로 내리고 보기(`QuestionOptions` — 뜻 · 그림 · 듣기) · 음절 타일 · 짝 맞추기 타일 · 순서 조각 · 대화 조각 · 대화 칸 · 순서의 Check · 셸 아래
+     버튼이 읽는다. `useQuestionTransition`은 키가 바뀐 렌더에서 바뀐 단계를 곧바로 돌려준다. ② `advanceTapOpen` — 넘김 층 탭은 걸음이 생긴 뒤 `ADVANCE_TAP_HOLD_MS`(1초) 동안 넘기지
+     않는다(답한 연타가 그대로 넘김이 되지 않게). 타이머 넘김(2.5초)과 WCAG 2.2.1의 「앞당기는 조작」은 그대로다.
+   - **퇴장 없음은 그대로다** — 옛 문항을 더 보이지 않으므로 「전환 중 탭이 옛 문항에 간다」는 일도 없다. 전환 중 탭은 어느 문항에도 가지 않는다. 정본 원칙 2(「전환 중 입력이 다음 문항에
+     간다」)에서 벗어난다 — 이 저장소는 벗어남만 기록한다.
+   - **시험 환경**: 자물쇠는 시간에 기대므로 `vitest.setup.ts`가 기본으로 끄고(`setLearningInputGateForTests(false)`, 티켓 기다림과 같은 자리) 자물쇠를 보는 시험 셋이 켠다 —
+     unit `learning-input-gate.unit.test.ts` · ui `LearningShell.input-gate.ui.test.tsx` · `learning-input-gate.leaves.ui.test.tsx` · integration
+     `lesson-answer-tap-guard.integration.test.tsx`(실제 활동 · 셸 · 보기로 연타 — 자물쇠를 끄면 문항 2 → 4가 재현된다).
+
+3. **2026-11-28 — 보기를 고른 뒤 저절로 넘기는 것은 맞혔을 때뿐이다. 틀리면 정답 보기를 함께 보이고 아래 「Continue」를 기다린다(사용자 결정 D1-C, 브랜치 `feat/lesson-wrong-shows-answer`).**
+   정정 기록 2의 「타이머 넘김(2.5초)은 그대로다」는 이제 정답에만 맞다. 오답 뒤 2.5초는 고른 보기의 빨강을 보고 끝나서, 무엇이 정답이었는지 배울 틈이 없었다.
+   - **대상**: 「보기 고르기」 흐름을 쓰는 학습형 둘 — 뜻 고르기(`word-choice`, 그림 문항 포함)와 듣기(`listening`). 문화 확인은 원래 해설 판 + Continue라 그대로이고, 나머지 보기를 접으므로
+     정답 보기를 드러내지 않는다. 음절 · 짝 맞추기 · 순서 · 자판은 보기 고르기 흐름이 아니라 이 결정 밖이다.
+   - **보기**: 고른 보기는 지금처럼 빨강 + `Incorrect`, 정답 보기는 OptionSelector의 correct 꼴(초록 테두리 · 체크)로 함께 선다(`QuestionOptionsState.judged.answer`, 순수 `judgedOptionsState`).
+     정답 보기의 낭독 이름 끝에 「correct answer」(8개 언어 `common.correctAnswerSuffix`)가 붙는다(`choiceMarkAt`). 답 전에는 어느 보기도 꼬리가 없다 — 답을 미리 알리지 않는다는 원칙은 그대로다.
+   - **넘김**: 셸의 넘김 걸음에 `delayMs: null`(기다리는 걸음, 순수 `advanceDelayAfter`)을 더했다. 그때는 넘김 층과 타이머가 없고, 아래 주 버튼(`common.continue`)이 같은 걸음을 `runAdvance`로
+     한 번만 밟는다 — 다시 도전의 판 안 Continue가 걸음을 밟는 길과 같다. 다시 도전 중이면 판(`Not quite`)의 Continue가 그대로 그 걸음을 밟는다. Continue는 셸의 `handleAction`을 지나 정정 기록 2의
+     자물쇠(`learningInputOpen`)를 읽는다. 기다리는 걸음이 서면 다음 프레임에 스크린리더 초점을 Continue(`#learning-shell-action`)로 옮긴다.
+   - **검증**: unit `question-options.unit.test.ts` QO-D1 · `answer-advance.unit.test.ts` · 낭독 이름 둘, ui `LearningShell.wait.ui.test.tsx` · `WordChoiceScreen.wrong-answer.ui.test.tsx` ·
+     `ListeningScreen.wrong-answer.ui.test.tsx`, integration `lesson-wrong-answer-continue.integration.test.tsx`(오답 → 정답 표시 → Continue 전 넘김 없음 → Continue 연타는 한 문항 → 다음 문항).
+     오답 뒤 넘김 층을 누르던 기존 시험은 Continue를 누르도록 고쳤다.
 
 ## 되묻는 것 — design-system
 

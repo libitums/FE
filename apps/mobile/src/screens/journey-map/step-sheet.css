@@ -71,6 +71,12 @@
   box-shadow: var(--libitum-elevation-shadow-s3);
 }
 
+/* 큰 글자(배율 1.5 이상, `step-sheet-panel-wide`): 고정 폭 250 대신 화면 폭에서 좌우 화면 여백만 뺀 폭입니다. 250에서는
+   큰 제목이 서너 줄로 접혀 진행 줄과 겹치고 말풍선이 화면 아래로 넘쳤습니다(QA I5-1). 꼬리는 그대로 유닛을 가리킵니다. */
+.step-sheet-panel-wide {
+  width: calc(100vw - 2 * var(--libitum-layout-screen-padding-x));
+}
+
 /* 제목은 `Lesson 3: “주문하기”` 꼴입니다. 색이 `fg-neutral`이 아니라 `gray-700`인
    것은 디자인 값입니다 — 말풍선에서 가장 큰 글자지만 가장 진하지는 않습니다. */
 .step-sheet-title {

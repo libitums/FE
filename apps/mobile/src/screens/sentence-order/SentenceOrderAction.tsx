@@ -2,6 +2,8 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { Button } from "@libitums/ui-lynx/button";
 
+import { useLearningInputGate } from "../learning/learning-input-gate";
+
 export type SentenceOrderActionProps = {
   readonly label: string;
   /** Check 자리면 `sentence-order-check`, 그 밖(Next · See results)은 `sentence-order-action`입니다. */
@@ -18,6 +20,12 @@ export function SentenceOrderAction({
   disabled,
   onTap,
 }: SentenceOrderActionProps): ReactNode {
+  // 셸의 아래 버튼과 같은 자물쇠입니다 — Next를 연타하면 다음 문항의 Check(줄 배치는 처음부터 눌림)가 보이기 전에 채점됐습니다.
+  const gate = useLearningInputGate();
+  const handleTap = () => {
+    "background only";
+    if (gate.open()) onTap();
+  };
   return (
     <view
       className="sentence-order-check"
@@ -29,7 +37,7 @@ export function SentenceOrderAction({
         size="xl"
         width="fill"
         disabled={disabled}
-        bindtap={onTap}
+        bindtap={handleTap}
       />
     </view>
   );

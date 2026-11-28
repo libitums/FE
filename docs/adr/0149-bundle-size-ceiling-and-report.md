@@ -11,6 +11,7 @@
 - ⟨2026-11-26 개정 6⟩ **사용자 결정으로 앱 천장 6,140,000 → 6,170,000 B**(답장 도착 토스트 #616 · 큐브 넘김 #615 · 편집 끝단 #613, 아래 「개정 6」).
 - ⟨2026-11-26 줄인 기록 1⟩ **천장은 그대로, 앱 번들 −442 kB** — 메인 스레드는 첫 화면(스플래시)만 그린다(아래 「줄인 기록 1」).
 - ⟨2026-11-27 개정 8⟩ **사용자 결정으로 앱 천장 6,180,000 → 6,220,000 B**(내장 에피소드 zh-TW · th · my 번역표, 아래 「개정 8」).
+- ⟨2026-11-28 줄인 기록 2⟩ **천장은 그대로, 앱 번들 −494 kB** — 메인 스레드는 세션을 돌리지 않고 첫 프레임만 만든다(아래 「줄인 기록 2」).
 - 다루는 축: `pnpm size:check`의 뜻, `devtools/bundle-size/budget.json`의 상한을 정하는 법, PR에 크기를 보이는 법.
 
 ## 맥락
@@ -225,3 +226,42 @@
 - 층별 분석 · 남은 레버(제안만)는 `docs/performance/reports/bundle-reduce-01.md`.
 - 바꾼 자리: `apps/mobile/src/app/render-app-content.tsx` · `apps/mobile/lynx.config.ts` · `devtools/bundle-size/snapshot-coverage*.mjs` ·
   `package.json`(`size:snapshots`, `verify`) · `.github/workflows/verify.yml` · 이 ADR · 위 보고서.
+
+## 줄인 기록 2 ⟨2026-11-28⟩ — 메인 스레드는 세션을 돌리지 않고 첫 프레임만 만든다
+
+- **사용자 지시(2026-11-28, 「번들 줄이기」)**: 천장 6,220,000 B 아래 여유가 CI 기준 약 3 kB였다. **천장은 그대로 둔다**(D2).
+- **남아 있던 것**: 「줄인 기록 1」 뒤에도 메인 스레드는 `AppSession` 전체를 돌렸다 — 진행 · 티켓 · 상점 · 요금제 · 메신저 결선(`screenWiring`),
+  지도 안내 · 받기 관문 · 답장 토스트 훅, 그리고 그것들이 값으로 부르는 데이터 표(나라 이름 · 로그인 로고 · 컴패니언 인물표 · 음성 표본 ·
+  채팅 대역 · 파서 · ui-lynx 계약 표 등). 메인 스레드 `main-thread.js`의 앱 소스 몫이 535 kB였고, 그중 첫 프레임에 쓰이는 것은 스플래시 몇 kB뿐이었다.
+  진입점의 메신저 원격 설정(`setMessengerChatRemote` · `setEarlyAccessRemote`)도 메인 스레드에서 돌아 메신저 모듈을 끌어왔다.
+- **무엇을 바꿨나**:
+  - `App.tsx`: 메인 스레드에서는 `AppSession` 대신 `FirstFrameSession`(`first-frame-session.tsx`)을 그린다(`__BACKGROUND__` 분기).
+    `FirstFrameSession`은 처음 `Nav`(스플래시)에서 셸 클래스 · 여백 · 스플래시만 만든다 — 상점 · 머리 · 바 · 겹침 층은 스플래시에서 모두 비어 있다.
+  - `app-shell-frame.tsx`: 셸 요소 틀(`view.app-shell` · `view.app-content`와 자리들)을 한 컴포넌트로 뺐다. 두 스레드가 **같은 JSX를 써서 같은
+    그리기 틀**을 만든다 — background의 첫 렌더가 메인 스레드의 첫 프레임에 그대로 붙는다(hydrate). `AppSession`은 이 틀에 값만 넘긴다.
+  - `index.tsx`: 메신저 원격 설정을 `if (__BACKGROUND__)` 안으로.
+  - `main-thread-worklets.ts`: 메인 스레드 함수(worklet)를 가진 모듈(`use-map-glide.ts` · `use-story-cube.ts`)을 부수 효과로 부른다. 그리기 틀은
+    ReactLynx 빌드 플러그인이 메인 스레드에 빠진 것을 모아 넣지만(`__lynx-react-defines.main__main-thread.js`), 공유 import를 닫아 쥔 worklet은
+    옮기지 못해 빌드가 「The main thread lacks the worklet definition(s)」로 멈춘다. 새 `"main thread"` 모듈이 생기면 빌드가 같은 오류로 알려 준다.
+- **그려지는 것**: 같다. 메인 스레드가 컴포넌트를 렌더하는 길은 첫 렌더 · 첫 동기화 전 `updatePage` · template reload 셋이고 모두 처음 상태에서
+  시작한다([ADR-0031](0031-ui-language-catalog.md) D8) — 셋 다 `FirstFrameSession`이 받는다(`useGlobalProps`로 안전 영역이 바뀌면 다시 그림).
+  이벤트 · effect는 원래 background에서만 돈다.
+- **막는 장치**: `first-frame-session.integration.test.tsx` FF1 ~ FF3 — 메인 스레드는 `screenWiring`을 부르지 않는다(FF1, 변경 전 red), 메인 스레드만
+  그린 첫 프레임 = background만 그린 첫 렌더(FF2), 두 스레드를 함께 그리면 붙은 결과 = background 첫 렌더이고 결선은 background에서만 불린다(FF3, 변경 전 red).
+  틀 · worklet 등록은 `pnpm size:snapshots`(틀 1,202 · worklet 8, 빠진 것 0)가 그대로 본다.
+
+| 대상 | 변경 전(origin/main `7174c255`, 로컬) | 변경 뒤(로컬) | 증감 |
+|---|--:|--:|--:|
+| `apps/mobile/dist/main.lynx.bundle` | 6,217,038 | 5,723,111 | **−493,927** |
+| 중간 산출물 `main-thread.js`(DEBUG 빌드) | 1,261,537 | 786,892 | −474,645 |
+| └ 앱 소스(소스맵 귀속) | 535.4 kB | 89.1 kB | −446.3 kB |
+| └ 그리기 틀(빌드가 모아 넣은 몫 + 소스맵 밖) | 611.2 kB | 648.7 kB | +37.5 kB |
+| └ ui-lynx JS | 45.1 kB | 0.1 kB | −45.0 kB |
+| 중간 산출물 `background.js` | 3,831,164 | 3,831,392 | +228 |
+| 중간 산출물 `main.css` | 637,129 | 637,129 | 0 |
+
+- 실측은 D3과 같이 `.env.local` 없는 설정이다. 이번 측정에서는 로컬과 CI(6,216.9 kB)의 차이가 거의 없었다. CI 값은 이 PR의 크기 댓글이 정본이다.
+- 그리기 틀 몫이 조금 는 것은 등록이 모듈 최상위에서 플러그인의 모아 넣은 모듈로 옮겨 가며 생긴 차이다(틀 수는 같음).
+- 층별 분석 · 남은 레버(제안만)는 `docs/performance/reports/bundle-reduce-02.md`.
+- 바꾼 자리: `apps/mobile/src/app/App.tsx` · `AppSession.tsx` · `index.tsx` · `app-shell-frame.tsx` · `first-frame-session.tsx` ·
+  `main-thread-worklets.ts` · `first-frame-session.integration.test.tsx` · 이 ADR · 위 보고서.

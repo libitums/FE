@@ -560,7 +560,8 @@ describe("알림 권한은 첫 스토리 뒤", () => {
     expect(present("letters-recommend")).toBe(true);
   });
 
-  test("EBI19. 새 가입 판정을 기다리는 사이 꺼도 스토리 뒤에 묻는다", async () => {
+  // 개정(QA F1-1, 2026-11-28) — 이름 · 나라 없이 꺼서 다시 켜면 ① 이름부터 가입 흐름을 다시 지납니다.
+  test("EBI19. 새 가입 판정을 기다리는 사이 꺼도 (가입 흐름을 다시 지나) 스토리 뒤에 묻는다", async () => {
     const never = () => new Promise<never>(() => {});
     stubServer({ progress: never, profile: never });
     const first = stubHost();
@@ -569,6 +570,11 @@ describe("알림 권한은 첫 스토리 뒤", () => {
     await tapSocial("google");
     const { host } = await relaunch(first.store);
 
+    expect(screen.queryByTestId("learner-name-screen")).not.toBeNull();
+    passLearnerSignup();
+    tapButtonIn("language-select-screen-next");
+    passLearnerBirthYearIfShown();
+    await jumpIn();
     await openStory();
     await skipStory();
     await waitPastPrompt();

@@ -22,6 +22,7 @@ export const commonEs: CommonCopy = {
   back: "Atrás",
   answerResult: { correct: "Correcto", incorrect: "Incorrecto" },
   answerResultSuffix: { correct: "correcto", incorrect: "incorrecto" },
+  correctAnswerSuffix: "respuesta correcta",
   resultAnnouncement: (result) => `Resultado, ${result === "correct" ? "correcto" : "incorrecto"}`,
   allQuestionsDone: "Preguntas completadas",
   seeResults: "Ver resultados",

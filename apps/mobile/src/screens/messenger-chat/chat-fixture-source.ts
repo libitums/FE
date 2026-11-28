@@ -214,6 +214,7 @@ export function createFixtureChatSource(options: FixtureChatSourceOptions): Fixt
       const room = live(roomId);
       if (room === null) return;
       openRoomId = roomId;
+      options.onRoomOpen?.(roomId);
       seen?.mark(room);
       remoteRoom?.loadRoom(roomId);
       if (remoteRoom === null && options.greetOnOpen === true) greetLocally(room);

@@ -127,6 +127,17 @@ export function isCurrentCard(
   return current !== null && current.id === id && current.period === period;
 }
 
+/** 이 배율(iOS 접근성 큰 글씨 AX1 ≈ 1.65부터) 이상이면 바닥(구매 단추 · 고지 한 줄)이 스크롤 안에 섭니다. */
+const FOOTER_SCROLLS_FONT_SCALE = 1.6;
+
+/**
+ * 바닥을 스크롤 안에 세울지(QA I4-4) — 접근성 큰 글씨에서 고정 바닥이 화면을 다 덮어 카드 · 고지 전문에 닿지 못했습니다.
+ * 배율을 모르면(null) 바닥 고정 그대로입니다.
+ */
+export function plansFooterScrolls(fontScale: number | null): boolean {
+  return fontScale !== null && fontScale >= FOOTER_SCROLLS_FONT_SCALE;
+}
+
 /** 가격 글자 단계 — 긴 통화(₫ · Rp)는 한 단계 작게(15 → 13). 글은 스토어가 준 그대로이고 길이만 봅니다. */
 export function priceSizeOf(price: string | null): "regular" | "compact" {
   return price !== null && price.length >= 10 ? "compact" : "regular";

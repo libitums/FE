@@ -5,6 +5,7 @@ import { Avatar } from "@libitums/ui-lynx/avatar";
 import type { AnswerResult } from "../../lib/answer-result";
 import type { ConversationCast } from "../../lib/conversation-cast";
 import { playSound } from "../../lib/sound-effects";
+import { useLearningInputGate } from "../learning/learning-input-gate";
 import { useUiCopy } from "../../lib/ui-copy";
 import { dialogueAvatarNameOf } from "./sentence-order-avatar";
 import { SentenceOrderResultMark } from "./SentenceOrderResultMark";
@@ -75,6 +76,7 @@ export function SentenceOrderDialogue({
   cast,
 }: SentenceOrderDialogueProps): ReactNode {
   const copy = useUiCopy();
+  const gate = useLearningInputGate();
   const locked = interaction === "locked";
   const names = { counterpart: cast?.counterpart.name, me: cast?.me.name };
   const rows: readonly DialogueRow[] = [
@@ -101,7 +103,7 @@ export function SentenceOrderDialogue({
         const tappable = row.kind === "slot" && chipIndex !== undefined && filled && !locked;
         const handleTap = () => {
           "background only";
-          if (chipIndex === undefined) return;
+          if (chipIndex === undefined || !gate.open()) return;
           playSound("button");
           onReturn(chipIndex);
         };

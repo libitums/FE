@@ -129,7 +129,9 @@ export function advanceAfterAnswer(activity: CatalogActivity, questionIndex: num
     activity.form === "listening" ||
     activity.form === "speak-word" ||
     (activity.form === "word-choice" && activity.questions[questionIndex]?.culture === undefined);
-  tapId(advances ? "learning-shell-advance" : "learning-shell-action");
+  // 보기 고르기는 틀리면 넘김 층 없이 Continue를 기다립니다(D1-C).
+  const layer = screen.queryByTestId("learning-shell-advance") !== null;
+  tapId(advances && layer ? "learning-shell-advance" : "learning-shell-action");
 }
 
 /** 첫 다시 도전 문항 앞의 시작 게이트(알약)가 서 있으면 눌러 넘깁니다. */

@@ -6,8 +6,14 @@
 import { useEffect, useLynxGlobalEventListener, useRef, useState } from "@lynx-js/react";
 
 import { lessonSpeakingSkipOf, skipLessonSpeaking } from "../../lib/lesson-speaking-skip";
-import { micAnswerOf, micGateOf, micPrimerSeenKey, micSheetOnOpen } from "../../lib/mic-permission";
-import type { MicSheet, MicSurface, SpeakingSkipReason } from "../../lib/mic-permission";
+import {
+  micAnswerOf,
+  micDeniedOf,
+  micGateOf,
+  micPrimerSeenKey,
+  micSheetOnOpen,
+} from "../../lib/mic-permission";
+import type { MicDenied, MicSheet, MicSurface, SpeakingSkipReason } from "../../lib/mic-permission";
 import type {
   MicPermissionContext,
   MicPermissionEvent,
@@ -38,6 +44,8 @@ export type MicPermissionOptions = {
 
 export type MicPermission = {
   readonly sheet: MicSheet | null;
+  /** 거부 시트가 이름할 권한(마이크 · 음성 인식 · 둘 다, QA I4-1). */
+  readonly denied: MicDenied;
   /** 사전 안내의 Allow 뒤 시스템 창의 답을 기다리는 중 — 단추를 잠급니다. */
   readonly waiting: boolean;
   readonly allow: () => void;
@@ -45,7 +53,7 @@ export type MicPermission = {
   readonly openSettings: () => void;
   readonly continueWithout: () => void;
   /** 말하기 결선이 권한 거부를 만났다 — 거부 시트를 띄웁니다(이 화면에서 이미 건너뛰기로 했으면 띄우지 않음). */
-  readonly onDenied: () => void;
+  readonly onDenied: (status: SpeechStatus) => void;
   /** 사전 안내를 본 적 없으면 띄우고 참, 아니면 거짓입니다(롤플레이 시작 단추). */
   readonly openPrime: () => boolean;
 };
@@ -55,6 +63,7 @@ const primerSeen = (): boolean => getItem(micPrimerSeenKey) === "1";
 export function useMicPermission(options: MicPermissionOptions): MicPermission {
   const [sheet, setSheet] = useState<MicSheet | null>(null);
   const [waiting, setWaiting] = useState(false);
+  const [denied, setDenied] = useState<MicDenied>("microphone");
   const mounted = useRef(true);
   const shown = useRef<MicSheet | null>(null);
   const declined = useRef(false);
@@ -74,6 +83,10 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
     update(next);
     emit({ name: "mic_permission_sheet_shown", surface: surface(), sheet: next });
   };
+  const showDenied = (status: SpeechStatus): void => {
+    setDenied(micDeniedOf(status));
+    show("denied");
+  };
   const skip = (reason: SpeakingSkipReason): void => {
     update(null);
     const key = lessonKey();
@@ -91,7 +104,8 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
       getSpeechStatus((status) => {
         if (!mounted.current) return;
         const next = micSheetOnOpen(micGateOf(status), primerSeen());
-        if (next !== null) show(next);
+        if (next === "denied") showDenied(status);
+        else if (next !== null) show(next);
       });
     }
     return () => {
@@ -102,20 +116,23 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
   }, []);
 
   // 설정에서 돌아오면 다시 확인합니다 — 허용이면 시트를 닫고 활동을 풉니다. iOS는 권한을 바꾸면 앱을 새로 띄우기도 합니다.
+  // 마이크를 켰고 음성 인식이 아직 미요청이면(마이크 거부 때 묻지 않았습니다) 시트를 닫고 풉니다 — 마이크를 누를 때 인식을 묻습니다.
   useLynxGlobalEventListener(hostForegroundEventName, () => {
     "background only";
     if (shown.current !== "denied") return;
     getSpeechStatus((status) => {
-      if (!mounted.current || shown.current !== "denied" || micAnswerOf(status) !== "allowed") {
-        return;
-      }
+      if (!mounted.current || shown.current !== "denied") return;
+      const allowed = micAnswerOf(status) === "allowed";
+      if (!allowed && micGateOf(status) !== "ask") return setDenied(micDeniedOf(status));
       update(null);
-      emit({
-        name: "mic_permission_answered",
-        surface: surface(),
-        result: "allowed",
-        source: "settings",
-      });
+      if (allowed) {
+        emit({
+          name: "mic_permission_answered",
+          surface: surface(),
+          result: "allowed",
+          source: "settings",
+        });
+      }
       latest.current.onReopen?.();
     });
   });
@@ -142,7 +159,7 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
         return;
       }
       if (micGateOf(status) === "denied") {
-        show("denied");
+        showDenied(status);
         return;
       }
       update(null);
@@ -156,6 +173,7 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
 
   return {
     sheet,
+    denied,
     waiting,
     allow,
     notNow: () => skip("mic:not-now"),
@@ -167,8 +185,8 @@ export function useMicPermission(options: MicPermissionOptions): MicPermission {
       declined.current = true;
       skip("unavailable:blocked");
     },
-    onDenied: () => {
-      if (!declined.current) show("denied");
+    onDenied: (status) => {
+      if (!declined.current) showDenied(status);
     },
     openPrime: () => {
       if (primerSeen()) return false;

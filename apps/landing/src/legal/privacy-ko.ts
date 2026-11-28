@@ -11,7 +11,7 @@ export const privacyKo: LegalDocument = {
   title: "Duru 개인정보 처리방침",
   description: "한국어 학습 앱 Duru가 개인정보를 수집 · 이용 · 제공 · 보관하는 방법입니다.",
   effectiveLabel: "시행일",
-  effectiveDate: "2026년 11월 27일",
+  effectiveDate: "2026년 11월 29일",
   effectiveIso: privacyEffectiveIso,
   translationNote:
     "이 문서는 영문 개인정보 처리방침의 번역본입니다. 두 문서의 내용이 다르면 영문본이 우선합니다.",
@@ -19,7 +19,7 @@ export const privacyKo: LegalDocument = {
     {
       kind: "paragraph",
       text: [
-        "이 개인정보 처리방침은 YEONWOONG JUNG과 Sehyun Kim(Duru의 공동 운영자, 이하 「저희」)이 iOS와 Android에서 제공하는 한국어 학습 앱 Duru(이하 「앱」)를 이용할 때 개인정보를 어떻게 다루는지 설명합니다. 두 버전의 앱에 모두 적용되며, 웹사이트 ",
+        "이 개인정보 처리방침은 YEONWOONG JUNG(Duru의 운영자, 이하 「저희」)이 iOS와 Android에서 제공하는 한국어 학습 앱 Duru(이하 「앱」)를 이용할 때 개인정보를 어떻게 다루는지 설명합니다. 두 버전의 앱에 모두 적용되며, 웹사이트 ",
         { label: "https://k-duru.com", href: "https://k-duru.com" },
         "(이하 「웹사이트」)에도 적용됩니다.",
       ],
@@ -170,11 +170,10 @@ export const privacyKo: LegalDocument = {
         {
           kind: "list",
           items: [
-            "운영자: YEONWOONG JUNG, Sehyun Kim",
-            "개인정보 보호책임자: Sehyun Kim",
+            "운영자: YEONWOONG JUNG",
+            "개인정보 보호책임자: YEONWOONG JUNG",
             ["이메일: ", mail],
-            "App Store 게시자: YEONWOONG JUNG",
-            "Google Play 게시자: Sehyun Kim",
+            "App Store · Google Play 게시자: YEONWOONG JUNG",
           ],
         },
       ],

@@ -13,6 +13,12 @@ export type MicPermissionCopy = {
   readonly deniedTitle: string;
   /** 설정에서 켜고 돌아오면 다시 확인한다는 안내입니다. */
   readonly deniedBody: string;
+  /** 음성 인식만 거부(iOS) — 마이크가 아니라 음성 인식 스위치를 켜라고 합니다(QA I4-1). */
+  readonly speechDeniedTitle: string;
+  readonly speechDeniedBody: string;
+  /** 마이크 · 음성 인식 둘 다 거부(iOS). */
+  readonly bothDeniedTitle: string;
+  readonly bothDeniedBody: string;
   readonly openSettings: string;
   /** 거부 시트의 보조 버튼 — 이 레슨의 남은 말하기 문항을 건너뜁니다. */
   readonly continueWithout: string;
@@ -31,6 +37,12 @@ export const micPermissionEn: MicPermissionCopy = {
   notNow: "Not now — skip speaking",
   deniedTitle: "Microphone is off",
   deniedBody: "Turn on the microphone for Duru in Settings, then come back — we'll check again.",
+  speechDeniedTitle: "Speech recognition is off",
+  speechDeniedBody:
+    "Turn on Speech Recognition for Duru in Settings, then come back — we'll check again.",
+  bothDeniedTitle: "Microphone and speech recognition are off",
+  bothDeniedBody:
+    "Turn on Microphone and Speech Recognition for Duru in Settings, then come back — we'll check again.",
   openSettings: "Open Settings",
   continueWithout: "Continue without speaking",
   close: "Close",
@@ -45,6 +57,12 @@ export const micPermissionEs: MicPermissionCopy = {
   notNow: "Ahora no — omitir hablar",
   deniedTitle: "El micrófono está desactivado",
   deniedBody: "Activa el micrófono para Duru en Ajustes y vuelve: lo comprobaremos de nuevo.",
+  speechDeniedTitle: "El reconocimiento de voz está desactivado",
+  speechDeniedBody:
+    "Activa el Reconocimiento de voz para Duru en Ajustes y vuelve: lo comprobaremos de nuevo.",
+  bothDeniedTitle: "El micrófono y el reconocimiento de voz están desactivados",
+  bothDeniedBody:
+    "Activa el Micrófono y el Reconocimiento de voz para Duru en Ajustes y vuelve: lo comprobaremos de nuevo.",
   openSettings: "Abrir Ajustes",
   continueWithout: "Seguir sin hablar",
   close: "Cerrar",
@@ -60,6 +78,12 @@ export const micPermissionId: MicPermissionCopy = {
   deniedTitle: "Mikrofon mati",
   deniedBody:
     "Aktifkan mikrofon untuk Duru di Pengaturan, lalu kembali — kami akan memeriksanya lagi.",
+  speechDeniedTitle: "Pengenalan ucapan mati",
+  speechDeniedBody:
+    "Aktifkan Pengenalan Ucapan untuk Duru di Pengaturan, lalu kembali — kami akan memeriksanya lagi.",
+  bothDeniedTitle: "Mikrofon dan pengenalan ucapan mati",
+  bothDeniedBody:
+    "Aktifkan Mikrofon dan Pengenalan Ucapan untuk Duru di Pengaturan, lalu kembali — kami akan memeriksanya lagi.",
   openSettings: "Buka Pengaturan",
   continueWithout: "Lanjut tanpa bicara",
   close: "Tutup",
@@ -74,6 +98,11 @@ export const micPermissionJa: MicPermissionCopy = {
   notNow: "あとで（話す問題をスキップ）",
   deniedTitle: "マイクがオフです",
   deniedBody: "設定でDuruのマイクをオンにしてから戻ってください。もう一度確認します。",
+  speechDeniedTitle: "音声認識がオフです",
+  speechDeniedBody: "設定でDuruの音声認識をオンにしてから戻ってください。もう一度確認します。",
+  bothDeniedTitle: "マイクと音声認識がオフです",
+  bothDeniedBody:
+    "設定でDuruのマイクと音声認識をオンにしてから戻ってください。もう一度確認します。",
   openSettings: "設定を開く",
   continueWithout: "話さずに続ける",
   close: "閉じる",
@@ -88,6 +117,10 @@ export const micPermissionMy: MicPermissionCopy = {
   notNow: "နောက်မှ — ပြောခြင်းကို ကျော်ရန်",
   deniedTitle: "မိုက်ခရိုဖုန်း ပိတ်ထားသည်",
   deniedBody: "ဆက်တင်များတွင် Duru အတွက် မိုက်ခရိုဖုန်းကို ဖွင့်ပြီး ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
+  speechDeniedTitle: "အသံမှတ်သားခြင်း ပိတ်ထားသည်",
+  speechDeniedBody: "ဆက်တင်များတွင် Duru အတွက် အသံမှတ်သားခြင်းကို ဖွင့်ပြီး ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
+  bothDeniedTitle: "မိုက်ခရိုဖုန်းနှင့် အသံမှတ်သားခြင်း ပိတ်ထားသည်",
+  bothDeniedBody: "ဆက်တင်များတွင် Duru အတွက် မိုက်ခရိုဖုန်းနှင့် အသံမှတ်သားခြင်းကို ဖွင့်ပြီး ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
   openSettings: "ဆက်တင်များ ဖွင့်ရန်",
   continueWithout: "မပြောဘဲ ဆက်သွားရန်",
   close: "ပိတ်ရန်",
@@ -102,6 +135,10 @@ export const micPermissionTh: MicPermissionCopy = {
   notNow: "ไว้ทีหลัง — ข้ามการพูด",
   deniedTitle: "ไมโครโฟนปิดอยู่",
   deniedBody: "เปิดไมโครโฟนให้ Duru ในการตั้งค่า แล้วกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
+  speechDeniedTitle: "การรู้จำเสียงพูดปิดอยู่",
+  speechDeniedBody: "เปิดการรู้จำเสียงพูดให้ Duru ในการตั้งค่า แล้วกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
+  bothDeniedTitle: "ไมโครโฟนและการรู้จำเสียงพูดปิดอยู่",
+  bothDeniedBody: "เปิดไมโครโฟนและการรู้จำเสียงพูดให้ Duru ในการตั้งค่า แล้วกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
   openSettings: "เปิดการตั้งค่า",
   continueWithout: "ไปต่อโดยไม่พูด",
   close: "ปิด",
@@ -116,6 +153,12 @@ export const micPermissionVi: MicPermissionCopy = {
   notNow: "Để sau — bỏ qua phần nói",
   deniedTitle: "Micrô đang tắt",
   deniedBody: "Hãy bật micrô cho Duru trong Cài đặt rồi quay lại — mình sẽ kiểm tra lại.",
+  speechDeniedTitle: "Nhận dạng giọng nói đang tắt",
+  speechDeniedBody:
+    "Hãy bật Nhận dạng giọng nói cho Duru trong Cài đặt rồi quay lại — mình sẽ kiểm tra lại.",
+  bothDeniedTitle: "Micrô và nhận dạng giọng nói đang tắt",
+  bothDeniedBody:
+    "Hãy bật Micrô và Nhận dạng giọng nói cho Duru trong Cài đặt rồi quay lại — mình sẽ kiểm tra lại.",
   openSettings: "Mở Cài đặt",
   continueWithout: "Tiếp tục mà không nói",
   close: "Đóng",
@@ -130,6 +173,10 @@ export const micPermissionZhTw: MicPermissionCopy = {
   notNow: "稍後再說（略過口說）",
   deniedTitle: "麥克風已關閉",
   deniedBody: "請在設定中為 Duru 開啟麥克風，再回到這裡，我們會重新確認。",
+  speechDeniedTitle: "語音辨識已關閉",
+  speechDeniedBody: "請在設定中為 Duru 開啟語音辨識，再回到這裡，我們會重新確認。",
+  bothDeniedTitle: "麥克風和語音辨識已關閉",
+  bothDeniedBody: "請在設定中為 Duru 開啟麥克風和語音辨識，再回到這裡，我們會重新確認。",
   openSettings: "開啟設定",
   continueWithout: "不開口，繼續",
   close: "關閉",

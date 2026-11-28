@@ -24,8 +24,8 @@ export type WordChoicePictureCopy = {
   readonly answerSubline: (romanization: string | null, meaning: string) => string;
 };
 
-/** 그림 틀의 가로:세로 비율입니다 — 보기 한 행(2개)은 정사각, 두 행(3 ~ 4개)은 4:3입니다. */
-export type WordChoicePictureRatio = "1-1" | "4-3";
+/** 그림 틀의 가로:세로 비율입니다 — 보기 한 행(2개)은 정사각, 두 행(3 ~ 4개)은 4:3, 큰 글자에서는 보기 수와 무관하게 16:9입니다. */
+export type WordChoicePictureRatio = "1-1" | "4-3" | "16-9";
 
 export type WordChoicePictureProps = {
   readonly url: string;
@@ -82,7 +82,14 @@ export function wordChoicePictureAnswerOf(
   return word === undefined ? null : { word, romanization: question.picture.answerRomanization };
 }
 
-/** 보기 수에서 그림 틀 비율을 정합니다 — 보기가 한 행이면 정사각, 두 행이면 4:3. */
-export function wordChoicePictureRatioOf(choiceCount: number): WordChoicePictureRatio {
+/**
+ * 보기 수에서 그림 틀 비율을 정합니다 — 보기가 한 행이면 정사각, 두 행이면 4:3. 큰 글자(`isLargeText`)에서는 16:9로 낮춰 보기
+ * 첫 줄이 첫 화면에 서게 합니다(QA I5-2 — 그림이 첫 화면을 다 차지해 보기가 밀렸다).
+ */
+export function wordChoicePictureRatioOf(
+  choiceCount: number,
+  largeText = false,
+): WordChoicePictureRatio {
+  if (largeText) return "16-9";
   return choiceCount <= 2 ? "1-1" : "4-3";
 }

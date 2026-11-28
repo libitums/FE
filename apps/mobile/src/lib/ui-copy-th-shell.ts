@@ -33,6 +33,7 @@ export const commonTh: CommonCopy = {
   back: "ย้อนกลับ",
   answerResult: { correct: "ถูก", incorrect: "ผิด" },
   answerResultSuffix: { correct: "ถูก", incorrect: "ผิด" },
+  correctAnswerSuffix: "คำตอบที่ถูก",
   resultAnnouncement: (result) => `ผลลัพธ์, ${result === "correct" ? "ถูก" : "ผิด"}`,
   allQuestionsDone: "ทำครบทุกข้อแล้ว",
   seeResults: "ดูผลลัพธ์",
