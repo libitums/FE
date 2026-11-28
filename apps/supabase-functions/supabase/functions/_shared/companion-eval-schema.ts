@@ -109,6 +109,17 @@ export const caseSchema = z.object({
         .optional(),
     })
     .optional(),
+  // 답장만: 이 대화 창의 완성 스냅샷(ADR-0215, 오래된 것부터) — 그 메시지 말과 그림을 만든 계획(`companion.media.prompt` 모양,
+  // v2m action · setting · learner 또는 v1 scene). 운영처럼 이번 턴 지시에 싣고, 채점자에게도 준다.
+  photos: z
+    .array(
+      z.object({
+        line: z.string().max(400),
+        prompt: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .max(3)
+    .optional(),
 });
 export const bodySchema = z.object({
   kind: z.enum([

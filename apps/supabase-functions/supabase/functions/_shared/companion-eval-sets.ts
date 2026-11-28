@@ -7,6 +7,7 @@ import { friendReplySetsA } from "./companion-eval-sets-friends-a.ts";
 import { friendReplySetsB } from "./companion-eval-sets-friends-b.ts";
 import { storyReactionSets } from "./companion-eval-sets-reactions.ts";
 import { misfireSets } from "./companion-eval-sets-misfires.ts";
+import { photoReplySets } from "./companion-eval-sets-photos.ts";
 import { commonRequestSets } from "./companion-eval-sets-requests.ts";
 import { speechRequestSets } from "./companion-eval-sets-speech.ts";
 import { tierBoundarySets } from "./companion-eval-sets-tier.ts";
@@ -21,4 +22,5 @@ export const companionEvalSets: readonly EvalSet[] = [
   ...speechRequestSets,
   ...misfireSets,
   ...storyReactionSets,
+  ...photoReplySets,
 ];

@@ -6,6 +6,8 @@
 //            [--intimacy 0] [--pref polite|casual] — 학습자가 고른 말 단계(ADR-0218). 턴마다 상태 줄의 speech_request를 운영 턴 마무리처럼 적는다.
 //   한 턴:   turn.ts say --conv <파일> --text "학습자 말"
 //   보기:    turn.ts show --conv <파일>
+//   사진:    turn.ts photo --conv <파일> [--status complete|failed] — 마지막 캐릭터 말을 스냅샷으로(ADR-0215). 운영 장면 설계(Haiku)로 계획을 만들고,
+//            다음 턴부터 운영처럼 대화 창 안의 완성 사진 최근 3장을 이번 턴 지시에 싣는다. failed는 학습자에게 「안 나왔다」만 보이고 싣지 않는다.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -20,7 +22,8 @@ import {
   learningSettingsFrom,
   resolveLearning,
 } from "../../supabase/functions/_shared/chat-send-learning.ts";
-import { withStoryDirective } from "../../supabase/functions/_shared/chat-send-story.ts";
+import { turnDirective, withPhotos } from "../../supabase/functions/_shared/chat-send-story.ts";
+import { photoNote, turnPhotosFrom } from "../../supabase/functions/_shared/chat-send-photos.ts";
 import {
   chooseBranch,
   nextTopicState,
@@ -31,7 +34,6 @@ import { systemSplit } from "../../supabase/functions/_shared/companion-llm.ts";
 import {
   companionSystemPrompt,
   joinDirectives,
-  personaAnchor,
 } from "../../supabase/functions/_shared/companion-prompt.ts";
 import {
   collectSegments,
@@ -41,6 +43,7 @@ import {
 import { eligibleBeats, pickStory } from "../../supabase/functions/_shared/companion-story.ts";
 
 import { argValue, costOf, learningContext, personas, replyLlm } from "./lib.ts";
+import { photoPlan } from "./photo-plan.ts";
 import { collect, historyText, pick } from "./bestof.ts";
 import {
   dropRepeatedAction,
@@ -69,6 +72,13 @@ type Conversation = {
   topicState: Partial<TopicState> | null;
   intimacy: number;
   history: HistoryEntry[];
+  /** 스냅샷(ADR-0215) — `at`은 history 안 캐릭터 말의 자리. */
+  photos?: {
+    at: number;
+    status: "complete" | "failed";
+    prompt: Record<string, unknown> | null;
+    afterTurn: number;
+  }[];
   turns: {
     user: string;
     reply: Segment[];
@@ -97,6 +107,9 @@ const greetings: Record<string, string[]> = {
 };
 
 const command = process.argv[2];
+const newPhotoLine =
+  "you do not send photos on your own; the learner can make one with the photo button. ";
+const oldPhotoLine = "you cannot attach photos yourself. ";
 const path = argValue("conv");
 
 const load = (): Conversation => JSON.parse(readFileSync(path, "utf8")) as Conversation;
@@ -174,15 +187,32 @@ if (command === "new") {
     story: story.text,
     romanceTier: conv.romanceTier,
   });
-  const directive = joinDirectives(
-    withStoryDirective(null, branch.directive),
-    personaAnchor(conv.persona, conv.speechLevel, conv.speechPref ?? null),
-  );
+  // 운영 `companion_turn_photos` — 대화 창(요약 뒤) 안의 완성 사진 최근 3장(메시지가 새것부터).
+  const windowStart = longTerm ? (conv.summarizedUntil ?? 0) : 0;
+  const rows = (conv.photos ?? [])
+    .filter(
+      (photo) => photo.status === "complete" && photo.prompt !== null && photo.at >= windowStart,
+    )
+    .sort((a, b) => b.at - a.at)
+    .map((photo) => ({
+      segments: (conv.history[photo.at] as { segments?: unknown }).segments,
+      prompt: photo.prompt,
+    }));
+  // 끝의 `+nophoto`: 지금 운영(ADR-0215 전)처럼 — 사진 덩이 없음 · 사진 문장은 옛 글(「you cannot attach photos yourself」).
+  const noPhoto = /\+nophoto/.test(conv.model);
+  const photos = noPhoto ? null : photoNote(turnPhotosFrom(rows));
+  const directive = turnDirective(withPhotos(null, photos), branch.directive, conv.persona, {
+    speechLevel: conv.speechLevel,
+    speechPref: conv.speechPref ?? null,
+  });
   const usage: LlmUsage[] = [];
   // 모델 표기 끝의 `+bo2`: 답 2개를 만들고 Haiku 선택자가 고른다(best-of-2 실험, 하니스 전용).
   // 끝의 `+rc`: 답을 규칙 검사(companion-reply-check)하고 어기면 그 턴만 한 번 다시 만든다(i10).
   const recheck = /\+rc/.test(conv.model);
-  const modelSpec = conv.model.replace(/\+rc/, "").replace(/\+lt/, "");
+  const modelSpec = conv.model
+    .replace(/\+rc/, "")
+    .replace(/\+lt/, "")
+    .replace(/\+nophoto/, "");
   const bestOf = /\+bo(\d)$/.exec(modelSpec);
   const llm = replyLlm(modelSpec.replace(/\+bo\d$/, ""), (entry) => usage.push(entry));
   let splitter = createSegmentSplitter();
@@ -190,7 +220,7 @@ if (command === "new") {
   let firstMs: number | null = null;
   let pickCost = 0;
   const request = {
-    system: `${prompt.stable}${systemSplit}${prompt.dynamic}`,
+    system: `${noPhoto ? prompt.stable.replace(newPhotoLine, oldPhotoLine) : prompt.stable}${systemSplit}${prompt.dynamic}`,
     history: longTerm ? conv.history.slice(conv.summarizedUntil ?? 0) : conv.history,
     userText: text,
     directive,
@@ -298,6 +328,40 @@ if (command === "new") {
   if (longTerm) await afterTurn(conv, llm, usage);
   save(conv);
   console.log(`${conv.persona.name}:\n${segments.length > 0 ? speak(segments) : "(빈 답 — 오류)"}`);
+} else if (command === "photo") {
+  const conv = load();
+  const at = conv.history.map((entry) => entry.role).lastIndexOf("assistant");
+  if (at < 0) throw new Error("no character message");
+  const status = argValue("status", "complete") as "complete" | "failed";
+  const entry = conv.history[at] as { segments: { kind: string; text: string }[] };
+  const usage: LlmUsage[] = [];
+  const prompt =
+    status === "failed"
+      ? null
+      : await photoPlan({
+          characterId: conv.characterId,
+          characterName: conv.persona.name,
+          segments: entry.segments as never,
+          context: conv.history.slice(Math.max(0, at - 6), at).map((h) => ({
+            role: h.role,
+            text: h.role === "user" ? h.text : null,
+            segments: h.role === "assistant" ? (h.segments as never) : null,
+          })),
+          ageBand: conv.ageBand,
+          onUsage: (u) => usage.push(u),
+        });
+  const done = status === "complete" && prompt !== null;
+  conv.photos = [
+    ...(conv.photos ?? []),
+    { at, status: done ? "complete" : "failed", prompt, afterTurn: conv.turns.length },
+  ];
+  save(conv);
+  console.log(
+    done
+      ? `(사진이 도착했어요 — ${conv.persona.name}의 말 「${speak(entry.segments).replace(/\n/g, " ")}」의 장면: ${String(prompt!["action"])} — ${String(prompt!["setting"])}${prompt!["learner"] === "none" ? "" : " · 당신의 뒷모습/손도 나와요"})`
+      : "(사진을 만들지 못했어요 — 엽전은 돌려받았어요.)",
+  );
+  void usage;
 } else if (command === "show") {
   const conv = load();
   for (const entry of conv.history)

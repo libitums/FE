@@ -8,7 +8,7 @@ from collections import defaultdict
 run = sys.argv[1]
 d = os.path.join(run, "convo/judge")
 key = json.load(open(os.path.join(d, "key.json")))["key"]
-dims = ["engagement", "persona", "level", "responsive", "variety", "format"]
+dims = ["engagement", "persona", "level", "responsive", "variety", "format", "photo"]
 counts = ["speech_breaks", "multi_question_turns", "speech_request_ignored"]
 score, cnt, first, ranks, issues, n = defaultdict(lambda: defaultdict(float)), defaultdict(lambda: defaultdict(int)), defaultdict(int), defaultdict(list), defaultdict(list), defaultdict(int)
 worst = defaultdict(list)

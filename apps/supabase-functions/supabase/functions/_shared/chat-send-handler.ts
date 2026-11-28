@@ -28,7 +28,14 @@ import {
   quizResultOf,
   recordQuizAnswer,
 } from "./chat-send-quiz.ts";
-import { claimStory, storyContextNote, withQuiz, withStoryNote } from "./chat-send-story.ts";
+import { turnPhotosNote } from "./chat-send-photos.ts";
+import {
+  claimStory,
+  storyContextNote,
+  withPhotos,
+  withQuiz,
+  withStoryNote,
+} from "./chat-send-story.ts";
 import { runTurn, type TurnContext } from "./chat-send-turn.ts";
 import { memoryLine } from "./companion-memory.ts";
 import { runAfterTurn } from "./companion-after-turn.ts";
@@ -127,6 +134,12 @@ export function createChatSendHandler(deps: ChatSendDeps): (request: Request) =>
       characterId: body.character_id,
       now: new Date(deps.nowMs()).toISOString(),
     });
+    // 이 대화 창의 완성 스냅샷(ADR-0215) — 시작과 동시에 읽는다. 읽지 못해도 턴은 돈다.
+    const photos = turnPhotosNote(deps.outbound, env, {
+      userId: caller.userId,
+      characterId: body.character_id,
+      replacesMessageId: body.replaces_message_id,
+    });
     let begun: BeginResult;
     let learning: LearningContext;
     try {
@@ -185,9 +198,9 @@ export function createChatSendHandler(deps: ChatSendDeps): (request: Request) =>
       playground: caller.playground,
       historyKeep,
       usage,
-      story: withQuiz(
-        withStoryNote(story, await storyNote),
-        quiz === null ? null : quizDirective(quiz),
+      story: withPhotos(
+        withQuiz(withStoryNote(story, await storyNote), quiz === null ? null : quizDirective(quiz)),
+        await photos,
       ),
     };
     const work = runTurn(context)
