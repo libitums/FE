@@ -134,7 +134,8 @@ function speechModuleOf(speech: SpeechOption) {
       }
       if (
         permission?.microphone === "granted" &&
-        permission.speechRecognition === "not-determined"
+        permission.speechRecognition === "not-determined" &&
+        permission.onAsk !== undefined
       ) {
         permission.speechRecognition = permission.onAsk;
       }
