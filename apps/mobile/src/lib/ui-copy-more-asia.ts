@@ -12,7 +12,7 @@ export const moreCopyJa: MoreCopy = {
     wordbook: "単語帳",
     wordbookDescription: (words, due) => `${words}語 · 復習 ${due}`,
     settings: "設定",
-    settingsDescription: "アカウント・言語・サウンド",
+    settingsDescription: "アカウント・言語",
     opened: "メニュー、3項目",
   },
   letters: {
@@ -108,7 +108,7 @@ export const moreCopyVi: MoreCopy = {
     wordbook: "Từ của tôi",
     wordbookDescription: (words, due) => `${words} từ · ${due} cần ôn`,
     settings: "Cài đặt",
-    settingsDescription: "Tài khoản, ngôn ngữ, âm thanh",
+    settingsDescription: "Tài khoản, ngôn ngữ",
     opened: "Menu, 3 mục",
   },
   letters: {

@@ -55,16 +55,16 @@ export const messengerChatAlbumTh: ChatAlbumCopy = {
   redrawBody: (name) => `${name} จะวาดช่วงเวลานี้ใหม่ อัลบั้มจะเก็บไว้ทั้งสองรูป`,
   recordTitle: "อัดเสียงใหม่ไหม",
   recordBody: (name) => `${name} จะพูดประโยคนี้อีกครั้งในเสียงใหม่`,
-  confirmRedraw: (price) => `วาดใหม่ด้วย ${price} Yeopjeon`,
-  confirmRecord: (price) => `อัดใหม่ด้วย ${price} Yeopjeon`,
-  balance: (coins) => `คุณมี ${coins} Yeopjeon`,
-  getCoins: "รับ Yeopjeon",
+  confirmRedraw: (price) => `วาดใหม่ด้วย ${price} เหรียญ`,
+  confirmRecord: (price) => `อัดใหม่ด้วย ${price} เหรียญ`,
+  balance: (coins) => `คุณมี ${coins} เหรียญ`,
+  getCoins: "ซื้อเหรียญเพิ่ม",
   cancel: "ยกเลิก",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "Yeopjeon ของคุณไม่พอ";
+        return "เหรียญของคุณไม่พอ";
       case "busy":
         return photo ? `${name} ยังวาดรูปอื่นอยู่` : `${name} ยังอัดข้อความอื่นอยู่`;
       case "limit":

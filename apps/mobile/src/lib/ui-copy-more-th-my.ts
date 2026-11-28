@@ -16,7 +16,7 @@ export const moreCopyTh: MoreCopy = {
     wordbook: "คำศัพท์ของฉัน",
     wordbookDescription: (words, due) => `${words} คำ · ต้องทบทวน ${due} คำ`,
     settings: "ตั้งค่า",
-    settingsDescription: "บัญชี ภาษา เสียง",
+    settingsDescription: "บัญชี ภาษา",
     opened: "เมนู 3 รายการ",
   },
   letters: {
@@ -105,7 +105,7 @@ export const moreCopyMy: MoreCopy = {
     wordbook: "ကျွန်ုပ်၏ စကားလုံးများ",
     wordbookDescription: (words, due) => `စကားလုံး ${words} လုံး · ပြန်လေ့ကျင့်ရန် ${due} လုံး`,
     settings: "ဆက်တင်များ",
-    settingsDescription: "အကောင့်၊ ဘာသာစကား၊ အသံ",
+    settingsDescription: "အကောင့်၊ ဘာသာစကား",
     opened: "မီနူး၊ 3 ခု",
   },
   letters: {

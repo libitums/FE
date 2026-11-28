@@ -8,12 +8,12 @@ export const messengerChatMediaEs: ChatMediaCopy = {
     switch (notice) {
       case "blocked":
         return photo
-          ? `${name} no pudo compartir esa escena. Te devolvimos tus Yeopjeon.`
-          : `${name} no pudo grabar ese mensaje. Te devolvimos tus Yeopjeon.`;
+          ? `${name} no pudo compartir esa escena. Te devolvimos tus monedas.`
+          : `${name} no pudo grabar ese mensaje. Te devolvimos tus monedas.`;
       case "failed":
         return photo
-          ? "La foto no llegó. Te devolvimos tus Yeopjeon."
-          : "El mensaje de voz no llegó. Te devolvimos tus Yeopjeon.";
+          ? "La foto no llegó. Te devolvimos tus monedas."
+          : "El mensaje de voz no llegó. Te devolvimos tus monedas.";
       case "limit":
         return until === null
           ? "Llegaste al límite de hoy. Inténtalo más tarde."
@@ -23,7 +23,7 @@ export const messengerChatMediaEs: ChatMediaCopy = {
           ? `${name} todavía está con otra foto.`
           : `${name} todavía está grabando otro mensaje de voz.`;
       case "no-coins":
-        return "No tienes suficientes Yeopjeon. Consigue más para pedirlo de nuevo.";
+        return "No tienes suficientes monedas. Consigue más para pedirlo de nuevo.";
       case "not-eligible":
         return photo
           ? "Este mensaje no se puede convertir en foto."
@@ -32,8 +32,8 @@ export const messengerChatMediaEs: ChatMediaCopy = {
         return "Las fotos y los mensajes de voz no están disponibles ahora.";
       case "sample-gift":
         return photo
-          ? "¡Esa corrió por mi cuenta! La próxima Snapshot usa tus Yeopjeon."
-          : "¡Ese corrió por mi cuenta! El próximo Nota de voz usa tus Yeopjeon.";
+          ? "¡Esa corrió por mi cuenta! La próxima Instantánea usa tus monedas."
+          : "¡Ese corrió por mi cuenta! La próxima Nota de voz usa tus monedas.";
       default:
         return "No se pudo enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo.";
     }

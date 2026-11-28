@@ -8,12 +8,12 @@ export const messengerChatMediaVi: ChatMediaCopy = {
     switch (notice) {
       case "blocked":
         return photo
-          ? `${name} không thể chia sẻ cảnh đó. Yeopjeon của bạn đã được hoàn lại.`
-          : `${name} không thể ghi âm tin đó. Yeopjeon của bạn đã được hoàn lại.`;
+          ? `${name} không thể chia sẻ cảnh đó. Xu của bạn đã được hoàn lại.`
+          : `${name} không thể ghi âm tin đó. Xu của bạn đã được hoàn lại.`;
       case "failed":
         return photo
-          ? "Ảnh chưa gửi tới được. Yeopjeon của bạn đã được hoàn lại."
-          : "Tin nhắn thoại chưa gửi tới được. Yeopjeon của bạn đã được hoàn lại.";
+          ? "Ảnh chưa gửi tới được. Xu của bạn đã được hoàn lại."
+          : "Tin nhắn thoại chưa gửi tới được. Xu của bạn đã được hoàn lại.";
       case "limit":
         return until === null
           ? "Bạn đã đạt giới hạn hôm nay. Hãy thử lại sau."
@@ -23,7 +23,7 @@ export const messengerChatMediaVi: ChatMediaCopy = {
           ? `${name} vẫn đang làm một ảnh khác.`
           : `${name} vẫn đang ghi âm một tin nhắn thoại khác.`;
       case "no-coins":
-        return "Bạn không đủ Yeopjeon. Hãy nạp thêm để yêu cầu lại.";
+        return "Bạn không đủ xu. Hãy nạp thêm để yêu cầu lại.";
       case "not-eligible":
         return photo
           ? "Tin nhắn này không thể thành ảnh."
@@ -32,8 +32,8 @@ export const messengerChatMediaVi: ChatMediaCopy = {
         return "Ảnh và tin nhắn thoại hiện chưa dùng được.";
       case "sample-gift":
         return photo
-          ? "Tấm này mình tặng! Snapshot lần sau sẽ dùng Yeopjeon của bạn."
-          : "Lần này mình tặng! Giọng nói nhanh lần sau sẽ dùng Yeopjeon của bạn.";
+          ? "Tấm này mình tặng! Ảnh chụp nhanh lần sau sẽ dùng xu của bạn."
+          : "Lần này mình tặng! Giọng nói nhanh lần sau sẽ dùng xu của bạn.";
       default:
         return "Không gửi được yêu cầu. Hãy kiểm tra kết nối rồi thử lại.";
     }

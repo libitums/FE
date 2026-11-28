@@ -15,7 +15,7 @@ import { markedUiCopy } from "../../lib/ui-copy.test-support";
 // 기존 케이스는 `defaultSettingsScreenProps`(초기값 · no-op 콜백)만 채웁니다.
 const accountNoopProps = {
   learnerProfileSummary: "Not set",
-  languageSummary: "Intermediate English",
+  languageSummary: "English",
   appVersion: null,
   onSignOut: () => undefined,
   onSignIn: () => undefined,
@@ -202,7 +202,7 @@ test("[AC1u-E] 이동 항목 여덟이 영어 이름으로 낭독된다", () => 
   );
   expect(settingsCell(settingsNavTargets[2])).toHaveAttribute(
     "accessibility-label",
-    "Language, Intermediate English",
+    "Language, English",
   );
   expect(settingsCell(settingsNavTargets[3])).toHaveAttribute("accessibility-label", "Downloads");
   expect(settingsCell(settingsNavTargets[4])).toHaveAttribute(
@@ -330,7 +330,7 @@ function renderAccount(options: { marked?: boolean } = {}) {
       onSelectNavTarget={() => undefined}
       onOpenChatSettings={() => undefined}
       learnerProfileSummary="Not set"
-      languageSummary="Intermediate English"
+      languageSummary="English"
       appVersion={null}
       sessionOptions={initialSessionOptions}
       onToggleSessionOption={() => undefined}

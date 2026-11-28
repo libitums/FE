@@ -1,4 +1,4 @@
-// 주간 순위 · 채팅 단어 문구의 대만 중국어(번체, zh-TW) 덩어리(ADR-0185). 엽전은 「Yeopjeon」(ADR-0116).
+// 주간 순위 · 채팅 단어 문구의 대만 중국어(번체, zh-TW) 덩어리(ADR-0185). 엽전 수는 「〇枚錢幣」(ADR-0116 2026-11-29 개정).
 // 번역 초안 — 원어민 검수 필요(ADR-0185).
 
 import type { RankingCopy } from "../screens/ranking/ranking.contract";
@@ -10,7 +10,7 @@ export const rankingCopyZhTw: RankingCopy = {
   boards: { lessons: "課程", "chat-words": "聊天單字" },
   selected: (label) => `${label}，已選取`,
   unit: (board) => (board === "lessons" ? "課" : "個單字"),
-  zoneTop: (reward) => (reward === null ? "本週前3名" : `前3名可獲得 ${reward} Yeopjeon 獎勵`),
+  zoneTop: (reward) => (reward === null ? "本週前3名" : `前3名可獲得 ${reward}枚錢幣獎勵`),
   zoneClimb: (more) => (more === null ? "繼續往上爬" : `繼續往上爬 · 再${more}就能進入前3名`),
   you: "你",
   morePass: (more, name) => `再${more}就能超過 ${name}`,

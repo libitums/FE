@@ -40,16 +40,16 @@ export const messengerChatAlbumId: ChatAlbumCopy = {
   redrawBody: (name) => `${name} akan menggambar momen ini lagi. Kedua foto tetap ada di albummu.`,
   recordTitle: "Rekam ulang?",
   recordBody: (name) => `${name} akan mengucapkan kalimat ini lagi dalam rekaman baru.`,
-  confirmRedraw: (price) => `Gambar ulang dengan ${price} Yeopjeon`,
-  confirmRecord: (price) => `Rekam dengan ${price} Yeopjeon`,
-  balance: (coins) => `Kamu punya ${coins} Yeopjeon`,
-  getCoins: "Dapatkan Yeopjeon",
+  confirmRedraw: (price) => `Gambar ulang dengan ${price} koin`,
+  confirmRecord: (price) => `Rekam dengan ${price} koin`,
+  balance: (coins) => `Kamu punya ${coins} koin`,
+  getCoins: "Tambah koin",
   cancel: "Batal",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "Yeopjeon-mu tidak cukup.";
+        return "Koin-mu tidak cukup.";
       case "busy":
         return photo
           ? `${name} masih mengerjakan foto lain.`
