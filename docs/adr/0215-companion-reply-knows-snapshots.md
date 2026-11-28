@@ -1,6 +1,6 @@
 # ADR-0215 — 답 턴이 인물이 보낸 스냅샷을 안다 — 대화 창 안 완성 사진 최근 3장을 이번 턴 지시 끝에
 
-- 상태: **채택 — 서버 파일, 운영 미적용 · 함수 미배포**(PR 초안). 마이그레이션 `20270121120000_companion_turn_photos.sql` · `chat-send`.
+- 상태: **채택 — 서버 파일, 운영 미적용 · 함수 미배포**(PR 초안). 마이그레이션 `20270124120000_companion_turn_photos.sql` · `chat-send`.
 - 날짜: 2026-11-29
 - 다루는 축: 학습자가 만든 스냅샷(인물 메시지의 그림)을 답 모델이 어떻게 알게 하는가 — 무엇을 · 어디에 · 얼마나 싣는가.
   **다루지 않는 것**: 앱 화면 · 스냅샷 만들기 자체([ADR-0146](0146-companion-snapshot-voice.md) · [ADR-0179](0179-companion-snapshot-v2m.md)) ·
@@ -139,6 +139,6 @@ Haiku 2차 3회 중 2회가 「여기는 사진이 안 보여」 · 「나는 �
 
 ## 배포 순서
 
-1. 마이그레이션 `20270121120000_companion_turn_photos.sql`을 운영 SQL 편집기에서 이 파일 하나만 적용(`db push` 금지).
+1. 마이그레이션 `20270124120000_companion_turn_photos.sql`을 운영 SQL 편집기에서 이 파일 하나만 적용(`db push` 금지).
 2. `chat-send` 배포(`companion-eval`도 — 평가 케이스의 `photos`). 함수가 먼저 나가도 RPC가 없으면 사진 덩이만 빠진다.
 3. `companion-eval`로 `photos-know` · `photos-restraint` 세트를 운영 모델로 한 번 돌려 확인.
