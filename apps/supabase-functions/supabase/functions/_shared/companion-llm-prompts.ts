@@ -190,8 +190,18 @@ export function feedbackFrom(draft: FeedbackDraft, original: string): Feedback {
 /** `count`는 조각 수. 문서 화면은 자리 표시 글자를 넣는다. */
 export function translationSystem(l1: string, count: number | string): string {
   return `Translate a Korean chat character's message into the language with BCP 47 tag "${l1}". The lines to translate are a numbered list; each line is "speech" (what the character says) or "action" / "narration" (stage directions). Return "lines" with exactly ${count} strings, one per numbered line, in the same order. Translate naturally in the character's tone, and translate stage directions as short stage directions. No romanization, notes or quotes.
-The request may start with earlier messages under "Context": use them only to get pronouns, who is speaking to whom and the tone right — never translate or include them. It may list "Names": write each name the same way every time (keep the character's name as a name; transliterate it, do not translate its meaning) and follow any spelling notes given.`;
+The request may start with earlier messages under "Context": use them only to get pronouns, who is speaking to whom and the tone right — never translate or include them. It may list "Names": write each name the same way every time (keep the character's name as a name; transliterate it, do not translate its meaning) and follow any spelling notes given.
+Write every line only in the normal writing system of that language: never mix in letters of another writing system (no stray Tamil, Cyrillic, kana and so on). A Korean word the character is teaching may stay in Hangul only as a whole word set apart by spaces or punctuation; never glue Korean syllables onto other words — translate them (1호선 → "1号線" or "Line 1", never "1호線").
+If the language marks the speaker's gender (e.g. Thai ครับ for a man, ค่ะ / คะ for a woman), the character's speech always uses the forms for the character's own gender given under "Names".`;
 }
+
+// QA2 R-2 — 말하는 사람의 성별을 표시하는 언어(태국어 어미)에서 인물 성별을 맞추게 이름 줄에 붙인다.
+const genderNote = (gender: "male" | "female" | undefined) =>
+  gender === undefined
+    ? ""
+    : gender === "male"
+      ? " — a man (male speech forms, e.g. Thai ครับ)"
+      : " — a woman (female speech forms, e.g. Thai ค่ะ / คะ)";
 
 export function translationContent(
   request: Pick<TranslationRequest, "segments" | "context" | "glossary">,
@@ -205,7 +215,7 @@ export function translationContent(
   const names =
     request.glossary === undefined
       ? ""
-      : `Names:\n- ${request.glossary.characterName}: the character's name\n${terms.join("\n")}`.trimEnd();
+      : `Names:\n- ${request.glossary.characterName}: the character's name${genderNote(request.glossary.characterGender)}\n${terms.join("\n")}`.trimEnd();
   const lines = request.segments
     .map((segment, index) => `${index + 1}. [${segment.kind}] ${segment.text}`)
     .join("\n");
