@@ -1,9 +1,10 @@
-import { useState } from "@lynx-js/react";
+import { useGlobalProps, useState } from "@lynx-js/react";
 import type { ReactNode } from "@lynx-js/react";
 
 import type { PlanId } from "../../lib/plans-api";
 import { yearlySavingPercent } from "../../lib/provisional-prices";
 import { useUiCopy } from "../../lib/ui-copy";
+import { fontScaleFrom } from "../../lib/viewport-metrics";
 import type { PlansCopy } from "../../lib/ui-copy-plans";
 import { PlanCard } from "./PlanCard";
 import { PlanCta, planCtaText } from "./PlanCta";
@@ -16,7 +17,13 @@ import {
   scheduledChangeOf,
   type PlanChange,
 } from "./plan-change";
-import { initialPlanSelection, isCurrentCard, planCardsFor, type PlanPeriod } from "./plans-model";
+import {
+  initialPlanSelection,
+  isCurrentCard,
+  planCardsFor,
+  plansFooterScrolls,
+  type PlanPeriod,
+} from "./plans-model";
 import { plansTestIds as ids, type PlansPanelProps } from "./plans.contract";
 import { usePlanRequest } from "./use-plan-request";
 
@@ -139,11 +146,50 @@ export function PlansPanel({
           date,
         );
   const tone = (base: string) => `${base} ${base}-${theme}`;
+  // 접근성 큰 글씨면 바닥이 스크롤 안 맨 끝에 섭니다 — 고정 바닥이 화면을 다 덮지 않게(QA I4-4).
+  const footerScrolls = plansFooterScrolls(fontScaleFrom(useGlobalProps()));
+  const footer =
+    catalog === null ? null : (
+      <view
+        className="plans-panel-footer"
+        data-testid={ids.footer}
+        style={{ paddingBottom: `${bottomInset + 16}px` }}
+      >
+        <PlanCta
+          title={cta.title}
+          detail={cta.detail}
+          disabled={selected === undefined || pending === "restore"}
+          loading={pending === "purchase"}
+          onPress={() => {
+            if (selected === undefined) return;
+            run(
+              "purchase",
+              () => onSelect(selected.id, period, selected.productId),
+              (result) => {
+                if (result.kind === "purchased") onPurchased?.();
+              },
+            );
+          }}
+        />
+        <PlanTermsLine onOpenLegal={onOpenLegal} theme={theme} />
+        {notice === null ? null : (
+          <text
+            className={tone("plans-panel-notice")}
+            data-testid={ids.notice}
+            flatten={false}
+            accessibility-element={true}
+          >
+            {notice}
+          </text>
+        )}
+      </view>
+    );
 
   return (
     <view className="plans-panel">
       <scroll-view
         className="plans-panel-scroll"
+        data-testid={ids.scroll}
         scroll-orientation="vertical"
         scroll-bar-enable={false}
       >
@@ -221,38 +267,9 @@ export function PlansPanel({
             </view>
           )}
         </view>
+        {footerScrolls ? footer : null}
       </scroll-view>
-      {catalog === null ? null : (
-        <view className="plans-panel-footer" style={{ paddingBottom: `${bottomInset + 16}px` }}>
-          <PlanCta
-            title={cta.title}
-            detail={cta.detail}
-            disabled={selected === undefined || pending === "restore"}
-            loading={pending === "purchase"}
-            onPress={() => {
-              if (selected === undefined) return;
-              run(
-                "purchase",
-                () => onSelect(selected.id, period, selected.productId),
-                (result) => {
-                  if (result.kind === "purchased") onPurchased?.();
-                },
-              );
-            }}
-          />
-          <PlanTermsLine onOpenLegal={onOpenLegal} theme={theme} />
-          {notice === null ? null : (
-            <text
-              className={tone("plans-panel-notice")}
-              data-testid={ids.notice}
-              flatten={false}
-              accessibility-element={true}
-            >
-              {notice}
-            </text>
-          )}
-        </view>
-      )}
+      {footerScrolls ? null : footer}
     </view>
   );
 }

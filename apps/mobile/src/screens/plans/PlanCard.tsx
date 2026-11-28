@@ -73,7 +73,7 @@ const icons: Readonly<Record<PlanId, string>> = {
 };
 
 /**
- * 요금제 카드(ADR-0160 · 시안 S2) — 그림 · 이름 · 제목 · 세부 · (지금 글 | 바꿈 태그) · 가격 칸(금액 한 줄 + 기간 아랫줄) · 라디오. 카드 전체가
+ * 요금제 카드(ADR-0160 · 시안 S2) — 그림 · 이름 · 제목 · 세부 · (지금 글 | 바꿈 태그) · 가격 칸(금액 + 기간 아랫줄 — 금액은 줄 수 제한 없이, 큰 글씨에서 넘치면 다음 줄로) · 라디오. 카드 전체가
  * 단추 하나이고 낭독은 한 요소로 묶습니다(Android는 `flatten={false}`여야 요소가 남습니다). 지금 구독(`current`)은 고를 수 없는 회색 카드라
  * 단추가 아니고 라디오 · BEST 배지가 없습니다. 맥락 카드(`selected` 없음)는 라디오 없이 BEST를 테두리로 보입니다.
  */
@@ -176,7 +176,6 @@ export function PlanCard({
                 className={`plan-card-amount plan-card-amount-${size}`}
                 data-testid={`${testId}-amount`}
                 data-size={size}
-                text-maxline="1"
               >
                 {card.price}
               </text>
