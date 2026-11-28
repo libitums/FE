@@ -95,7 +95,13 @@ export type SpeechOption = {
    * 있으면 마이크 권한을 이 칸이 정합니다(ADR-0206) — `getStatus`가 답하고, 요청은 미요청을 `onAsk`로 바꾸며, 테스트가 `microphone`을
    * 바꾸면 다음 조회가 그 값입니다(설정에서 켜고 돌아옴). 없으면 예전처럼 `getStatus`가 답하지 않습니다.
    */
-  readonly permission?: { microphone: string; onAsk?: string; openedSettings?: number };
+  readonly permission?: {
+    microphone: string;
+    /** 음성 인식 권한(iOS, 없으면 허용) — 요청은 마이크가 허용일 때만 미요청을 `onAsk`로 바꿉니다(QA I4-1). */
+    speechRecognition?: string;
+    onAsk?: string;
+    openedSettings?: number;
+  };
 };
 export type BootOptions = {
   readonly speech?: SpeechOption;
@@ -115,7 +121,7 @@ function speechModuleOf(speech: SpeechOption) {
       ? { microphone: status, speechRecognition: status, recognizerAvailable: true }
       : {
           microphone: permission.microphone,
-          speechRecognition: "granted",
+          speechRecognition: permission.speechRecognition ?? "granted",
           recognizerAvailable: true,
         };
   return {
@@ -125,6 +131,13 @@ function speechModuleOf(speech: SpeechOption) {
     requestPermissions: (callback: (payload: unknown) => void) => {
       if (permission?.microphone === "not-determined" && permission.onAsk !== undefined) {
         permission.microphone = permission.onAsk;
+      }
+      if (
+        permission?.microphone === "granted" &&
+        permission.speechRecognition === "not-determined" &&
+        permission.onAsk !== undefined
+      ) {
+        permission.speechRecognition = permission.onAsk;
       }
       callback(payload());
     },

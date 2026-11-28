@@ -155,3 +155,29 @@
 - 롤플레이의 한국어 팩 없음(Android 12 · 13)은 상태에 진단이 없어 인식 실패 문구 + Try again이 선다(레슨 두 화면은 지금 안내 그대로).
 - 따라 읽기의 「이 레슨의 말하기 건너뜀」은 지금 문항 하나만 `episode_listen_item_answered`(skipped)를 내고 남은 문장은 건너뜀 수로만 센다.
 - 사전 안내 · 거부 시트에 시안의 큰 마이크 아이콘은 없다 — 앱 바텀 시트(ui-lynx)에 제목 위 자리가 없어 제목 · 본문 · 단추만 그렸다.
+
+## 개정 ⟨2026-11-28, iOS 마이크 · 음성 인식 따로 — QA I4-1 · F5-5⟩
+
+브랜치 `fix/ios-speech-permission`. 야간 페르소나 QA(빌드 main 65d06952)가 본 것: 음성 인식만 거부한 iOS 사용자에게 「Microphone is off」가
+서서, 마이크를 켜도 같은 안내만 되풀이됐다. 처음 말하기에서 마이크 창을 거부하면 음성 인식 창이 곧바로 또 떠 두 번 거부해야 했다.
+
+- **호스트(iOS)**: `requestPermissions`가 **마이크가 허용일 때만** 음성 인식을 묻는다(`SpeechRecognitionModule.shouldAskSpeech`).
+  마이크를 거부한 사람에게 인식 권한은 쓸 데가 없다. 마이크를 설정에서 켜고 돌아오면 다음 요청이 인식을 묻는다.
+  상태는 전처럼 두 필드로 따로 올린다 — 호스트는 이미 둘을 갈라 알려 주고 있었다.
+- **D1 표 개정(`micGateOf`)**: 마이크가 `denied`면 인식이 미요청이어도 `denied`다. 앞 판은 이때 `ask`라, 마이크를 거부한 뒤에도 거부 시트가
+  서지 않았다. `micAnswerOf`도 마이크가 거부면 `denied`다.
+- **D2 개정 — 거부 시트가 거부된 권한을 이름한다**(`micDeniedOf` → `microphone` · `speech` · `both`, 시트의 `data-denied`):
+  - 마이크만 거부(인식이 미요청이어도): 「Microphone is off」(그대로).
+  - 인식만 거부: 「Speech recognition is off」 · 「Turn on Speech Recognition for Duru in Settings, then come back — we'll check again.」
+  - 둘 다 거부: 「Microphone and speech recognition are off」 · 「Turn on Microphone and Speech Recognition for Duru in Settings, …」
+  - 새 문구 넷(`speechDeniedTitle` · `speechDeniedBody` · `bothDeniedTitle` · `bothDeniedBody`)은 여덟 언어로 옮겼다. Android는 인식 권한이
+    늘 `granted`라 마이크 문구만 선다.
+  - 설정 이동은 그대로 `UIApplication.openSettingsURLString`이다 — 이 앱의 설정 페이지에 마이크와 음성 인식 스위치가 함께 있다.
+- **설정에서 돌아옴**: 마이크를 켰고 인식이 아직 미요청이면 시트를 닫고 활동을 푼다(마이크를 누를 때 인식 창이 뜬다). 이때 `answered`는
+  내지 않는다(권한을 다 모름). 아직 거부면 시트가 남고, 이름할 권한만 새로 맞춘다.
+- **F5-5(Android) — 고치지 않음**: 「Open Settings」가 앱 정보 첫 화면으로 간다. 공개 인텐트는 `ACTION_APPLICATION_DETAILS_SETTINGS`뿐이다.
+  앱의 권한 화면으로 바로 가는 `MANAGE_APP_PERMISSIONS`는 시스템 서명 권한(`GRANT_RUNTIME_PERMISSIONS`)이 필요해 일반 앱은 못 쓴다.
+- 롤플레이 미리보기(`speechReadinessOf`)는 그대로다. 그 안내 문구가 이미 「마이크와 음성 인식」을 함께 이름한다. 마이크 거부 · 인식
+  미요청이면 한 번 더 요청하지만, 호스트가 창을 띄우지 않으므로 곧바로 그 안내가 선다.
+- 확인: unit MP-U1(행 개정 · 추가) · MP-U6b · MP-U8, ui `SpeakWordActivity.mic-denied` USW-D1 ~ D4, integration IMP4 · IMP5,
+  iOS HostTests `testAsksSpeechOnlyWhenMicrophoneIsGranted` (red → green).
