@@ -8,7 +8,7 @@
 - 대상 commit: origin/main 43d7e5f0 위의 변경
 - 기기: 측정 기기 없음 — vitest · 빌드 · 화면 캡처만
 - OS: 해당 없음(기기 측정 없음, 빌드는 macOS)
-- Lynx SDK: 4.1.0
+- Lynx SDK: 4.0.1
 - 빌드: `pnpm build`(.env.local 없음)
 - 실행 회차: 01
 
