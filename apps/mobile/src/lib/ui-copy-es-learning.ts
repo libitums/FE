@@ -76,7 +76,7 @@ export const assessmentEs: AssessmentCopy = {
 export const lessonCompleteEs: LessonCompleteCopy = {
   rewardCoins: (count) => `Recompensa, ${n(count, "moneda", "monedas")}`,
   grade: (grade) => `Nota ${grade}`,
-  gradeName: (grade) => grade,
+  gradeName: (grade) => (grade === "AMAZING" ? "INCREÍBLE" : grade),
   outcome: { passed: "Lección completada", failed: "Lección no aprobada" },
   mistakes: (count) => (count === 0 ? "sin errores" : n(count, "error", "errores")),
   skippedSuffix: (count) =>

@@ -70,7 +70,7 @@ export const assessmentJa: AssessmentCopy = {
 export const lessonCompleteJa: LessonCompleteCopy = {
   rewardCoins: (count) => `報酬、コイン${count}枚`,
   grade: (grade) => `評価 ${grade}`,
-  gradeName: (grade) => grade,
+  gradeName: (grade) => (grade === "AMAZING" ? "すばらしい" : grade),
   outcome: { passed: "レッスン完了", failed: "レッスン不合格" },
   mistakes: (count) => (count === 0 ? "ミスなし" : `ミス${count}個`),
   skippedSuffix: (count) => (count === 0 ? "" : `、スキップした問題${count}問`),
