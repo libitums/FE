@@ -46,7 +46,11 @@ const updateMine = (
   lines.map((line) => (line.kind === "me" && line.id === id ? patch(line) : line));
 
 // 턴 하나를 닫습니다 — 실패면 내 줄에 표시하고 내 차례로, 성공이면 상대역 말풍선을 줄로 옮기고 교정을 내 줄에 붙입니다.
+// 서버가 이미 판을 닫았으면(`mission`의 `ended`) 스트림이 실패해도 끝난 채로 둡니다 — 대화로 돌아가면 채점이 서지 않습니다.
 function closeTurn(state: MissionSessionState, turn: TurnState): MissionSessionState {
+  if (turn.failure !== null && state.endReason !== null) {
+    return { ...state, phase: "ended", turn: null, turnLineId: null };
+  }
   if (turn.failure !== null) {
     return {
       ...state,
@@ -276,6 +280,11 @@ const canFinishOpen = (state: MissionSessionState): boolean =>
 /** 끝내기를 누를 수 있는가 — 내 차례이고 필수를 다 이뤘고 판이 열려 있을 때. */
 export function canFinishMission(state: MissionSessionState): boolean {
   return state.phase === "talking" && canFinishOpen(state);
+}
+
+/** 그만두기가 그만둠(`abandon`)인 판인가 — 시작 중 · 대화 중 · 답 기다림만(끝난 판 · 채점 중 · 리포트는 채점을 기다립니다). */
+export function canAbandonMission(state: MissionSessionState): boolean {
+  return state.phase === "starting" || state.phase === "talking" || state.phase === "awaiting";
 }
 
 /** 힌트 버튼을 누를 수 있는가 — 대화 중이고 남은 힌트가 있고 받는 중이 아닐 때. */
