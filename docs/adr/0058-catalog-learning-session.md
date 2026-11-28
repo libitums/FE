@@ -762,7 +762,7 @@ route · 진행 저장 형식 · 이벤트 이름은 그대로라 새 ADR을 만
   - 판정 뒤: **학습형과 관계없이 아래 판이 선다** — 맞히면 초록 `Fixed it!`, 또 틀리면 빨강 `Not quite`(학습형이 해설 판을 주면 그 제목 · 줄). 판 안 ui-lynx `Button`(brand · xl) `Continue`가 활동의 다음 걸음(넘김 걸음, 없으면 아래 버튼 동작)을 밟고, 판정 배지 · 저절로 넘김 · 아래 버튼은 서지 않는다. 카드 안에서 판정하는 자판 · 짝 잇기는 껍데기에 판정만 넘기는 prop(`result`)을 준다(`learning-review.ts` `learningReviewPanel`).
   - 판의 자리: **흐름에 들지 않고 떠 있는 버튼 자리에 겹쳐 선다**(`steady` — `.learning-shell-feedback-bleed-steady`). 판 전체가 미끄러져 오르지 않고 면은 바로 서며 글만 나타나 Continue가 움직이지 않는다. 판이 서 있는 동안 스크롤 끝에 `spacing-96` 여유(`learning-shell-panel-room`)를 더해 가린 아래 내용을 밀어 올려 볼 수 있다. ⟨기기 확인 · 사용자 지적 셋⟩ ① 처음 얹은 판이 흐름에 들어 정답 보기를 가리고 판 위로 흰 띠가 비쳤다 — 원인은 떠 있는 버튼 몫(약 80px)을 몸통이 계속 비워 둔 것 ② 그래서 배지 글만 갈음하는 안으로 바꿨더니 「초록 · 빨간 배경이 없어졌다」 ③ 판을 되살려 흐름에 넣자 몸통이 내용 높이인 배치(대화 순서)에서 판이 내용 바로 아래에 붙고, 판과 함께 버튼이 미끄러져 올랐다 — 지금의 겹침 · 제자리로 정리했다.
   - 시작 게이트: 첫 다시 도전 문항 **앞에** 빈 화면 위로 `Let’s fix n mistake(s)` 알약(`brand-primary` · `refresh`)을 한 번 재생하고(1.8초, 낭독) 다 걷히면 문항 화면을 세운다(`LessonReviewIntroGate`, 사용자 결정 「틀린 거 다시 뜨기 전에 애니메이션이 먼저」). 화면을 누르거나 시스템 뒤로를 누르면 기다리지 않고 건너뛴다 — 게이트 동안은 껍데기의 나가기 확인이 아직 서지 않아 뒤로를 등록하지 않으면 Android에서 앱이 내려간다. 움직임 줄이기에서는 페이드만. 1을 넘는 크기 하나만 `lint:motion` allowlist.
-- **결과 화면** — 다시 도전을 했으면 설명 줄이 `YOU FIXED x OF y MISTAKES`, 그 아래 문항별 점(푼 순서, 고침 ✓ 초록 · 놓침 ✗ 빨강 테두리, **한 행 10개씩** — 사용자 결정), 미통과 제목은 `SO CLOSE!` + 「You needed n more right. …」, 통과 제목은 만점 표기 없이 `LESSON COMPLETE!`. props는 `lesson-complete-screen-props.ts`로 옮겼다(300줄).
+- **결과 화면** — 다시 도전을 했으면 설명 줄이 `YOU FIXED x OF y MISTAKES`, 그 아래 문항별 점(푼 순서, 고침 ✓ 초록 · 놓침 ✗ 빨강 테두리, **한 행 10개씩** — 사용자 결정), 미통과 제목은 `SO CLOSE!` + 「You needed n more right. …」(⟨2026-11-29⟩ 개정: 1개 모자랄 때만 SO CLOSE!, 기준 줄은 「To pass, you need r of t right. You got c. …」), 통과 제목은 만점 표기 없이 `LESSON COMPLETE!`. props는 `lesson-complete-screen-props.ts`로 옮겼다(300줄).
 - ⟨버린 안⟩ 미통과에만 「Almost there!」 진입 화면(Fix mistakes / See results) — 기기에서 본 뒤 사용자가 「결과 보기 없이 곧바로 다시 도전, 순서는 늘 같게」로 바꿨다.
 - 결과 화면 낭독: 다시 도전을 했으면 보이는 셋(판정 · 고친 수 · 모자란 수)을 같은 순서로 읽는다(`lessonReviewAnnouncement`).
 - 확인: unit `catalog-review.unit.test.ts` · `catalog-lesson-wiring.review.unit.test.ts`, ui `LearningShell.review.ui.test.tsx` · `LessonReviewIntroGate.ui.test.tsx` · `LessonCompleteScreen.review.ui.test.tsx`, integration `App.lesson-review.integration.test.tsx`(다시 도전 답이 문항 이벤트를 내지 않음 · SO CLOSE 뒤 Try again이 깨끗이 다시 시작 포함). iOS 시뮬레이터에서 u03 Culture(해설 판 · 맞힘 · 틀림 · 고친 수로 통과)와 u04 Lesson 1(시작 게이트 · 단어 선택 맞힘 판 · 그림 문항 틀림 판)을 걸었다.
@@ -817,3 +817,20 @@ balance 일반 유닛 1,050문항을 화면 모델로 전수 점검한 결과(�
   해석기는 id 중복만 본다 — 순서가 바뀌어도 깨지지 않는다. 문화 확인의 짝(앞의 k번째 문화 카드) · 롤플레이 턴은 배열 순서를 쓰므로 도구가 옮기지 않는다.
   **보이는 변화**: 이어진 같은 학습형을 한 활동으로 묶는 규칙(`catalogActivitiesOf`) 때문에 활동이 잘게 나뉘고(운영판 u01 ~ u17 합계 1,054 → 1,166, 그림 · 음성이 모두 있다고 볼 때),
   카드 진행 막대의 순번이 대부분 「Word 1 of 1」이 된다(카드 연속 구간 길이 1이 50 → 176). 튜토리얼이 이미 그렇게 보인다. 순번 문구를 바꿀지는 미정이다.
+
+## 개정 ⟨2026-11-29 — 결과 등급 · 다시 풀기 미통과 제목 · 통과 기준 한 줄 (QA 3차 A)⟩
+
+야간 QA(F5-4 · F2-3 · F8-2 · F4-3 · F1-15)에 따라 결과 화면의 판정 문구를 실제 성적에 맞춘다. 판정 기준(60% 올림)은 그대로다.
+
+- **등급** — 상수 `AMAZING`이던 트로피 카드 등급을 **첫 시도 정답률**로 정한다(`lessonGradeOf`). 다시 풀기로 고친 수 · 정답 보기로 맞힌 수는 빼고 센다.
+
+  | 첫 시도 정답률 | 등급 |
+  | --- | --- |
+  | 90% 이상 | AMAZING |
+  | 75% 이상 | GREAT |
+  | 60% 이상(통과선) | GOOD |
+  | 그 아래(다시 풀기로 통과) | PASSED |
+
+- **다시 풀기 미통과 제목** — `SO CLOSE!`는 통과까지 **정확히 1개** 모자랄 때만이고, 그보다 멀면 `LESSON FAILED`다.
+- **통과 기준 한 줄** — 미통과 결과 화면에 「To pass, you need r of t right. You got c.」(`passMark`)를 둔다. 다시 풀고 온 미통과는 그 뒤에 다시 하자는 말이 붙는다(`neededMore`).
+  위의 「You needed n more right」를 대신한다 — 「8개 중 1개 고침」 옆의 「1개 모자람」이 서로 어긋나 읽혔다. 마무리 테스트(2턴이면 2/2)도 이 줄로 기준을 알린다.

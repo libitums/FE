@@ -10,7 +10,7 @@ import type { AnswerResult } from "../lib/answer-result";
 import type { NonEmpty } from "../lib/non-empty";
 import { judgeAssessment } from "../screens/assessment/assessment";
 import { LessonCompleteScreen } from "../screens/lesson-complete/LessonCompleteScreen";
-import { lessonRewardPlaceholder } from "../screens/lesson-complete/lesson-complete";
+import { lessonGradeOf, lessonPassMarkOf } from "../screens/lesson-complete/lesson-complete";
 import { lessonCoinReward } from "../lib/coins";
 import { catalogLessonOrdinalOf } from "../screens/journey-map/catalog-map";
 import { choiceRomanizationOf } from "../lib/session-options";
@@ -143,9 +143,14 @@ export function renderCatalogFlow(screen: CatalogFlowScreen, wiring: ScreenWirin
           statBumps={wiring.statBumps}
           onStatBumped={wiring.onStatBumped}
           reward={{
-            ...lessonRewardPlaceholder,
             coinAmount: lessonCoinReward(verdict, screen.firstClear === true),
+            grade: lessonGradeOf({
+              results: screen.results,
+              fixedCount: screen.review?.outcomes.filter((outcome) => outcome === "fixed").length,
+              revealedCount: screen.revealedCount,
+            }),
           }}
+          passMark={lessonPassMarkOf(screen.results, screen.questionCount)}
           {...(wiring.coinCount === undefined ? {} : { coinCount: wiring.coinCount })}
           ticketsLeft={wiring.ticketsLeft}
           ticketChip={wiring.ticketChip}

@@ -70,7 +70,8 @@ export const assessmentVi: AssessmentCopy = {
 export const lessonCompleteVi: LessonCompleteCopy = {
   rewardCoins: (count) => `Phần thưởng, ${count} xu`,
   grade: (grade) => `Hạng ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "TUYỆT VỜI" : grade),
+  gradeName: (grade) =>
+    ({ AMAZING: "TUYỆT VỜI", GREAT: "RẤT TỐT", GOOD: "TỐT", PASSED: "ĐẠT" })[grade],
   outcome: { passed: "Hoàn thành bài học", failed: "Chưa qua bài học" },
   mistakes: (count) => (count === 0 ? "không có lỗi" : `${count} lỗi`),
   skippedSuffix: (count) => (count === 0 ? "" : `, bỏ qua ${count} câu`),
@@ -89,12 +90,14 @@ export const lessonCompleteVi: LessonCompleteCopy = {
   streakLabel: (days) => `Chuỗi ${days} ngày`,
   rewardLabel: (count) => `+ ${count} THƯỞNG`,
   tryAgain: "Thử lại",
+  passMark: (correct, required, total) =>
+    `Để qua bài, bạn cần đúng ${required} trên ${total} câu. Bạn đúng ${correct} câu.`,
   review: {
     soClose: "SUÝT NỮA RỒI!",
     fixedOf: (fixed, total) => `BẠN ĐÃ SỬA ${fixed} TRÊN ${total} LỖI`,
     dotsLabel: (fixed, total) => `Đã sửa ${fixed} trên ${total} lỗi`,
-    neededMore: (count) =>
-      `Bạn cần đúng thêm ${count} câu. Hãy học lại bài này \u2014 lần này sẽ dễ hơn.`,
+    neededMore: (correct, required, total) =>
+      `Để qua bài, bạn cần đúng ${required} trên ${total} câu. Bạn đúng ${correct} câu. Hãy học lại bài này \u2014 lần này sẽ dễ hơn.`,
   },
 };
 
