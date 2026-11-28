@@ -173,7 +173,7 @@ export const privacyKo: LegalDocument = {
             "운영자: YEONWOONG JUNG",
             "개인정보 보호책임자: YEONWOONG JUNG",
             ["이메일: ", mail],
-            "App Store 게시자: YEONWOONG JUNG",
+            "App Store · Google Play 게시자: YEONWOONG JUNG",
           ],
         },
       ],

@@ -175,7 +175,7 @@ export const privacyEn: LegalDocument = {
             "Operator: YEONWOONG JUNG",
             "Privacy contact: YEONWOONG JUNG",
             ["Email: ", mail],
-            "App Store publisher: YEONWOONG JUNG",
+            "App Store and Google Play publisher: YEONWOONG JUNG",
           ],
         },
       ],
