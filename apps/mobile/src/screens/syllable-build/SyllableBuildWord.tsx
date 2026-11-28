@@ -37,6 +37,7 @@ export function SyllableBuildWord({
     <view
       className="syllable-build-word"
       data-testid="syllable-build-word"
+      flatten={false}
       accessibility-element={isRow}
       accessibility-label={rowLabel}
     >
