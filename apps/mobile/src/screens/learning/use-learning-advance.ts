@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "@lynx-js/react";
 
+import { focusAccessibilityElement } from "../../lib/accessibility";
+
 import { advanceTapOpen, learningInputGateOn } from "./learning-input-gate";
 import type { LearningShellProps } from "./learning-shell-props";
 
@@ -59,7 +61,8 @@ export function useLearningAdvance(advance: LearningShellProps["advance"]): Lear
 
   // dep이 `advance`라 걸음이 생길 때 한 번 걸리고, cleanup이 화면을 떠나는 길과 걸음이 사라지는 길을 함께 집습니다.
   useEffect(() => {
-    if (advance === undefined) {
+    // 기다리는 걸음(`delayMs: null`)은 타이머가 없습니다 — 아래 Continue만 밟습니다.
+    if (advance === undefined || advance.delayMs === null) {
       return;
     }
     // oxlint-disable-next-line react/immutability -- ReactLynx useRef는 렌더 · effect에서 갱신하는 mutable ref입니다.
@@ -76,4 +79,20 @@ export function useLearningAdvance(advance: LearningShellProps["advance"]): Lear
   }, [advance]);
 
   return { runAdvance, handleAdvance };
+}
+
+/** 셸 아래 주 버튼의 요소 id입니다 — 접근성 초점을 옮기는 표적입니다(`LearningShellActions`). */
+export const SHELL_ACTION_ID = "learning-shell-action";
+const NEXT_FRAME_MS = 16;
+
+/**
+ * 기다리는 걸음이 서면 다음 프레임에 스크린리더 초점을 아래 Continue로 옮깁니다(D1-C). 판정 배지 · 정답 보기를 지나 넘길
+ * 단추를 찾아 헤매지 않게 합니다. 저절로 넘기는 걸음은 옮기지 않습니다.
+ */
+export function useFocusShellAction(waiting: LearningShellProps["advance"]): void {
+  useEffect(() => {
+    if (waiting === undefined) return;
+    const handle = setTimeout(() => focusAccessibilityElement(SHELL_ACTION_ID), NEXT_FRAME_MS);
+    return () => clearTimeout(handle);
+  }, [waiting]);
 }

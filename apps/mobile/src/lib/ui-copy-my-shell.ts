@@ -32,6 +32,7 @@ export const commonMy: CommonCopy = {
   back: "နောက်သို့",
   answerResult: { correct: "မှန်", incorrect: "မှား" },
   answerResultSuffix: { correct: "မှန်", incorrect: "မှား" },
+  correctAnswerSuffix: "အဖြေမှန်",
   resultAnnouncement: (result) => `ရလဒ်၊ ${result === "correct" ? "မှန်" : "မှား"}`,
   allQuestionsDone: "မေးခွန်းအားလုံး ပြီးပါပြီ",
   seeResults: "ရလဒ် ကြည့်ရန်",

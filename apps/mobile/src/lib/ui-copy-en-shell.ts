@@ -18,6 +18,7 @@ export const commonEn: CommonCopy = {
   back: "Back",
   answerResult: { correct: "Correct", incorrect: "Incorrect" },
   answerResultSuffix: { correct: "correct", incorrect: "incorrect" },
+  correctAnswerSuffix: "correct answer",
   resultAnnouncement: (result) => `Result, ${result === "correct" ? "correct" : "incorrect"}`,
   allQuestionsDone: "All questions done",
   seeResults: "See results",

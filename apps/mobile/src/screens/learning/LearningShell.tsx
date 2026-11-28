@@ -8,7 +8,7 @@ import { LearningShellBody } from "./LearningShellBody";
 import { useLearningShellFlow } from "./use-learning-shell-flow";
 import { useLearningDensity } from "./use-learning-density";
 import { useQuestionTransition } from "./use-question-transition";
-import { useLearningAdvance } from "./use-learning-advance";
+import { useFocusShellAction, useLearningAdvance } from "./use-learning-advance";
 import { LearningInputGateContext, useLearningShellInputGate } from "./learning-input-gate";
 import {
   learningShellArrangement,
@@ -94,10 +94,16 @@ export function LearningShell({
   }, [replacedVerdict]);
   const feedback = panel ?? feedbackProp;
   const advance = panel === null ? advanceProp : undefined;
+  // 기다리는 걸음(D1-C — 오답 뒤 정답을 보는 동안)은 다시 도전의 판 안 Continue처럼 아래 주 버튼이 걸음을 밟습니다.
+  const waiting = advance?.delayMs === null ? advance : undefined;
   const onAction =
-    panel === null || advanceProp === undefined ? onActionProp : () => runAdvance(advanceProp);
+    waiting !== undefined
+      ? () => runAdvance(waiting)
+      : panel === null || advanceProp === undefined
+        ? onActionProp
+        : () => runAdvance(advanceProp);
   const actionButton = panel === null ? actionButtonProp : learningReviewContinue(copy);
-  const actionLabel = panel === null ? actionLabelProp : copy.common.continue;
+  const actionLabel = waiting?.label ?? (panel === null ? actionLabelProp : copy.common.continue);
   const secondaryAction = panel === null ? secondaryActionProp : undefined;
   const deviceDensity = useLearningDensity();
   const density = densityOverride ?? deviceDensity;
@@ -157,6 +163,7 @@ export function LearningShell({
 
   // 넘김 걸음(타이머 · 층 탭 · 판 안 Continue)은 한 번만 밟힙니다 — 겹침과 답한 연타를 훅이 막습니다.
   const { runAdvance, handleAdvance } = useLearningAdvance(advance);
+  useFocusShellAction(waiting);
 
   return (
     <LearningInputGateContext.Provider value={inputGate}>
@@ -203,7 +210,7 @@ export function LearningShell({
         {/* 스스로 넘어가는 동안 화면 전체가 이 이름의 조작 단위입니다 — 보이는 버튼은
           없지만 기다리는 것 말고 할 수 있는 일이 있어야 합니다(WCAG 2.2.1). 세션 헤더는
           이 층보다 위에 있어 `×`로 나가는 길은 막히지 않습니다. */}
-        {advance === undefined ? null : (
+        {advance === undefined || waiting !== undefined ? null : (
           <view
             className="learning-shell-advance"
             data-testid="learning-shell-advance"

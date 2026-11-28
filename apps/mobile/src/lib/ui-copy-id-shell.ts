@@ -18,6 +18,7 @@ export const commonId: CommonCopy = {
   back: "Kembali",
   answerResult: { correct: "Benar", incorrect: "Salah" },
   answerResultSuffix: { correct: "benar", incorrect: "salah" },
+  correctAnswerSuffix: "jawaban benar",
   resultAnnouncement: (result) => `Hasil, ${result === "correct" ? "benar" : "salah"}`,
   allQuestionsDone: "Semua soal selesai",
   seeResults: "Lihat hasil",

@@ -39,3 +39,11 @@ describe("optionAccessibilityLabel — 로마자 (WT3)", () => {
     );
   });
 });
+
+describe("optionAccessibilityLabel — 오답 뒤 정답 보기 (D1-C)", () => {
+  it("드러난 정답 보기는 끝에 correct answer가 붙는다", () => {
+    expect(optionAccessibilityLabel("일주일", "answer", uiCopyEn, "a week")).toBe(
+      "일주일, a week, correct answer",
+    );
+  });
+});

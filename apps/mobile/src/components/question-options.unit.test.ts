@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  choiceMarkAt,
+  judgedOptionsState,
   type QuestionOptionsInput,
   questionOptionId,
   questionOptionIndexOf,
@@ -247,5 +249,59 @@ describe("questionOptionSelectorPropsOf — 로마자 (QO8)", () => {
     );
 
     expect(props.options.map(romanOf)).toEqual(["kape", undefined, "byeongwon"]);
+  });
+});
+
+// D1-C(2026-11-28): 오답이면 고른 보기(빨강)와 함께 정답 보기를 correct 꼴(초록 · 체크)로 드러냅니다.
+describe("오답 뒤 정답 드러내기 (QO-D1)", () => {
+  test("QO-D1a: judged에 answer가 있으면 그 보기도 feedback correct다 — 고른 보기만 선택이다", () => {
+    const props = questionOptionSelectorPropsOf(
+      input({
+        state: { kind: "judged", index: 1, result: "incorrect", rest: "disabled", answer: 2 },
+      }),
+    );
+
+    expect(props.options.map((option) => option.feedback)).toEqual([
+      undefined,
+      "incorrect",
+      "correct",
+      undefined,
+    ]);
+    expect(props.selectedIds).toEqual(["choice-1"]);
+  });
+
+  test("QO-D1b: judgedOptionsState — 오답이면 정답 번호를 싣고, 정답이거나 접힘이면 싣지 않는다", () => {
+    expect(judgedOptionsState(1, 2, "disabled")).toEqual({
+      kind: "judged",
+      index: 1,
+      result: "incorrect",
+      rest: "disabled",
+      answer: 2,
+    });
+    expect(judgedOptionsState(2, 2, "disabled")).toEqual({
+      kind: "judged",
+      index: 2,
+      result: "correct",
+      rest: "disabled",
+    });
+    // 접힘(문화 확인 해설 판)은 고른 보기 하나만 남으므로 드러낼 정답 칸이 없습니다.
+    expect(judgedOptionsState(1, 0, "collapsed")).toEqual({
+      kind: "judged",
+      index: 1,
+      result: "incorrect",
+      rest: "collapsed",
+    });
+  });
+
+  test("QO-D1c: choiceMarkAt — 답 전은 모두 null, 오답 뒤 정답 보기는 answer, 정답이면 다른 보기는 null", () => {
+    expect([0, 1, 2].map((index) => choiceMarkAt(null, 2, index))).toEqual([null, null, null]);
+    expect([0, 1, 2].map((index) => choiceMarkAt(0, 2, index))).toEqual([
+      "incorrect",
+      null,
+      "answer",
+    ]);
+    expect([0, 1, 2].map((index) => choiceMarkAt(2, 2, index))).toEqual([null, null, "correct"]);
+    // 0번 보기가 정답이어도 falsy로 읽지 않습니다.
+    expect(choiceMarkAt(1, 0, 0)).toBe("answer");
   });
 });
