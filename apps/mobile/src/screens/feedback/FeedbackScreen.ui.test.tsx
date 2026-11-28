@@ -126,7 +126,8 @@ test("[FG2] fog 상자는 스크롤 안이 아니라 루트에서 스크롤의 �
 
   const root = scroll.parentElement as HTMLElement;
   expect(box.parentElement).toBe(root);
-  const children = Array.from(root.children);
+  // 키보드 자리(QA I6-3)는 키보드가 설 때만 그려집니다 — 빈 자리표(`wrapper`)는 세지 않습니다.
+  const children = Array.from(root.children).filter((child) => child.tagName !== "WRAPPER");
   expect(children).toHaveLength(3);
   expect(children[0].getAttribute("class")).toContain("feedback-screen-header");
   expect(children[1]).toBe(scroll);
