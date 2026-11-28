@@ -14,6 +14,7 @@ import "@testing-library/jest-dom/vitest";
 // 시작하게 지웁니다.
 import { afterEach, beforeEach, vi } from "vitest";
 import { setTicketDropWaitForTests } from "./src/app/use-learning-tickets";
+import { setLearningInputGateForTests } from "./src/screens/learning/learning-input-gate";
 import { forgetMapScroll } from "./src/screens/journey-map/journey-map-scroll-memory";
 
 // 내장 콘텐츠는 버킷 최신본으로 자주 바뀝니다. 문장 · 단계 · 소리 id를 짚는 테스트가 그때마다 깨지지 않게, 내장
@@ -30,6 +31,14 @@ vi.mock(
 // 켜고 봅니다.
 beforeEach(() => {
   setTicketDropWaitForTests(false);
+});
+
+// 답한 뒤 다음 문항이 설 때까지 탭을 받지 않는 자물쇠(QA I8-1)는 전환 시간 · 판정을 읽을 시간에 기댑니다. 문항을 잇달아
+// 푸는 것이 주제가 아닌 시험이 전환마다 기다리지 않게 기본으로 끕니다 — 자물쇠는
+// `LearningShell.input-gate.ui.test.tsx` · `learning-input-gate.leaves.ui.test.tsx` · `App.lesson-tap-guard.integration.test.tsx`가
+// 켜고 봅니다.
+beforeEach(() => {
+  setLearningInputGateForTests(false);
 });
 
 afterEach(() => {

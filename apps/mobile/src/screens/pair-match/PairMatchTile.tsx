@@ -5,6 +5,7 @@ import { color } from "@libitums/design-tokens";
 import { motionClassName, useMotion } from "@libitums/ui-lynx/motion";
 
 import { playSound } from "../../lib/sound-effects";
+import { useLearningInputGate } from "../learning/learning-input-gate";
 import { useUiCopy } from "../../lib/ui-copy";
 import { pairTileAccessibilityLabel } from "./pair-match";
 import type { PairMatchTileProps } from "./pair-match.contract";
@@ -31,8 +32,10 @@ export function PairMatchTile({
 }: PairMatchTileProps): ReactNode {
   const copy = useUiCopy();
   const motion = useMotion();
+  const gate = useLearningInputGate();
   const handleTap = () => {
     "background only";
+    if (!gate.open()) return;
     playSound("button");
     onTap(side, index);
   };
