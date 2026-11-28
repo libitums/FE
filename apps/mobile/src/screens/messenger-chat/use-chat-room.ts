@@ -110,7 +110,7 @@ export function useChatRoom({
     return () => source.closeRoom(roomId);
   }, [source, roomId]);
 
-  useEntryBirthYear(source, roomId, guest, rawDispatch); // 생년 시트(ADR-0125) — 비회원은 묻지 않음
+  useEntryBirthYear(source, roomId, guest, rawDispatch, birthYear, state.overlay); // 생년 시트(ADR-0125) — 비회원은 묻지 않음
 
   // 휴대폰 입력 초점은 입력 칸이 켜진 상태(user-interaction-enabled)가 그려진 **뒤** 다음 프레임에 보냅니다(리뷰 #2 · #3).
   // 그리기 전에 부르면 아직 꺼진 입력 칸이라 무시되고, 다시 마운트 직전 칸에는 초점이 가 버립니다.

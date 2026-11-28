@@ -169,7 +169,8 @@ export function ChatRoomDock({
           onPhoneFocus={(focus) => dispatch({ type: "phone-focus", focus })}
           onPhoneKeyboardHeight={keyboard.measure}
           onConfirm={() => onSend()}
-          onOpenKeyboard={() => dispatch({ type: "open-keyboard" })}
+          // 보기 판이 열린 채 칸을 누르면 「Type myself」와 같이 판을 접고 키보드를 엽니다(QA I2-7).
+          onOpenKeyboard={() => dispatch({ type: ideasOpen ? "type-myself" : "open-keyboard" })}
         />
         {plan.toggle === "shown" && state.slot.kind !== "closed" ? (
           <KeyboardToggleRow
