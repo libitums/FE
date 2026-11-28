@@ -119,3 +119,16 @@ test("SB-UI1d 지금 카드는 회색 · 라디오 없음 · 탭 없음 · 지�
   fireEvent.tap(card, {});
   expect(onPress).not.toHaveBeenCalled();
 });
+
+test("SB-UI1f 고름 없는 자리라도 지금 카드는 단추가 아니라 꺾쇠가 없다", () => {
+  render(
+    <PlanCard
+      card={priced[1]!}
+      period="monthly"
+      testId="card"
+      current="Current plan · renews Dec 18"
+      onPress={() => {}}
+    />,
+  );
+  expect(screen.queryByTestId("card-chevron")).toBeNull();
+});

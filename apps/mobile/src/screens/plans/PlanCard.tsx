@@ -194,7 +194,7 @@ export function PlanCard({
           />
         )}
       </view>
-      {selected === undefined ? (
+      {selected === undefined && !isCurrent ? (
         <svg
           className="plan-card-chevron"
           data-testid={`${testId}-chevron`}
