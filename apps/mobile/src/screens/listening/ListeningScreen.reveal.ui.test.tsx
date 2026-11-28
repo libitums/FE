@@ -81,7 +81,7 @@ test("[RS4] 다음 문항으로 가면 대본이 다시 없다", () => {
 
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
   expect(text()).not.toBeInTheDocument();
   expect(romanization()).not.toBeInTheDocument();
 

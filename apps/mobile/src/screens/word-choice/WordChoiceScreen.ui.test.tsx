@@ -180,10 +180,10 @@ afterEach(() => {
 // 2026-09-28: 화면 제목 줄이 걷혔습니다 — 껍데기의 세션 헤더가 「지금 어디인가」를
 // 말합니다(ADR-0022 D1-2). 그래서 이 화면이 내는 머리는 아래 진행 문구뿐입니다.
 
-test("세션 헤더의 순번이 'Lesson 1 / 3'이다", () => {
+test("세션 헤더의 순번이 'Question 1 / 3'이다", () => {
   renderOrdering();
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 });
 
 test("첫 문항의 제시문이 렌더되고 보기가 네 개다", () => {
@@ -351,7 +351,7 @@ test("'다음'을 탭하면 진행·문항이 갈리고 판정이 초기화되�
   );
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
   expect(screen.getByTestId("word-choice-screen-prompt")).toHaveTextContent(
     ORDERING_QUESTIONS[1]!.prompt,
   );
@@ -383,7 +383,7 @@ test("완료 상태에서 제시문·보기가 사라지고 나가기·순번은
   completeAllThree();
 
   expect(screen.getByTestId("learning-shell-exit")).toBeInTheDocument();
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   expect(screen.queryByTestId("word-choice-screen-prompt")).not.toBeInTheDocument();
   for (const testid of CHOICE_TESTIDS) {
     expect(screen.queryByTestId(testid)).not.toBeInTheDocument();
@@ -402,7 +402,7 @@ test("마지막 문항에 응답만 해서는 완료가 아니다", () => {
     {},
   );
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   expect(screen.queryByTestId("learning-shell-action")).not.toBeInTheDocument();
   expect(screen.getByTestId("learning-shell-exit")).toBeInTheDocument();
 });
@@ -760,7 +760,7 @@ test("[X-B] 첫 렌더·응답·중간 다음까지 announce가 0건이다", () 
 
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3"); // 앵커
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3"); // 앵커
   expect(calls).toHaveLength(0);
 });
 

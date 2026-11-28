@@ -108,7 +108,7 @@ export type LearningShellCopy = {
   readonly exitLesson: string;
   /** 세션 헤더의 학습형 이름표 — 영어는 디자인(Figma 65-14)의 어휘입니다. */
   readonly formLabels: Readonly<Record<LearningActivityForm, string>>;
-  /** 세션 헤더의 문항 순번 — 영어 `Lesson 2 / 11`. */
+  /** 세션 헤더의 문항 순번 — 영어 `Question 2 / 11`. */
   readonly progressLabel: (ordinal: number, total: number) => string;
   /** 문화 확인 문항일 때 세션 헤더의 학습형 이름표입니다(다른 낱말 고르기는 `Word choice`). */
   readonly cultureQuizLabel: string;

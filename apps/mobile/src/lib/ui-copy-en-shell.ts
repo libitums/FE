@@ -107,7 +107,7 @@ export const learningShellEn: LearningShellCopy = {
     "read-aloud": "Speaking",
     "speak-word": "Speaking",
   },
-  progressLabel: (ordinal, total) => `Lesson ${String(ordinal)} / ${String(total)}`,
+  progressLabel: (ordinal, total) => `Question ${String(ordinal)} / ${String(total)}`,
   cultureQuizLabel: "Culture quiz",
   completionDescription: "Take a breath. You're ready for the next step.",
   completedQuestions: (count) => `${count} of ${n(count, "question", "questions")} completed`,

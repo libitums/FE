@@ -19,7 +19,7 @@ import { uiCopyEn } from "../../lib/ui-copy-en";
 describe("learningSessionHeader", () => {
   it("첫 문항의 순번과 막대는 모두 1/4이다", () => {
     expect(learningSessionHeader("listening", 0, 4, uiCopyEn)).toEqual({
-      progressLabel: "Lesson 1 / 4",
+      progressLabel: "Question 1 / 4",
       formLabel: "Listening",
       fillPercent: 25,
       accessibilityLabel: "Listening, question 1 of 4",
@@ -30,13 +30,13 @@ describe("learningSessionHeader", () => {
   it("마지막 문항은 완료 화면으로 넘어가기 전에 100%다", () => {
     const header = learningSessionHeader("word-choice", 3, 4, uiCopyEn);
 
-    expect(header.progressLabel).toBe("Lesson 4 / 4");
+    expect(header.progressLabel).toBe("Question 4 / 4");
     expect(header.fillPercent).toBe(100);
   });
 
   it("한 문항짜리 활동은 추가 end 단계 없이 1/1이다", () => {
     const header = learningSessionHeader("sentence-order", 0, 1, uiCopyEn);
-    expect(header.progressLabel).toBe("Lesson 1 / 1");
+    expect(header.progressLabel).toBe("Question 1 / 1");
     expect(header.fillPercent).toBe(100);
   });
 

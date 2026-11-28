@@ -136,6 +136,7 @@ export function renderCatalogFlow(screen: CatalogFlowScreen, wiring: ScreenWirin
           key={`${episodeId}:${unitKey}:complete`}
           results={screen.results}
           skippedCount={screen.skippedCount}
+          revealedCount={screen.revealedCount ?? 0}
           verdict={verdict}
           streakDays={wiring.streakDays}
           trophyCount={wiring.trophyCount}

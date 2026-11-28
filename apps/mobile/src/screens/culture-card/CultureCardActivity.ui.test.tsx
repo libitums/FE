@@ -92,7 +92,7 @@ describe("CultureCardActivity — 앞면", () => {
 
     expect(id("learning-shell-instruction")).toHaveTextContent("Learn about life in Korea.");
     expect(id("learning-shell-form")).toHaveTextContent("Culture");
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 2");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 1 / 2");
     expect(id("culture-card-counter")).toHaveTextContent("1 / 2");
     expect(id("culture-card-layer-far")).toBeInTheDocument();
     expect(id("culture-card-layer-near")).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe("CultureCardActivity — 뒤집기 · 넘기기", () => {
     expect(face()).toBe("front");
     expect(id("culture-card-counter")).toHaveTextContent("2 / 2");
     expect(id("ui-lynx-page-indicator")).toHaveAttribute("data-current", "2");
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 2");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 2 / 2");
     expect(actionLabel()).toBe("Flip card");
     expect(onFinish).toHaveBeenCalledTimes(0);
   });
@@ -208,7 +208,7 @@ describe("CultureCardActivity — 뒤집기 · 넘기기", () => {
   test("UCC6. 레슨 중간 활동의 마지막 카드 뒷면 버튼은 Next이고 눌러 곧바로 빈 결과를 올린다", () => {
     const { onFinish } = mount([full], { offset: 4, total: 10, last: false });
 
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 5 / 10");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 5 / 10");
     tapCard();
     expect(actionLabel()).toBe("Next");
 
