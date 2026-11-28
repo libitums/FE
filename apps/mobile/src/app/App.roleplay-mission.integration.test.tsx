@@ -127,6 +127,8 @@ afterEach(() => {
 });
 
 async function say(text: string): Promise<void> {
+  // 말하기 우선(안 A) — 글은 Type을 눌러 여는 글로 쓰기 모드에서 씁니다.
+  fireEvent.tap(id("roleplay-mission-type-button"), {});
   typeInto("roleplay-mission-input", text);
   fireEvent.tap(id("roleplay-mission-send"), {});
   await flush();
@@ -160,16 +162,18 @@ test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝
   );
   await openAndStart();
   expect(id("roleplay-mission-talk")).toHaveAttribute("data-phase", "talking");
-  expect(id("roleplay-mission-log")).toHaveTextContent("반가워요. 뭐 드릴까요?");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("반가워요. 뭐 드릴까요?");
 
   await say("아이스 아메리카노 한 잔 주세요.");
-  expect(id("roleplay-mission-goal-order")).toHaveAttribute("data-done", "true");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns left");
+  expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-goal-toast")).toHaveTextContent("Order a drink");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns");
   await say("가지고 가요.");
+  fireEvent.tap(id("roleplay-mission-feedback-tag"), {});
   expect(id("roleplay-mission-better-card")).toHaveAttribute("data-kind", "better");
   await say("카드로 할게요.");
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns left · Mission success");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns · Mission success");
   tapButton("roleplay-mission-success-finish");
   await flush();
   await flush();
@@ -253,8 +257,8 @@ test("[MI8] 음성 한 턴 — 마이크로 말하면 서버가 받아 적어 �
   await flush();
   await flush();
   await flush();
-  expect(id("roleplay-mission-log")).toHaveTextContent("아이스 아메리카노 한 잔 주세요.");
-  expect(id("roleplay-mission-goal-order")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-my-line")).toHaveTextContent("아이스 아메리카노 한 잔 주세요.");
+  expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "true");
 });
 
 test("[MI9] 채점 대기 판의 채점이 실패하면 실패 안내 → 다시 시도(채점 중) → 리포트", async () => {

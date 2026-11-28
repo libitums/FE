@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, within } from "@lynx-js/react/testing-library";
+import { cleanup, fireEvent, render } from "@lynx-js/react/testing-library";
 
 import { fakeHeard } from "./mission-fake-rules";
 import { MissionTalkScreen } from "./MissionTalkScreen";
@@ -57,7 +57,7 @@ async function speakOnce(): Promise<void> {
   await settle();
 }
 
-test("MV-UI1 확신이 낮으면 받아 적은 글을 입력 칸에 넣고 확인을 부탁한다 — 보내면 voice", async () => {
+test("MV-UI1 확신이 낮으면 받아 적은 글을 확인 상자에 보이고 Try again · Send · Edit 줄로 바뀐다 — Send면 voice", async () => {
   const voice = voicePorts({
     source: {
       heard: [fakeHeard("가지고 가요.", false, "low_confidence")],
@@ -69,15 +69,17 @@ test("MV-UI1 확신이 낮으면 받아 적은 글을 입력 칸에 넣고 확�
   expect(id("roleplay-mission-heard-check")).toHaveTextContent("Did I hear that right?");
   // 마이크 하나가 다시 말하기를 맡습니다(ADR-0206 D5 개정) — 따로 된 「Say it again」 글 단추가 없습니다.
   expect(maybe("roleplay-mission-say-again")).not.toBeInTheDocument();
-  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Try again");
-  expect(id("roleplay-mission-mic")).toHaveAttribute("data-mode", "tryAgain");
-  expect(id("roleplay-mission-send")).toHaveAttribute("data-enabled", "true");
-  fireEvent.tap(id("roleplay-mission-send"), {});
+  expect(id("roleplay-mission-heard-text")).toHaveTextContent("가지고 가요.");
+  expect(maybe("roleplay-mission-mic")).not.toBeInTheDocument();
+  expect(id("roleplay-mission-heard-retry")).toHaveAttribute("accessibility-label", "Try again");
+  expect(id("roleplay-mission-heard-edit")).toHaveAttribute("accessibility-label", "Edit");
+  expect(id("roleplay-mission-heard-send")).toHaveAttribute("accessibility-label", "Send");
+  fireEvent.tap(id("roleplay-mission-heard-send"), {});
   expect(onSend).toHaveBeenCalledWith("가지고 가요.", "voice");
   expect(maybe("roleplay-mission-heard-check")).not.toBeInTheDocument();
 });
 
-test("MV-UI2 한국어로 들리지 않으면 다른 안내 — 마이크(Try again)를 누르면 녹음을 다시 연다", async () => {
+test("MV-UI2 한국어로 들리지 않으면 다른 안내 — Try again을 누르면 녹음을 다시 연다", async () => {
   const voice = voicePorts({
     source: {
       heard: [fakeHeard("I will pay by card", false, "not_korean")],
@@ -88,7 +90,7 @@ test("MV-UI2 한국어로 들리지 않으면 다른 안내 — 마이크(Try ag
   expect(id("roleplay-mission-heard-check")).toHaveTextContent(
     "That didn't sound like Korean. Try again?",
   );
-  fireEvent.tap(id("roleplay-mission-mic"), {});
+  fireEvent.tap(id("roleplay-mission-heard-retry"), {});
   await settle();
   expect(id("roleplay-mission-mic")).toHaveAttribute("data-listening", "true");
   expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Stop");
@@ -153,17 +155,17 @@ test("MV-UI5 진입 대사를 자동 재생하고, 다시 듣기 · 마이크를
   await settle();
   const opening = MISSION_FIXTURE_IDS.opening;
   expect(voice.device.played).toEqual([`fake://tts/${opening}`]);
-  const replay = id(`roleplay-mission-replay-${opening}`);
+  const replay = id("roleplay-mission-subtitle-replay");
   expect(replay).toHaveAttribute("accessibility-label", "Play again");
   expect(replay).toHaveAttribute("data-play", "playing");
   const stopsBefore = voice.device.stops();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   expect(voice.device.stops()).toBeGreaterThan(stopsBefore);
   await settle();
-  expect(id(`roleplay-mission-replay-${opening}`)).toHaveAttribute("data-play", "idle");
+  expect(id("roleplay-mission-subtitle-replay")).toHaveAttribute("data-play", "idle");
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
-  fireEvent.tap(id(`roleplay-mission-replay-${opening}`), {});
+  fireEvent.tap(id("roleplay-mission-subtitle-replay"), {});
   await settle();
   expect(voice.device.played).toEqual([`fake://tts/${opening}`, `fake://tts/${opening}`]);
 });
@@ -185,8 +187,8 @@ test("MV-UI6 상대역 답은 한 번만 자동 재생하고, 합성이 실패�
   mount(replied, silent);
   await settle();
   expect(silent.device.played).toEqual([]);
-  expect(id(`roleplay-mission-replay-${A1}:0`)).toHaveAttribute("data-play", "idle");
-  expect(id("roleplay-mission-log")).toHaveTextContent("네, 아메리카노요.");
+  expect(id("roleplay-mission-subtitle-replay")).toHaveAttribute("data-play", "idle");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("네, 아메리카노요.");
 });
 
 test("MV-UI7 힌트 예문 듣기 — 힌트 번호로 합성해 재생한다, 번호가 없으면 듣기 단추가 없다", async () => {
@@ -257,20 +259,20 @@ function stubStorage(initial: Record<string, string> = {}): Map<string, string> 
   return store;
 }
 
-test("MV-UI9 자동 재생 끄기 — 위 띠의 스피커 토글, 기기에 기억하고 재생을 멈춘다", async () => {
+test("MV-UI9 자동 재생 끄기 — 대화 기록 시트 머리의 토글, 기기에 기억하고 재생을 멈춘다", async () => {
   const store = stubStorage();
   const voice = voicePorts();
   mount(talking, voice);
   await settle();
   expect(voice.device.played).toHaveLength(1);
+  expect(maybe("roleplay-mission-auto-play")).not.toBeInTheDocument();
+  tapRound("roleplay-mission-log-button");
+  expect(id("roleplay-mission-log-sheet")).toHaveTextContent("Conversation");
   const toggle = id("roleplay-mission-auto-play");
   expect(toggle).toHaveAttribute("data-on", "true");
-  expect(within(toggle).getByTestId("ui-lynx-round-button")).toHaveAttribute(
-    "accessibility-label",
-    "Auto-play, on",
-  );
+  expect(toggle).toHaveAttribute("accessibility-label", "Auto-play, on");
   const stopsBefore = voice.device.stops();
-  tapRound("roleplay-mission-auto-play");
+  fireEvent.tap(id("roleplay-mission-auto-play"), {});
   expect(id("roleplay-mission-auto-play")).toHaveAttribute("data-on", "false");
   expect(store.get("libitum.roleplay-mission.autoplay")).toBe("off");
   expect(voice.device.stops()).toBeGreaterThan(stopsBefore);
@@ -282,6 +284,7 @@ test("MV-UI10 꺼 둔 설정이면 새 말을 자동 재생하지 않고, 다시
   mount(talking, voice);
   await settle();
   expect(voice.device.played).toEqual([]);
+  tapRound("roleplay-mission-log-button");
   expect(id("roleplay-mission-auto-play")).toHaveAttribute("data-on", "false");
   const opening = MISSION_FIXTURE_IDS.opening;
   fireEvent.tap(id(`roleplay-mission-replay-${opening}`), {});
