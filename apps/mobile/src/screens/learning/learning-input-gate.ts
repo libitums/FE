@@ -21,7 +21,9 @@ export function learningInputOpen(phase: QuestionTransitionPhase): boolean {
 
 /** 넘김 걸음이 생긴 시각(`armedAtMs`)에서 `ADVANCE_TAP_HOLD_MS`가 지났을 때만 층 탭으로 넘깁니다. */
 export function advanceTapOpen(armedAtMs: number, nowMs: number): boolean {
-  return nowMs - armedAtMs >= ADVANCE_TAP_HOLD_MS;
+  const elapsed = nowMs - armedAtMs;
+  // 기기 시계가 뒤로 감기면(시간 동기화 · 수동 변경) 경과가 음수가 됩니다 — 그때 막으면 시계가 따라올 때까지 층이 먹지 않으므로 엽니다.
+  return elapsed < 0 || elapsed >= ADVANCE_TAP_HOLD_MS;
 }
 
 /** 셸이 내려 주는 자물쇠입니다. `open()`은 탭을 받는 순간의 상태를 읽습니다. */
