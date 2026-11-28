@@ -135,6 +135,14 @@ describe("상태 · 복습 줄", () => {
     expect(reviewQueueOf(book, "2026-11-21").map((r) => r.ref)).toEqual(["voca:a1"]);
     expect(wordbookCountsOf(book, "2026-11-21")).toEqual({ words: 2, due: 1 });
   });
+
+  test("WB9b. 방금 틀린 단어(Review 배지)도 오늘 복습 줄 · 수에 든다 — 배지와 CTA가 같은 기준(QA F2-5 · I5-5)", () => {
+    let book = seen(["voca:a1", "voca:b2"]);
+    book = withAnswer(book, "u01-water", "voca:b2", "incorrect", day);
+    expect(wordStatusOf(book.words[wordbookKeyOf("u01-water", "voca:b2")]!, day)).toBe("review");
+    expect(reviewQueueOf(book, day).map((r) => r.ref)).toEqual(["voca:b2"]);
+    expect(wordbookCountsOf(book, day)).toEqual({ words: 2, due: 1 });
+  });
 });
 
 describe("합치기 · 디코드", () => {

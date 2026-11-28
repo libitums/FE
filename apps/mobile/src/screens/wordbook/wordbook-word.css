@@ -37,8 +37,10 @@
   box-shadow: var(--libitum-elevation-shadow-s2);
 }
 
+/* 한국어 글은 어절 단위로만 접습니다(「안녕하세/요」 방지, QA F2-6 · I2-8). */
 .wordbook-word-ko,
 .wordbook-review-ko {
+  word-break: keep-all;
   color: var(--libitum-color-brand-strong);
   font-family: var(--libitum-typography-accent-display-font-family);
   font-size: var(--libitum-typography-accent-display-font-size);
@@ -134,6 +136,7 @@
 }
 
 .wordbook-word-story-ko {
+  word-break: keep-all;
   color: var(--libitum-color-fg-neutral);
   font-family: var(--libitum-typography-heading-s-font-family);
   font-size: var(--libitum-typography-heading-s-font-size);
