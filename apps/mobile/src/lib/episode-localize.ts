@@ -45,6 +45,7 @@ function translated(node: unknown, table: Table, names: Table): unknown {
   for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
     if (typeof value === "string" && ENGLISH_KEYS.has(key)) out[key] = table[value] ?? value;
     else if (typeof value === "string" && NAME_KEYS.has(key)) out[key] = names[value] ?? value;
+    else if (value === null || typeof value !== "object") out[key] = value;
     else out[key] = translated(value, table, names);
   }
   return out;
