@@ -25,6 +25,8 @@ export type ProgressSyncHandle = {
   readonly restoredLocal: ProgressLocalSnapshot;
   readonly isCurrent: () => boolean;
   readonly flush: () => Promise<void>;
+  /** 서버를 한 번 더 읽어 합칩니다(회원만 — 비회원 객체는 없음). */
+  readonly reload?: () => Promise<void>;
   readonly capture: (next: JourneyProgressState) => void;
   readonly dispose: () => void;
 };
