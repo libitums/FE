@@ -33,3 +33,13 @@ python3 scripts/haiku-loop/convo-score.py scripts/haiku-loop/runs/i3 [--detail]
   스토리 카드 · 학습 표현 결과)을 그대로 따르고, 검사 · 피드백 · 번역 · 칩 · 기억 · 요약은 부르지 않는다.
 - **대화가 도는 동안 `_shared` 프롬프트를 고치지 않는다** — 대화는 매 턴 프롬프트를 다시 읽는다.
 - 프롬프트 토큰 보기: `scripts/haiku-loop/run dump-prompt --conv <대화 파일> [--print]`.
+
+## 말 단계 요청 평가 (ADR-0218)
+```sh
+scripts/haiku-loop/run speech --out scripts/haiku-loop/runs/sr/s1 --label i1 --models haiku@medium,sonnet@low --samples 2 [--runner <기준선 트리의 run>]
+python3 scripts/haiku-loop/speech-pack.py scripts/haiku-loop/runs/sr/s1 --arms r0,i1 --name judge-r0-i1
+# 파일마다 새 Opus 서브에이전트: prompts/judge-speech.md (FILE, OUT=<파일>.out.json)
+python3 scripts/haiku-loop/speech-score.py scripts/haiku-loop/runs/sr/s1 --name judge-r0-i1 [--detail]
+```
+- 대본은 `data/speech-scenarios.json`(턴마다 기대 단계 · 종류), 학습자 대화 페르소나는 `data/personas-speech.json`(`convo-setup.py --personas … --turns 12`).
+- `turn.ts new --pref polite|casual --intimacy N` — 턴마다 상태 줄의 `speech_request`를 운영 턴 마무리처럼 대화 파일의 `speechPref`에 적는다.

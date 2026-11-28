@@ -75,6 +75,9 @@ export function parseTurnState(text: string): TurnState | null {
       ...(typeof raw["mode"] === "string" && /^[a-z]{3,12}$/.test(raw["mode"])
         ? { mode: raw["mode"] }
         : {}),
+      ...(raw["speech_request"] === "polite" || raw["speech_request"] === "casual"
+        ? { speechRequest: raw["speech_request"] }
+        : {}),
     };
   } catch {
     return null;

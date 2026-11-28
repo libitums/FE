@@ -54,6 +54,8 @@ export type TurnState = {
   readonly quiz?: "correct" | "wrong" | "skip";
   /** 내 스토리 반응에서만(ADR-0191 D16): 모델이 실제로 한 것 — empathy · question · cheer · suggest · word · quiz · example. */
   readonly mode?: string;
+  /** 학습자가 이번 말에서 분명하게 청한 말 단계(ADR-0218) — 턴 마무리가 `relationships.speech_pref`에 적는다. 요청이 없으면 없다. */
+  readonly speechRequest?: "polite" | "casual";
 };
 
 /** 대화의 화제 상태(conversations.topic_state). 서버가 분기를 고르는 데 쓴다. 학습 칸(20261125)은 옛 상태에 없다. */

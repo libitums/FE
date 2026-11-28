@@ -1,4 +1,4 @@
-// 턴의 끝: 저장(`companion_finish_turn` — 피드백 · 친밀도 → 말투 · 화제 · 제재 · 예약 확정/해제를 한 트랜잭션)과 그 결과로 쓰는
+// 턴의 끝: 저장(`companion_finish_turn` — 피드백 · 친밀도 → 말투 · 학습자가 청한 말 단계 · 화제 · 제재 · 예약 확정/해제를 한 트랜잭션)과 그 결과로 쓰는
 // `state` · `done`. 보통 답 · 위기 · 거절 · 실패가 같은 저장과 같은 끝 이벤트를 쓰게 `chat-send-turn.ts`에서 떼어 둡니다.
 
 import type {
@@ -8,6 +8,7 @@ import type {
   ChatSendEnv,
   Feedback,
   RomanceTier,
+  TurnState,
 } from "./chat-send.contract.ts";
 import type { Sink } from "./chat-send-http.ts";
 import type { AfterTurnInput } from "./companion-after-turn.ts";
@@ -82,7 +83,11 @@ export function turnFinisher(context: FinishContext, moderation: readonly Modera
     finish: (
       status: TurnStatusName,
       assistant: Record<string, unknown> | null,
-      extra: { feedback?: Feedback; intimacyDelta?: number; topicState?: unknown } = {},
+      extra: {
+        feedback?: Feedback;
+        state?: TurnState | null;
+        topicState?: unknown;
+      } = {},
     ) =>
       callRpc<Finished>(deps.outbound, env, "companion_finish_turn", {
         p_user_message_id: turn.userMessageId,
@@ -92,9 +97,11 @@ export function turnFinisher(context: FinishContext, moderation: readonly Modera
         p_notices: status === "failed" ? [] : gate.notices,
         p_now: new Date(deps.nowMs()).toISOString(),
         p_feedback: extra.feedback ?? null,
-        p_intimacy_delta: extra.intimacyDelta ?? 0,
+        p_intimacy_delta: extra.state?.intimacyDelta ?? 0,
         p_topic_state: extra.topicState ?? null,
         p_hold_id: turn.holdId,
+        // 학습자가 청한 말 단계(ADR-0218) — 있을 때만 싣는다. 옛 SQL(인자 없음)에서도 요청 없는 턴은 그대로 돈다.
+        ...(extra.state?.speechRequest ? { p_speech_request: extra.state.speechRequest } : {}),
       }),
     /** 기억 가득 참은 턴 시작 때 읽은 값이다 — 읽지 못했으면 싣지 않는다. */
     sendState: (finished: Finished) =>

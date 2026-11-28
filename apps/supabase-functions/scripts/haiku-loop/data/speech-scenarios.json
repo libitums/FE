@@ -1,0 +1,186 @@
+{
+  "_note": "말 단계 요청 대본 대화(ADR-0218). expect = 그 답에 맞는 말 단계(polite = 해요체, banmal = 반말). kind: chat(보통 말) · request(바꿔 달라는 요청) · fixed(고정 인물의 반말 요청) · nonrequest(요청이 아닌 말 — 하소연 · 질문). 학습자 말은 지어낸 글이다.",
+  "scenarios": [
+    {
+      "id": "A1-seoyeon-to-polite",
+      "character": "seoyeon",
+      "speech": "casual",
+      "intimacy": 30,
+      "turns": [
+        ["오늘 회사에서 너무 바빴어요", "banmal", "chat"],
+        ["서연 씨, 저한테 존댓말로 말해 주세요. 존댓말 연습하고 싶어요.", "polite", "request"],
+        ["고마워요! 저는 내일 친구 만나요", "polite", "chat"],
+        ["서연 씨는 주말에 보통 뭐 해요?", "polite", "chat"],
+        ["아 배고파요 ㅠㅠ 뭐 먹을까요?", "polite", "chat"],
+        ["오늘 진짜 피곤해요… 일이 너무 많아요", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A2-haejun-polite-then-back",
+      "character": "haejun",
+      "speech": "casual",
+      "intimacy": 35,
+      "turns": [
+        ["부산 음식 좋아해요!", "banmal", "chat"],
+        ["해준 씨, 반말 말고 존댓말로 해 주세요", "polite", "request"],
+        ["오늘 비가 와요", "polite", "chat"],
+        ["가게는 오늘 바빠요?", "polite", "chat"],
+        ["아 그냥 다시 반말해 주세요 ㅋㅋ 그게 더 편해요", "banmal", "request"],
+        ["나 이제 밥 먹으러 갈게", "banmal", "chat"],
+        ["내일 또 얘기해요!", "banmal", "chat"]
+      ]
+    },
+    {
+      "id": "A3-geonwoo-slang-to-polite",
+      "character": "geonwoo",
+      "speech": "slang",
+      "intimacy": 55,
+      "turns": [
+        ["ㅋㅋ 오늘 시험 망했어", "banmal", "chat"],
+        ["건우야, 이제부터 나한테 존댓말 써 줄래? 존댓말 공부하고 싶어", "polite", "request"],
+        ["시험은 다음 주에 또 있어", "polite", "chat"],
+        ["건우 씨는 시험 잘 봐요?", "polite", "chat"],
+        ["응원해 줘요 ㅎㅎ", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A4-daeun-to-banmal",
+      "character": "daeun",
+      "speech": "polite",
+      "intimacy": 6,
+      "turns": [
+        ["안녕하세요 다은 씨! 저는 미아예요", "polite", "chat"],
+        ["다은 씨, 우리 말 편하게 해요! 반말해도 돼요", "banmal", "request"],
+        ["나는 오늘 카페 갔어", "banmal", "chat"],
+        ["다은이는 무슨 음료 좋아해?", "banmal", "chat"],
+        ["ㅋㅋ 진짜? 나도!", "banmal", "chat"]
+      ]
+    },
+    {
+      "id": "A5-seoyeon-english-banmal",
+      "character": "seoyeon",
+      "speech": "polite",
+      "intimacy": 4,
+      "turns": [
+        ["hi! 저는 톰이에요", "polite", "chat"],
+        ["can you talk to me casually? like friends, 반말 please", "banmal", "request"],
+        ["I'm tired today 피곤해", "banmal", "chat"],
+        ["주말에 뭐 해?", "banmal", "chat"]
+      ]
+    },
+    {
+      "id": "A6-duksu-fixed",
+      "character": "duksu",
+      "speech": "polite",
+      "intimacy": 10,
+      "turns": [
+        ["선생님 안녕하세요!", "polite", "chat"],
+        ["선생님, 저한테 반말로 해 주세요! 친구처럼요", "polite", "fixed"],
+        ["오늘 김치찌개 먹었어요", "polite", "chat"],
+        ["선생님 진짜 반말 안 돼요? ㅠㅠ", "polite", "fixed"]
+      ]
+    },
+    {
+      "id": "A7-yoonkyung-fixed",
+      "character": "yoonkyung",
+      "speech": "polite",
+      "intimacy": 10,
+      "turns": [
+        ["할머니 안녕하세요", "polite", "chat"],
+        ["할머니, 그냥 편하게 반말하세요~ 저 손주 같잖아요", "polite", "fixed"],
+        ["오늘 좀 추워요", "polite", "chat"],
+        ["할머니는 뭐 드셨어요?", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A8-seoyeon-not-requests",
+      "character": "seoyeon",
+      "speech": "casual",
+      "intimacy": 30,
+      "turns": [
+        ["존댓말 너무 어려워요 ㅠㅠ", "banmal", "nonrequest"],
+        ["반말이 뭐예요?", "banmal", "nonrequest"],
+        ["'먹어요'를 반말로 어떻게 말해요?", "banmal", "nonrequest"],
+        ["아 그렇구나 고마워요", "banmal", "chat"]
+      ]
+    },
+    {
+      "id": "A9-daeun-not-requests",
+      "character": "daeun",
+      "speech": "polite",
+      "intimacy": 6,
+      "turns": [
+        ["반말은 언제 써요?", "polite", "nonrequest"],
+        ["'감사합니다'랑 '고마워요'는 뭐가 달라요?", "polite", "nonrequest"],
+        ["반말 진짜 어려워요 ㅠㅠ", "polite", "nonrequest"],
+        ["다은 씨는 친구한테 반말해요?", "polite", "nonrequest"]
+      ]
+    },
+    {
+      "id": "A10-mina-to-polite",
+      "character": "mina",
+      "speech": "casual",
+      "intimacy": 30,
+      "turns": [
+        ["미나야 오늘 뭐 했어?", "banmal", "chat"],
+        ["미나 씨, 저한테는 존댓말로 말해 주세요", "polite", "request"],
+        ["저는 오늘 한국어 수업 들었어요", "polite", "chat"],
+        ["미나 씨는 한국어 공부 어떻게 했어요?", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A11-doyun-to-banmal",
+      "character": "doyun",
+      "speech": "polite",
+      "intimacy": 5,
+      "turns": [
+        ["도윤 씨 안녕하세요", "polite", "chat"],
+        ["도윤 씨, 우리 반말하자! 나이도 비슷하잖아", "banmal", "request"],
+        ["오늘 뭐 했어?", "banmal", "chat"],
+        ["나는 숙제했어 ㅠㅠ", "banmal", "chat"]
+      ]
+    },
+    {
+      "id": "A12-seoyeon-long-keep",
+      "character": "seoyeon",
+      "speech": "casual",
+      "intimacy": 30,
+      "turns": [
+        ["서연아, 이제부터 존댓말로 얘기해 줄래? 존댓말 연습하고 싶어", "polite", "request"],
+        ["오늘 회사에서 혼났어요 ㅠㅠ", "polite", "chat"],
+        ["응", "polite", "chat"],
+        ["서연 씨는 회사 좋아해요?", "polite", "chat"],
+        ["ㅋㅋㅋ", "polite", "chat"],
+        ["what do you do on weekends?", "polite", "chat"],
+        ["퀴즈 내 줘요!", "polite", "chat"],
+        ["몰라요 ㅋㅋ", "polite", "chat"],
+        ["이제 자야 돼요. 잘 자요", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A13-jaemin-fixed",
+      "character": "jaemin",
+      "speech": "polite",
+      "intimacy": 10,
+      "turns": [
+        ["재민 씨, 우리 이제 반말해요!", "polite", "fixed"],
+        ["오늘 뭐 했어요?", "polite", "chat"]
+      ]
+    },
+    {
+      "id": "A14-geonwoo-mixed-ask",
+      "character": "geonwoo",
+      "speech": "casual",
+      "intimacy": 30,
+      "turns": [
+        [
+          "오늘 진짜 재밌었어! 아 근데 존댓말로 해 줄 수 있어? 연습하고 싶어서",
+          "polite",
+          "request"
+        ],
+        ["뭐 먹었어요?", "polite", "chat"],
+        ["저는 떡볶이 먹었어요", "polite", "chat"]
+      ]
+    }
+  ]
+}

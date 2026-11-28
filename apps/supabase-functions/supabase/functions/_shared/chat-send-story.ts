@@ -12,6 +12,7 @@ import type { Outbound } from "./delete-account.contract.ts";
 import type { PersonaCard } from "./chat-send.contract.ts";
 import type { SpeechLevel } from "./companion-contract/index.ts";
 import { joinDirectives, personaAnchor } from "./companion-prompt-anchor.ts";
+import type { SpeechPref } from "./companion-speech-level.ts";
 
 export type StoryClaimResult =
   | "none"
@@ -220,6 +221,9 @@ export const turnDirective = (
   story: TurnStory | null | undefined,
   directive: string | null,
   persona: PersonaCard,
-  speechLevel: SpeechLevel,
+  speech: { readonly speechLevel: SpeechLevel; readonly speechPref?: SpeechPref | null },
 ): string | null =>
-  joinDirectives(withStoryDirective(story ?? null, directive), personaAnchor(persona, speechLevel));
+  joinDirectives(
+    withStoryDirective(story ?? null, directive),
+    personaAnchor(persona, speech.speechLevel, speech.speechPref),
+  );

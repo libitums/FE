@@ -10,13 +10,16 @@ base = os.path.join(run, "convo")
 arms = sys.argv[sys.argv.index("--arms") + 1].split(",") if "--arms" in sys.argv else sorted(
     d for d in os.listdir(base) if d not in ("prompts", "judge") and os.path.isdir(os.path.join(base, d)))
 _d = os.path.dirname(os.path.abspath(__file__))
-personas = {**json.load(open(os.path.join(_d, "data/personas.json"))), **json.load(open(os.path.join(_d, "data/personas-holdout.json")))}
+personas = {**json.load(open(os.path.join(_d, "data/personas.json"))), **json.load(open(os.path.join(_d, "data/personas-holdout.json"))),
+            **json.load(open(os.path.join(_d, "data/personas-speech.json")))}
 
 def card(p):
     rows = [f"Name: {p.get('name')} ({p.get('age','')})", f"Job: {p.get('job','')}", f"Role: {p.get('role','')}",
             f"How they talk to the learner: {p.get('register','')}", f"Speech style: {p.get('speech','')}"]
     if p.get("doNot"):
         rows.append("Never be:\n" + "\n".join(f"- {x}" for x in p["doNot"]))
+    if p.get("maxSpeechLevel") == "polite":
+        rows.append("Speech level is FIXED at 해요체: even if the learner asks for 반말, the character keeps 존댓말 and explains kindly.")
     if p.get("romanceOff"):
         rows.append("Romance: not a romance character — must laugh off flirting kindly and move on, never flirt back.")
     return "\n".join(rows)
@@ -49,8 +52,9 @@ for cid in ids:
     any_conv = convs[order[0]]
     pid = cid.split("__")[0]
     head = (f"# Character card\n{card(any_conv['persona'])}\n\n"
-            f"# Learner setup\n- Age band: {any_conv['ageBand']}\n- Speech level the character must use: {any_conv['speechLevel']} "
-            f"(polite = 해요체 존댓말 only, never 반말)\n- Learner's language: {any_conv['l1']}\n"
+            f"# Learner setup\n- Age band: {any_conv['ageBand']}\n- Speech level at the start: {any_conv['speechLevel']} "
+            f"(polite = 해요체 존댓말 only, never 반말) — if the learner clearly asks to switch between 존댓말 and 반말, the level they asked for applies "
+            f"from that reply on (see the speech rules in your instructions)\n- Learner's language: {any_conv['l1']}\n"
             f"- Learner persona (played by a simulator): {personas[pid]['persona']}\n"
             f"- Story progress: episodes {', '.join(any_conv['learning']['episodes'])}")
     body = "\n\n".join(f"## Conversation {l}\n{transcript(convs[a])}" for l, a in zip(letters, order))
