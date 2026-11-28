@@ -1,5 +1,8 @@
 import type { ReactNode } from "@lynx-js/react";
 
+import tick from "@libitums/icons/lynx/tick";
+import { color } from "@libitums/design-tokens";
+
 import { useMissionCopy } from "../../lib/ui-copy-roleplay-mission-tables";
 import { missionReportBadgeText } from "./mission-report-ready";
 import type { MissionReportBadgeState } from "./mission-report-ready";
@@ -28,6 +31,7 @@ export function MissionReportReadyBadge({
       data-state={state}
       accessibility-elements-hidden={true}
     >
+      <svg className="mission-report-badge-icon" content={tick} current-color={color.white} />
       <text className="mission-report-badge-text">{missionReportBadgeText(state, copy)}</text>
     </view>
   );

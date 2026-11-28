@@ -147,13 +147,16 @@ test("[MI1] 스위치가 꺼져 있으면 목록에 미션 항목이 없다 — 
   expect(id("roleplay-list-item-story-u01-water")).toBeInTheDocument();
   expect(id("roleplay-list-section-row-u01-water").children).toHaveLength(1);
   expect(maybe("roleplay-list-item-mission-u06-cafe")).not.toBeInTheDocument();
+  // 꺼져 있으면 대본형 둘째 줄도 지금 문구 그대로(안 L1의 「Script」는 켜졌을 때만).
+  expect(id("roleplay-list-item-form-story-u01-water")).toHaveTextContent("Roleplay ·");
 });
 
 test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝내기 → 채점 → 리포트 → 다시 하기 → 목록으로", async () => {
   await boot({});
-  expect(id("roleplay-list-item-form-mission-u06-cafe")).toHaveTextContent(
-    "Mission · 4 goals · Best 73",
-  );
+  expect(id("roleplay-list-item-form-mission-u06-cafe")).toHaveTextContent("4 goals · Best 73");
+  // 안 L1 — 미션 카드는 주황 테 · 띠 · 「MISSION」 배지, 대본형은 「Script」.
+  expect(id("roleplay-list-item-decor-mission-u06-cafe")).toHaveTextContent("MISSION");
+  expect(id("roleplay-list-item-form-story-u01-water")).toHaveTextContent("Script ·");
   expect(id("roleplay-list-item-mission-u06-cafe")).toHaveAttribute("data-locked", "false");
   expect(maybe("roleplay-mission-report-ready-u06-cafe")).not.toBeInTheDocument();
   expect(id("roleplay-list-item-mission-u06-cafe")).toHaveAttribute(
