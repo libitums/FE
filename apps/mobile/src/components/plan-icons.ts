@@ -11,3 +11,6 @@ export const bubbleIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" he
 
 /** 선 티켓 + 물결. */
 export const waveTicketIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 12c1-1.5 2-1.5 3 0s2 1.5 3 0"/></svg>`;
+
+/** 선 꺾쇠 › — 맥락 카드의 가격 칸 오른쪽(D2-B). `@libitums/icons`의 arrow-right는 채운 화살표라 시안의 선 꺾쇠를 따로 둡니다. */
+export const chevronIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
