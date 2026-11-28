@@ -16,9 +16,9 @@ const declaration = (selector: RegExp, property: string): string | undefined =>
 
 describe("chat-delivery.css — 다시 보내기 대화상자", () => {
   it("[UD1] 버튼 줄은 세로이고, 칸은 0 기준으로 줄지 않고 내용 높이를 따른다", () => {
-    expect(declaration(/\.chat-unsent-dialog \.chat-modal-actions/, "flex-direction")).toBe(
+    expect(declaration(/\.chat-unsent-dialog\s+\.chat-modal-actions/, "flex-direction")).toBe(
       "column",
     );
-    expect(declaration(/\.chat-unsent-dialog \.chat-modal-action/, "flex")).toBe("0 0 auto");
+    expect(declaration(/\.chat-unsent-dialog\s+\.chat-modal-action/, "flex")).toBe("0 0 auto");
   });
 });
