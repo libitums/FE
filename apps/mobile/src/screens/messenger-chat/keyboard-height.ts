@@ -15,7 +15,8 @@ export const CHAT_KEYBOARD_HEIGHTS = {
 export type ChatSlot =
   | { readonly kind: "closed" }
   | { readonly kind: "keyboard" }
-  | { readonly kind: "ideas" };
+  /** `auto` — 새 추천 답변이 와서 저절로 연 판(ADR-0137). 선 직후의 탭을 보내기로 받지 않습니다(QA I2-7). */
+  | { readonly kind: "ideas"; readonly auto?: true };
 export type PhoneFocus = "focused" | "blurred";
 export type ChatSlotContent = "closed" | "learning-keyboard" | "phone-spacer" | "ideas";
 
@@ -64,18 +65,49 @@ function tableHeight(screenHeight: number | null): number {
   return row === undefined ? tallest : row.height;
 }
 
+/**
+ * 학습 키보드 · 보기 판이 차지할 수 있는 화면 높이의 몫(아래 인셋 제외)입니다. 휴대폰 키보드에서 잰 높이(툴바 · 추천 줄 포함)를
+ * 그대로 쓰면 기능 줄 · 입력 줄 · 토글과 합쳐 대화가 화면의 4분의 1로 줄었습니다(QA I1-8). 휴대폰 키보드 자리는 이 몫을 받지
+ * 않습니다 — 시스템 키보드 높이는 앱이 줄일 수 없습니다.
+ */
+export const CHAT_PANEL_SCREEN_SHARE = 0.28;
+
+/** 키보드 자리의 두 높이 — `height`는 휴대폰 키보드 자리, `panel`은 학습 키보드 · 보기 판(`chatPanelHeight`)입니다. */
+export type ChatKeyboardHeights = { readonly height: number; readonly panel: number };
+
+/**
+ * 학습 키보드 · 보기 판 높이 — 키보드 높이를 화면 몫(`CHAT_PANEL_SCREEN_SHARE` + 아래 인셋)에서 자릅니다. 몫이 판 하한(키 40 네 줄,
+ * `plateMin` + 인셋)보다 작으면 하한입니다. 화면 높이를 모르면 자르지 않습니다.
+ */
+export function chatPanelHeight(input: {
+  readonly height: number;
+  readonly screenHeight: number;
+  readonly bottomInset: number;
+}): number {
+  const { height, screenHeight } = input;
+  if (!Number.isFinite(screenHeight) || screenHeight <= 0) return height;
+  const inset = Math.max(input.bottomInset, 0);
+  const cap = Math.max(
+    CHAT_KEYBOARD_HEIGHTS.plateMin + inset,
+    Math.round(screenHeight * CHAT_PANEL_SCREEN_SHARE) + inset,
+  );
+  return Math.min(height, cap);
+}
+
 export function chatKeyboardSlotHeight(input: {
   readonly keyboard: ComposerKeyboard;
   readonly slot: ChatSlot;
   readonly phoneFocus: PhoneFocus;
   readonly underlay: "none" | "learning";
-  readonly height: number;
+  readonly heights: ChatKeyboardHeights;
   readonly bottomInset: number;
 }): number {
-  const { keyboard, slot, phoneFocus, underlay, height, bottomInset } = input;
+  const { keyboard, slot, phoneFocus, underlay, bottomInset } = input;
+  const { height, panel } = input.heights;
   // 닫힌 자리는 바닥 인셋만 남습니다(방은 키보드가 닫힌 채 열립니다).
   if (slot.kind === "closed") return bottomInset;
-  if (slot.kind === "ideas" || keyboard === "learning") return height;
+  // 보기 판 · 학습 키보드는 화면 몫에서 자른 높이입니다(QA I1-8).
+  if (slot.kind === "ideas" || keyboard === "learning") return panel;
   // 휴대폰: 학습 키보드를 깔아 둔 동안(바꾸는 중)은 뛰지 않게 자리를 지키고, 그 뒤에는 키보드가 내려가 있으면(blurred)
   // 토글이 있어도 빈 자리를 남기지 않습니다(리뷰 #5).
   if (underlay === "learning") return height;

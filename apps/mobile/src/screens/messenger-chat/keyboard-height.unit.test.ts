@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  CHAT_PANEL_SCREEN_SHARE,
   chatKeyboardSlotHeight,
+  chatPanelHeight,
   chatSlotContent,
   phoneKeyboardHeightOf,
   PHONE_KEYBOARD_MAX,
@@ -80,7 +82,7 @@ const slotHeight = (
     slot: keyboardSlot,
     phoneFocus: "blurred",
     underlay: "none",
-    height: 300,
+    heights: { height: 300, panel: 270 },
     bottomInset: 34,
     ...over,
   });
@@ -91,13 +93,13 @@ describe("chatKeyboardSlotHeight (MC-U3)", () => {
     expect(slotHeight({ slot: closedSlot, keyboard: "phone", phoneFocus: "focused" })).toBe(34);
   });
 
-  test("MC-U3. 보기 패널은 늘 height다", () => {
-    expect(slotHeight({ slot: ideasSlot })).toBe(300);
-    expect(slotHeight({ slot: ideasSlot, keyboard: "phone" })).toBe(300);
+  test("MC-U3(QA I1-8로 바뀜). 보기 패널은 늘 panel(화면 몫에서 자른 높이)이다", () => {
+    expect(slotHeight({ slot: ideasSlot })).toBe(270);
+    expect(slotHeight({ slot: ideasSlot, keyboard: "phone", phoneFocus: "focused" })).toBe(270);
   });
 
-  test("MC-U3. 학습 키보드는 height다", () => {
-    expect(slotHeight({ keyboard: "learning" })).toBe(300);
+  test("MC-U3(QA I1-8로 바뀜). 학습 키보드는 panel이다", () => {
+    expect(slotHeight({ keyboard: "learning" })).toBe(270);
   });
 
   test("MC-U3(리뷰 #5로 바뀜). 휴대폰 키보드가 올라와 있으면(focused) height다", () => {
@@ -112,6 +114,30 @@ describe("chatKeyboardSlotHeight (MC-U3)", () => {
     expect(slotHeight({ keyboard: "phone", phoneFocus: "blurred", underlay: "learning" })).toBe(
       300,
     );
+  });
+});
+
+describe("chatPanelHeight (PH-U1 ~ U4, QA I1-8)", () => {
+  test("PH-U1. 잰 휴대폰 키보드(336)가 화면 몫보다 크면 몫(844 × 0.28 = 236 + 인셋 34 = 270)에서 자른다", () => {
+    expect(CHAT_PANEL_SCREEN_SHARE).toBe(0.28);
+    expect(chatPanelHeight({ height: 336, screenHeight: 844, bottomInset: 34 })).toBe(270);
+    // 표 높이(300)도 같은 몫에서 자릅니다.
+    expect(chatPanelHeight({ height: 300, screenHeight: 844, bottomInset: 34 })).toBe(270);
+  });
+
+  test("PH-U2. 몫보다 낮은 키보드는 그대로다", () => {
+    expect(chatPanelHeight({ height: 250, screenHeight: 844, bottomInset: 34 })).toBe(250);
+  });
+
+  test("PH-U3. 작은 화면은 판 하한(200 + 인셋 — 키 40 네 줄)까지만 내린다", () => {
+    // 667 × 0.28 = 187 < 200 → 200
+    expect(chatPanelHeight({ height: 260, screenHeight: 667, bottomInset: 0 })).toBe(200);
+    expect(chatPanelHeight({ height: 336, screenHeight: 667, bottomInset: 24 })).toBe(224);
+  });
+
+  test("PH-U4. 화면 높이를 모르면 자르지 않는다", () => {
+    expect(chatPanelHeight({ height: 336, screenHeight: Number.NaN, bottomInset: 34 })).toBe(336);
+    expect(chatPanelHeight({ height: 336, screenHeight: 0, bottomInset: 34 })).toBe(336);
   });
 });
 

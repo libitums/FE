@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "@lynx-js/react";
 import type { ReactNode } from "@lynx-js/react";
 
 import keyboard from "@libitums/icons/lynx/keyboard";
@@ -7,6 +8,7 @@ import { ChatReplyOption } from "../../components/chat/ChatReplyOption";
 import { useUiCopy } from "../../lib/ui-copy";
 import type { ChatReplyIdea } from "./chat-source.contract";
 import { SLOP_SMALL } from "./hit-slop";
+import { ideaTapAllowed } from "./idea-tap-guard";
 import { messengerChatTestIds as ids } from "./messenger-chat.contract";
 
 import "./messenger-chat.css";
@@ -17,6 +19,8 @@ export type ReplyIdeasPanelProps = {
   /** 보기를 누르면 그 글을 바로 보냅니다(2026-11-17 — 입력 칸을 채우지 않습니다). */
   readonly onSend: (index: number) => void;
   readonly onTypeMyself: () => void;
+  /** 저절로 연 판(ADR-0137) — 선 직후 잠깐(`AUTO_IDEAS_TAP_GUARD_MS`)의 보기 탭은 보내지 않습니다(QA I2-7). 없으면 거짓. */
+  readonly guardFirstTap?: boolean;
   /** 판 아래에 더할 안전 영역입니다(슬롯 높이가 이 인셋을 포함합니다). 없으면 0. */
   readonly bottomInset?: number;
   /**
@@ -40,10 +44,21 @@ export function ReplyIdeasPanel({
   ideas,
   onSend,
   onTypeMyself,
+  guardFirstTap = false,
   bottomInset,
   height,
 }: ReplyIdeasPanelProps): ReactNode {
   const copy = useUiCopy().messengerChat.ideas;
+  // 판이 선 시각 — 키보드 자리에 판이 바꿔 끼워진 직후, 글자를 치던 손가락의 탭이 보기를 보내지 않게 합니다(QA I2-7).
+  const shownAt = useRef<number | null>(null);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
+  const pick = (index: number) => {
+    if (!ideaTapAllowed({ guard: guardFirstTap, shownAt: shownAt.current, now: Date.now() }))
+      return;
+    onSend(index);
+  };
   return (
     <view
       className="messenger-chat-ideas"
@@ -103,7 +118,7 @@ export function ReplyIdeasPanel({
               state="idle"
               action={copy.send}
               testId={ids.idea(index)}
-              onPick={() => onSend(index)}
+              onPick={() => pick(index)}
             />
           ))}
         </view>

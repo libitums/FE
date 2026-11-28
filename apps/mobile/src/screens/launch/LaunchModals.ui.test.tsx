@@ -203,6 +203,24 @@ describe("채팅 모달", () => {
     expect(screen.getByTestId(ids.person(1)).textContent).toContain("Met");
   });
 
+  test("YL-UI5(QA I2-5 · F1-18) 얼굴은 빈 동그라미가 아니다 — 그림이 없거나 못 받으면 이름 첫 글자, 받으면 그림", () => {
+    const withPhoto: LaunchCastMember[] = [
+      { name: "덕수쌤", avatarUrl: "https://cdn/ducksoo.webp", met: true, episode: null },
+      { name: "미나", avatarUrl: null, met: false, episode: 3 },
+    ];
+    render(<ChatIntroModal cast={withPhoto} onLater={() => undefined} onStart={() => undefined} />);
+    const first = within(screen.getByTestId(ids.person(0)));
+    const second = within(screen.getByTestId(ids.person(1)));
+    expect(second.getByTestId("ui-lynx-avatar-initials").textContent).toBe("미");
+
+    const image = first.getByTestId("ui-lynx-avatar-image");
+    expect(image.getAttribute("src")).toBe("https://cdn/ducksoo.webp");
+    act(() => {
+      fireEvent(image, new Event("bindEvent:error"));
+    });
+    expect(first.getByTestId("ui-lynx-avatar-initials").textContent).toBe("덕");
+  });
+
   test("YL-UI4 Start chatting · Later · 뒤로가기(= Later)", () => {
     const onLater = vi.fn<() => void>();
     const onStart = vi.fn<() => void>();
