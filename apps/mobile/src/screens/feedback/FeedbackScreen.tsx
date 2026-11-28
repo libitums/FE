@@ -41,11 +41,12 @@ export function FeedbackScreen({
   const keyboardSpace = feedbackKeyboardSpace(keyboardHeight, bottomInset);
   const chooseRating = (next: FeedbackRating): void => {
     setRating(next);
-    draft.write({ rating: next, message });
+    // 렌더 시점 상태가 아니라 보관함의 최신 값에 덧씁니다 — 이벤트가 연달아 와도 다른 쪽 값이 낡지 않습니다.
+    draft.write({ ...draft.read(), rating: next });
   };
   const typeMessage = (next: string): void => {
     setMessage(next);
-    draft.write({ rating, message: next });
+    draft.write({ ...draft.read(), message: next });
   };
 
   const handleSend = async (): Promise<void> => {

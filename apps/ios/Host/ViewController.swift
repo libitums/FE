@@ -396,6 +396,6 @@ extension ViewController: UIGestureRecognizerDelegate {
     _ gestureRecognizer: UIGestureRecognizer,
     shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
   ) -> Bool {
-    true
+    gestureRecognizer === edgeSwipeRecognizer || otherGestureRecognizer === edgeSwipeRecognizer
   }
 }
