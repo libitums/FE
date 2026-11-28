@@ -168,6 +168,14 @@
   border-color: var(--libitum-color-brand-primary);
 }
 
+/* 꺾쇠 › 20 × 20 — 맥락 카드만(D2-B). 가격 칸과 8 띄우고 세로 가운데(카드가 align-items: center). */
+.plan-card-chevron {
+  width: 20px;
+  height: 20px;
+  margin-left: var(--libitum-spacing-8);
+  flex-shrink: 0;
+}
+
 /* 「BEST VALUE」 — 카드 위 가운데에 11 걸칩니다. 흰 11px 글자라 브랜드 주황 면(3.0 : 1)은 큰 글 기준만 맞춥니다 — 엽전 팩 배지와 같은 값. */
 .plan-card-badge-anchor {
   position: absolute;
