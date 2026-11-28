@@ -64,6 +64,7 @@ test.each<UiLanguage>(["es", "id", "ja", "zh-TW", "vi"])(
     const q = activity.questions.findIndex((question) =>
       question.choices.every((c) => english.has(c)),
     );
+    expect(q).toBeGreaterThanOrEqual(0);
 
     tapNode(U01, step.id);
     plan.activities.slice(0, at).forEach((previous) => solveActivity(previous, true, false));
