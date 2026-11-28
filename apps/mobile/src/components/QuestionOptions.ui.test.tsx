@@ -167,3 +167,16 @@ test("QOU5. 래퍼 클래스가 밀도를 따르고 로마자 줄은 로마자�
   expect(compact).toHaveClass("question-options-compact");
   expect(compact).not.toHaveClass("question-options-regular");
 });
+
+test("QOU-KW. 보기가 모두 한국어면 어절 줄바꿈 클래스가 붙고, 한자 · 영어 보기가 섞이면 붙지 않는다(QA F2-6 · I2-8)", () => {
+  const korean = render(<QuestionOptions {...props()} />);
+  expect(screen.getByTestId("question-options")).toHaveClass("question-options-keep-words");
+  korean.unmount();
+
+  render(
+    <QuestionOptions
+      {...props({ options: [{ text: "現金" }, { text: "Hello" }], accessibilityLabels: [] })}
+    />,
+  );
+  expect(screen.getByTestId("question-options")).not.toHaveClass("question-options-keep-words");
+});

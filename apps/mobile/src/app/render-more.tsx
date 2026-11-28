@@ -104,7 +104,7 @@ function WordbookRoute({
     return (
       <WordbookScreen
         entries={entries}
-        dueCount={entries.filter((entry) => entry.record.due <= today).length}
+        dueCount={entries.filter((entry) => entry.status === "review").length}
         sound={more.wordSound}
         onOpenWord={more.onOpenWord}
         onReview={() => more.onReview(null)}

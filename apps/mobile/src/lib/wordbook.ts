@@ -159,8 +159,16 @@ export function wordbookRecordsOf(book: Wordbook): readonly WordbookRecord[] {
     .sort(byFirstSeen);
 }
 
+/**
+ * 오늘의 복습 줄 — 상태가 Review인 단어(복습 날이 옴 · 마지막이 틀림)입니다. 줄의 Review 배지 · 걸러보기와 CTA 수가 같은 기준이라
+ * 「방금 틀린 단어」도 오늘 바로 복습에 듭니다(QA F2-5 · I5-5 — 배지는 여럿인데 「Nothing to review today」였다).
+ */
 export function reviewQueueOf(book: Wordbook, today: LocalDay): readonly WordbookRecord[] {
-  return wordbookRecordsOf(book).filter((record) => record.due <= today);
+  // 걸러 낸 뒤 정렬합니다 — 복습할 단어만 정렬합니다(리뷰).
+  return Object.keys(book.words)
+    .map((key) => book.words[key] as WordbookRecord)
+    .filter((record) => wordStatusOf(record, today) === "review")
+    .sort(byFirstSeen);
 }
 
 export function wordbookCountsOf(

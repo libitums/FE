@@ -211,4 +211,26 @@ describe("fillPlaceholders — 이름과 나라가 함께", () => {
     );
     expect(fillPlaceholders("I'm from {나라}.", { name: "Emma" }, "en")).toBe("I'm from nara.");
   });
+
+  // QA I8-2: 오른쪽→왼쪽 글자(아랍어 · 히브리어 등) 이름이 문장 머리에 오면 문단 방향이 RTL로 잡혀 한국어 어순이 뒤집혀 보였다.
+  // 이름을 FSI(U+2068) … PDI(U+2069)로 격리해 문단 방향은 둘레 글이 정하게 한다. 왼쪽→오른쪽 이름은 그대로다.
+  test("PF-9. RTL 글자가 든 이름 · 나라는 FSI … PDI로 격리하고, 받침 조사 · 다른 이름은 바뀌지 않는다", () => {
+    const FSI = "\u2068";
+    const PDI = "\u2069";
+    const arabic = { name: "محمد" };
+    expect(fillPlaceholders("{이름} 씨, 안녕하세요.", arabic, "ko")).toBe(
+      `${FSI}محمد${PDI} 씨, 안녕하세요.`,
+    );
+    expect(fillPlaceholders("저는 {이름}이에요.", arabic, "ko")).toBe(
+      `저는 ${FSI}محمد${PDI}이에요.`,
+    );
+    expect(fillPlaceholders("{이름}, nice to meet you.", arabic, "en")).toBe(
+      `${FSI}محمد${PDI}, nice to meet you.`,
+    );
+    expect(fillPlaceholders("{나라}에서 왔어요.", { country: "ישראל" }, "ko")).toBe(
+      `${FSI}ישראל${PDI}에서 왔어요.`,
+    );
+    expect(fillPlaceholders("{이름} 씨", { name: "Emma" }, "ko")).toBe("Emma 씨");
+    expect(fillPlaceholders("{이름} 씨", { name: "민지" }, "ko")).toBe("민지 씨");
+  });
 });
