@@ -71,7 +71,7 @@ export const assessmentZhTw: AssessmentCopy = {
 export const lessonCompleteZhTw: LessonCompleteCopy = {
   rewardCoins: (count) => `獎勵，${count}枚錢幣`,
   grade: (grade) => `等級 ${grade}`,
-  gradeName: (grade) => grade,
+  gradeName: (grade) => (grade === "AMAZING" ? "太棒了" : grade),
   outcome: { passed: "課程完成", failed: "課程未通過" },
   mistakes: (count) => (count === 0 ? "沒有錯誤" : `錯了${count}題`),
   skippedSuffix: (count) => (count === 0 ? "" : `，略過${count}題`),
