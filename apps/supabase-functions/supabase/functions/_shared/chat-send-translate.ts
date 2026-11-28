@@ -129,21 +129,21 @@ export function startTranslation(
       : outcome.lines.map((line, index) =>
           translationProblems(line, { l1: target.language, kind: segments[index]!.kind, gender }),
         );
-  const badCount = (outcome: TranslationOutcome) =>
-    problemsOf(outcome).filter((problems) => problems.length > 0).length;
+  const badCount = (problems: readonly (readonly TranslationProblem[])[]) =>
+    problems.filter((line) => line.length > 0).length;
   return attempt(timeoutMs).then(async (first) => {
-    const retry = first.status === "failed" || first.status === "mismatch" || badCount(first) > 0;
+    const firstProblems = problemsOf(first);
+    const retry =
+      first.status === "failed" || first.status === "mismatch" || badCount(firstProblems) > 0;
     if (!retry) return first;
     const left = deadline - Date.now();
     const second =
       abort.aborted || left < timeoutMs / 3 ? null : await attempt(left).then(markRetried);
-    const chosen =
-      second === null || second.status !== "ok"
-        ? first
-        : first.status === "ok" && badCount(first) < badCount(second)
-          ? first
-          : second;
-    return hideMixedLines(chosen, problemsOf(chosen));
+    if (second === null || second.status !== "ok") return hideMixedLines(first, firstProblems);
+    const secondProblems = problemsOf(second);
+    return first.status === "ok" && badCount(firstProblems) < badCount(secondProblems)
+      ? hideMixedLines(first, firstProblems)
+      : hideMixedLines(second, secondProblems);
   });
 }
 
