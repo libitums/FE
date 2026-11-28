@@ -18,6 +18,11 @@ const personaPetsGames = new URL(
   "./20270123120000_companion_persona_pets_games.sql",
   import.meta.url,
 );
+// 20270130: 건우가 준비하는 점수를 영어(TOEIC)로 밝힌다 — 다시 적용하면 이것도 이어서.
+const geonwooEnglish = new URL(
+  "./20270130120000_companion_geonwoo_english_score.sql",
+  import.meta.url,
+);
 const friendsJson = new URL("../../../../docs/content/companion-friends.json", import.meta.url);
 const year = new Date().getUTCFullYear();
 const adultYear = year - 30;
@@ -439,6 +444,7 @@ test("FR9. 다시 적용해도 같은 결과 · 서버용 함수는 앱이 부�
   await db.admin.query(await readFile(haejunWarmth, "utf8"));
   await db.admin.query(await readFile(personaTastes, "utf8"));
   await db.admin.query(await readFile(personaPetsGames, "utf8"));
+  await db.admin.query(await readFile(geonwooEnglish, "utf8"));
   expect((await snapshot()).rows[0]).toEqual(before);
   await signIn(app, member);
   await expect(
