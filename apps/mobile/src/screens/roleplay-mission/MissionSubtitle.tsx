@@ -56,7 +56,7 @@ export function MissionSubtitle({
   const spoken = theirs.map((line) => line.ko).join(" ");
   useEffect(() => {
     if (lastId !== null && spoken !== "") announce(`${name}: ${spoken}`);
-  }, [lastId]);
+  }, [lastId, spoken, name]);
 
   return (
     <view

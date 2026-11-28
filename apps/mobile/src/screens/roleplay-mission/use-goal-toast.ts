@@ -30,7 +30,7 @@ export function useGoalToast(
       timer.current = null;
       setToast(null);
     }, GOAL_TOAST_MS);
-  }, [goals]);
+  }, [goals, copy]);
   useEffect(
     () => () => {
       if (timer.current !== null) clearTimeout(timer.current);
