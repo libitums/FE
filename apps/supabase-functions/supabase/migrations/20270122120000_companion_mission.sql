@@ -1568,9 +1568,13 @@ begin
     for update skip locked loop
     -- 이미 끝난 판(end_reason — 턴 상한 · 모든 목표, 채점 전에 앱이 닫힘)과 성공 확정 판은 채점 대기(pending, closedBy stale) —
     -- 채점은 다음 mission-finish가 한다(리포트를 잃지 않게). 아니면 그만둠 · stale.
-    if (select end_reason from companion.conversations where id = v_id) is not null
-      or companion.mission_required_done((select mission_state from companion.conversations where id = v_id),
-        companion.mission_definition_of((select x from companion.conversations x where x.id = v_id))) then
+    if exists (
+      select 1 from companion.conversations c
+      where c.id = v_id and (
+        c.end_reason is not null
+        or companion.mission_required_done(c.mission_state, companion.mission_definition_of(c))
+      )
+    ) then
       perform companion.mission_pend(v_id, 'stale', p_now);
     else
       perform companion.mission_abandon(v_id, 'stale', p_now);
