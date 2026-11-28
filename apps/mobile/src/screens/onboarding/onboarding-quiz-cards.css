@@ -155,21 +155,25 @@
   padding-top: var(--libitum-spacing-48);
 }
 
+/* 위치는 카드마다 적습니다 — 공통 규칙에 절대 배치를 두고 앞 카드에서 덮어쓰면 선언 순서에 기댑니다. */
 .onboarding-screen-stack-card-grow {
-  position: absolute;
-  left: 0;
-  right: 0;
   display: flex;
   flex-direction: column;
 }
 
 .onboarding-screen-stack-card-grow-back {
+  position: absolute;
+  left: 0;
+  right: 0;
   top: 0;
   bottom: var(--libitum-spacing-48);
   z-index: var(--libitum-elevation-z-basement);
 }
 
 .onboarding-screen-stack-card-grow-middle {
+  position: absolute;
+  left: 0;
+  right: 0;
   top: var(--libitum-spacing-24);
   bottom: var(--libitum-spacing-24);
   z-index: var(--libitum-elevation-z-default);

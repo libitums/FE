@@ -72,14 +72,19 @@ describe("둘째 스텝 겹친 카드 — 큰 글자", () => {
     const front = cssRuleBody(quiz, /\.onboarding-screen-stack-card-grow-front/);
     expect(cssDeclaration(front, "position")).toBe("relative");
     expect(cssDeclaration(front, "flex")).toBe("1 0 auto");
-    expect(cssDeclaration(cssRuleBody(quiz, /\.onboarding-screen-stack-card-grow/), "height")).toBe(
-      undefined,
-    );
+    // 공통 규칙에는 높이도 위치도 없습니다 — 위치를 앞 카드에서 덮어쓰면 선언 순서에 기댑니다.
+    const base = cssRuleBody(quiz, /\.onboarding-screen-stack-card-grow/);
+    expect(cssDeclaration(base, "height")).toBeUndefined();
+    expect(cssDeclaration(base, "position")).toBeUndefined();
   });
 
   it("[LT5] 뒤 카드 둘은 높이 대신 위 · 아래 끝으로 앞 카드 뒤에 24씩 드러난다", () => {
     const back = cssRuleBody(quiz, /\.onboarding-screen-stack-card-grow-back/);
     const middle = cssRuleBody(quiz, /\.onboarding-screen-stack-card-grow-middle/);
+    expect([cssDeclaration(back, "position"), cssDeclaration(middle, "position")]).toEqual([
+      "absolute",
+      "absolute",
+    ]);
     expect([cssDeclaration(back, "top"), cssDeclaration(back, "bottom")]).toEqual([
       "0",
       "var(--libitum-spacing-48)",
