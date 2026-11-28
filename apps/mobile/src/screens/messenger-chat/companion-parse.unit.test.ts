@@ -109,6 +109,23 @@ describe("말풍선 · 고지 · 교정 · 칩", () => {
     });
   });
 
+  // QA I1-2(2026-11-28): 모델이 번역 대신 한국어 원문을 그대로 돌려준 줄 — 번역 줄을 숨긴다(앞뒤 공백 무시).
+  test("SS-U13 번역이 원문과 같으면 번역 줄을 비운다 — 말 · 지문 모두, 다르면 그대로", () => {
+    expect(
+      segmentText({ kind: "speech", text: "잘 지냈어?", translation: " 잘 지냈어? " }),
+    ).toEqual({
+      ko: "잘 지냈어?",
+      en: "",
+    });
+    expect(segmentText({ kind: "action", text: "웃는다", translation: "웃는다" })).toEqual({
+      ko: "*웃는다*",
+      en: "",
+    });
+    expect(segmentText({ kind: "speech", text: "김치", translation: "김치 (kimchi)" }).en).toBe(
+      "김치 (kimchi)",
+    );
+  });
+
   test("SS-U12 지문 낭독은 앞뒤 별표만 뗀다 — 여러 줄 · 별표 하나 · 가운데 별표(정규식 없이, 기기 엔진)", () => {
     expect(actionSpoken({ ko: "*웃는다*", en: "*smiles*" }, "덕수쌤")).toBe(
       "덕수쌤: 웃는다, smiles",
