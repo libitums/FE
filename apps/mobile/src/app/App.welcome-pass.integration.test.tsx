@@ -82,7 +82,12 @@ test("[WP-I4] 새 회원이 로그아웃하면 무제한도 사라진다", async
     // 가입 보상 창을 한 시간 전에 본 계정(개정 4 — 시작은 창이 선 때).
     [welcomePassShownStorageKey("u1"), String(Date.now() - HOUR)],
   ]);
-  const host = installGuestHost({ store, accountCreatedAt: isoHoursAgo(2) });
+  // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+  const host = installGuestHost({
+    store,
+    accountCreatedAt: isoHoursAgo(2),
+    serverProfile: { name: "Mina", countryCode: "KR" },
+  });
   await renderGuestApp(host, { platform: "ios" });
   expect(present("journey-map-screen")).toBe(true);
   expect(ticketsUnlimited()).toBe(true);

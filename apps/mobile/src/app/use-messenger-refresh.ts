@@ -4,9 +4,11 @@
 // 서 있는 친구 스토리 목록에도 다시 읽기를 알립니다(ADR-0178 「다시 읽기」) — 목록을 연 뒤 올라온 스토리.
 // 앱이 앞에 있을 때 온 인물의 채팅 푸시(호스트 `pushNotificationReceived`, ADR-0200 개정)는 그 인물의 방 기록을 다시 읽습니다 —
 // 새 말이면 안 읽음이 올라 목록이 맞춰지고 답장 토스트가 같은 규칙으로 섭니다.
+// 앞으로 오면 학습자 언어(서버 l1)도 이 기기 화면 언어로 다시 맞춥니다 — 다른 기기가 바꿔 놓았을 수 있습니다(QA R-1).
 
 import { useLynxGlobalEventListener } from "@lynx-js/react";
 
+import { resyncCompanionL1 } from "../screens/messenger-chat/companion-l1-sync";
 import { foregroundChatPushRoom, pushReceivedEventName } from "./foreground-push";
 import { notifyFriendStoriesReload } from "./friend-stories-wiring";
 import { currentMessengerChatSource } from "./messenger-chat-wiring";
@@ -15,6 +17,7 @@ import { contentSyncEventName } from "./use-episode-content-refresh";
 export function useMessengerRefresh(): void {
   useLynxGlobalEventListener(contentSyncEventName, () => {
     "background only";
+    resyncCompanionL1();
     currentMessengerChatSource()?.server?.syncRooms();
     notifyFriendStoriesReload();
   });

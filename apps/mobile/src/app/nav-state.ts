@@ -122,7 +122,8 @@ export type Screen =
   // — 뒤로 돌아왔을 때 친 값이 그대로 서도록 route가 값을 집니다.
   | { name: "learner-name"; initialName: string }
   | { name: "learner-country"; learnerName: string }
-  | { name: "language-select" }
+  // `resumed`는 다시 켠 회원이 여기서 가입 흐름을 이어 연 자리입니다(QA F1-1) — 앞 단계가 스택에 없어 뒤로가 없습니다.
+  | { name: "language-select"; resumed?: true }
   // 가입 직후 ④ 출생 연도(ADR-0059 · ADR-0125 개정 2026-11-27) — 언어 선택 다음, 여정 입구 앞.
   | { name: "learner-birth-year" }
   | { name: "journey-entry" }

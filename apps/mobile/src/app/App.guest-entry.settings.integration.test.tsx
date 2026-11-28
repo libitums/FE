@@ -190,7 +190,8 @@ test("[GE11] 로그인 사용자가 로그아웃하면 온보딩 위 로그인 �
     ],
     [learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue],
   ]);
-  const host = installGuestHost({ store });
+  // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+  const host = installGuestHost({ store, serverProfile: { name: "Mina", countryCode: "KR" } });
   await renderGuestApp(host, { platform: "ios" });
   expect(present("journey-map-screen")).toBe(true);
   openSettingsTab();

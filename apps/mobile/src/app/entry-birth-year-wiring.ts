@@ -7,6 +7,7 @@
 import type { Dispatch } from "@lynx-js/react";
 
 import { entryScreenViewedEvent } from "../lib/entry-flow";
+import { clearSignupPending } from "../lib/signup-pending";
 import type { EntryEventSink } from "../lib/entry-flow";
 import type { NavAction } from "./nav-state";
 
@@ -31,6 +32,8 @@ export function entryBirthYearWiring({
     // ④의 Continue — 저장 → 여정 입구 열람 → push. 저장은 기다리지 않습니다(실패해도 기기 값으로 다음에 다시 보냅니다).
     onContinueLearnerBirthYear: (year) => {
       saveBirthYear(year);
+      // 필수 프로필(이름 · 나라 · 출생 연도)이 다 찼습니다 — 다시 켜도 가입 흐름을 이어 열지 않습니다(QA F1-1).
+      clearSignupPending();
       entryEventSink?.(entryScreenViewedEvent("journey-entry"));
       dispatch({ type: "push", screen: { name: "journey-entry" } });
     },

@@ -226,6 +226,28 @@
   line-height: var(--libitum-typography-body-m-line-height);
 }
 
+/* 큰 글자(배율 1.5 이상, `wordbook-row-large`): 상태 칩을 글 아래로 내리고 한국어 · 로마자도 넘치면 줄을 바꿔, 글이 줄
+   폭을 다 받습니다. 옆으로 두면 칩 · 단추가 폭을 뺏어 한국어가 한 자씩 세로로 접혔습니다(QA I5-4, 배율 2에서도). */
+.wordbook-row-large .wordbook-row-body {
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: var(--libitum-spacing-8);
+}
+
+.wordbook-row-large .wordbook-row-text {
+  flex: none;
+  align-self: stretch;
+}
+
+.wordbook-row-large .wordbook-row-top {
+  flex-wrap: wrap;
+}
+
+.wordbook-row-large .wordbook-chip {
+  height: auto;
+  min-height: 24px;
+}
+
 .wordbook-chip {
   height: 24px;
   display: flex;

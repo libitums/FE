@@ -16,6 +16,7 @@ import type { LearningDensity } from "../../lib/learning-density";
 import type { ChoiceRomanization } from "../../lib/session-options";
 import { clozeRomanizationMasked, romanizationSegmentsOf } from "../../lib/romanization-segments";
 import { useUiCopy } from "../../lib/ui-copy";
+import { useLargeText } from "../../lib/use-large-text";
 
 import { CultureCheckScene } from "./CultureCheckScene";
 import { WordChoicePicture } from "./WordChoicePicture";
@@ -70,6 +71,7 @@ export function WordChoicePresentation({
   choiceRomanization = "shown",
 }: WordChoicePresentationProps): ReactNode {
   const copy = useUiCopy();
+  const largeText = useLargeText();
   // 빈칸이 있는 줄은 빈칸을 말로 푼 문장을 낭독 라벨로 둡니다. 없으면 `undefined`이고, 부르는 쪽이 보이는 글자를
   // 이름으로 채웁니다 — 라벨을 비워 두면 호스트가 빈 이름을 붙입니다(시뮬레이터 접근성 트리 관찰).
   const spokenOf = (text: string): string | undefined => {
@@ -92,7 +94,7 @@ export function WordChoicePresentation({
             <WordChoicePicture
               key={questionIndex}
               url={question.picture.url}
-              ratio={wordChoicePictureRatioOf(question.choices.length)}
+              ratio={wordChoicePictureRatioOf(question.choices.length, largeText)}
               meaning={question.prompt}
               state={pictureState}
               answer={answered ? wordChoicePictureAnswerOf(question) : null}
