@@ -138,11 +138,13 @@ export function MissionMicBar(props: MissionMicBarProps): ReactNode {
               accessibility-label={micSpoken}
               bindtap={micEnabled ? props.onMic : undefined}
             >
-              <svg
-                className="mission-bar-mic-icon"
-                content={recording ? stop : mic}
-                current-color={color.white}
-              />
+              <view className="mission-bar-mic-core">
+                <svg
+                  className="mission-bar-mic-icon"
+                  content={recording ? stop : mic}
+                  current-color={color.white}
+                />
+              </view>
             </view>
             <text
               className={`mission-bar-label${micEnabled ? "" : " mission-bar-disabled"}`}
@@ -180,7 +182,13 @@ export function MissionMicBar(props: MissionMicBarProps): ReactNode {
               accessibility-label={copy.send}
               bindtap={enabled ? props.onHeardSend : undefined}
             >
-              <svg className="mission-bar-mic-icon" content={arrowUp} current-color={color.white} />
+              <view className="mission-bar-mic-core">
+                <svg
+                  className="mission-bar-mic-icon"
+                  content={arrowUp}
+                  current-color={color.white}
+                />
+              </view>
             </view>
             <text className="mission-bar-label" accessibility-elements-hidden={true}>
               {copy.send}

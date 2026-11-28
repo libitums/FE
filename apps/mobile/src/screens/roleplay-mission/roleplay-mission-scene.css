@@ -95,6 +95,18 @@
   background-color: rgba(26, 28, 32, 0.56);
 }
 
+/* 남은 턴 알약은 「6 turns · Mission success」처럼 길어지면 줄어들고 말줄임 — 오른쪽 대화 기록 단추를 밀어내지 않습니다. */
+.mission-hud-turns {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mission-hud-turns-text {
+  flex-shrink: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
 .mission-hud-pill-success {
   background-color: var(--libitum-color-brand-primary);
 }
@@ -163,9 +175,12 @@
 .mission-hud-next-row {
   display: flex;
   flex-direction: row;
+  align-items: flex-start;
+  gap: var(--libitum-spacing-8);
 }
 
 .mission-hud-next {
+  flex-shrink: 1;
   padding: var(--libitum-spacing-4) 10px;
   border-radius: var(--libitum-radius-full);
   background-color: rgba(26, 28, 32, 0.56);
@@ -176,9 +191,13 @@
   line-height: var(--libitum-typography-label-s-line-height);
 }
 
+/* 안쪽 글은 부모 글꼴을 물려받지 않아(Lynx) 크기를 다시 적습니다. */
 .mission-hud-next-tag {
   color: var(--libitum-color-gray-400);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
   font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
 }
 
 /* ---------------------------------------------------------------- 목표 토스트(HUD 아래, Next 줄 자리) */
@@ -582,6 +601,7 @@
   line-height: 18px;
 }
 
+/* 고리는 바깥 면(주색 28%, 녹음 중 56%)이고 안쪽 64가 주색 면입니다 — Lynx는 테 밑에도 바탕을 칠해 반투명 테가 보이지 않습니다. */
 .mission-bar-mic {
   width: 76px;
   height: 76px;
@@ -589,18 +609,25 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--libitum-radius-full);
-  border-width: 6px;
-  border-style: solid;
-  border-color: rgba(244, 107, 24, 0.28);
-  background-color: var(--libitum-color-brand-primary);
-}
-
-.mission-bar-mic:active {
-  background-color: var(--libitum-color-brand-primary-pressed);
+  background-color: rgba(244, 107, 24, 0.28);
 }
 
 .mission-bar-mic-listening {
-  border-color: rgba(244, 107, 24, 0.56);
+  background-color: rgba(244, 107, 24, 0.56);
+}
+
+.mission-bar-mic-core {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-bar-mic:active .mission-bar-mic-core {
+  background-color: var(--libitum-color-brand-primary-pressed);
 }
 
 .mission-bar-mic-icon {

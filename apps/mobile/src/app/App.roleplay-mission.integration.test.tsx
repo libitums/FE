@@ -176,7 +176,7 @@ test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝
   expect(id("roleplay-mission-better-card")).toHaveAttribute("data-kind", "better");
   await say("카드로 할게요.");
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns · Mission success");
+  expect(id("roleplay-mission-turns-left")).toHaveAttribute("data-success", "true");
   tapButton("roleplay-mission-success-finish");
   await flush();
   await flush();

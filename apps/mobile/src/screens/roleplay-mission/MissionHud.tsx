@@ -73,11 +73,14 @@ export function MissionHud({
   const next = endedLabel === null && !hideNext ? nextGoalOf(goals) : null;
   const required = goals.filter((goal) => goal.required);
   const optional = goals.filter((goal) => !goal.required);
-  const turns =
+  // 성공 확정이면 알약이 주황 면 — 글은 남은 턴만 두고(「· Mission success」까지 쓰면 390 폭에서 대화 기록 단추를 밀어냄),
+  // 성공 표시는 낭독 이름에 붙입니다.
+  const turns = endedLabel ?? copy.turnLimit(turnsLeft);
+  const turnsSpoken =
     endedLabel ??
     (success
-      ? `${copy.turnLimit(turnsLeft)} · ${copy.extra.success.mark}`
-      : copy.turnLimit(turnsLeft));
+      ? `${copy.turnsLeft(turnsLeft)}, ${copy.extra.success.mark}`
+      : copy.turnsLeft(turnsLeft));
   return (
     <view className="mission-hud">
       <view className="mission-hud-row">
@@ -115,27 +118,18 @@ export function MissionHud({
           />
         </view>
         <view
-          className={`mission-hud-pill${success && endedLabel === null ? " mission-hud-pill-success" : ""}`}
+          className={`mission-hud-pill mission-hud-turns${success && endedLabel === null ? " mission-hud-pill-success" : ""}`}
           data-testid={ids.turnsLeft}
           data-success={success ? "true" : "false"}
           accessibility-element={true}
-          accessibility-label={endedLabel ?? copy.turnsLeft(turnsLeft)}
+          accessibility-label={turnsSpoken}
         >
           <svg className="mission-hud-pill-icon" content={time} current-color={color.white} />
-          <text className="mission-hud-pill-text">{turns}</text>
+          <text className="mission-hud-pill-text mission-hud-turns-text" text-maxline="1">
+            {turns}
+          </text>
         </view>
         <view className="mission-hud-gap" />
-        {onFinish === null ? null : (
-          <text
-            className={`mission-hud-pill mission-hud-pill-text mission-hud-finish${finishEnabled ? "" : " mission-hud-disabled"}`}
-            data-testid={ids.finishButton}
-            data-enabled={finishEnabled ? "true" : "false"}
-            accessibility-traits={finishEnabled ? "button" : "disabled"}
-            bindtap={finishEnabled ? onFinish : undefined}
-          >
-            {copy.extra.success.finish}
-          </text>
-        )}
         <view className="mission-hud-round" data-testid={ids.logButton}>
           <RoundButton
             accessibilityLabel={copy.scene.conversationSpoken(logLines)}
@@ -146,14 +140,29 @@ export function MissionHud({
           />
         </view>
       </view>
-      {next === null ? null : (
+      {next === null && onFinish === null ? null : (
+        // 둘째 줄 — 다음 목표, 오른쪽 끝에 성공 뒤 끝내기 알약(윗줄은 턴 알약 · 기록 단추로 폭이 다 찹니다).
         <view className="mission-hud-next-row">
-          <text className="mission-hud-next" data-testid={ids.nextGoal} text-maxline="2">
-            {`${copy.scene.next} · ${next.label.en}`}
-            <text className="mission-hud-next-tag">
-              {` · ${next.required ? copy.required : copy.optional}`}
+          {next === null ? null : (
+            <text className="mission-hud-next" data-testid={ids.nextGoal} text-maxline="2">
+              {`${copy.scene.next} · ${next.label.en}`}
+              <text className="mission-hud-next-tag">
+                {` · ${next.required ? copy.required : copy.optional}`}
+              </text>
             </text>
-          </text>
+          )}
+          <view className="mission-hud-gap" />
+          {onFinish === null ? null : (
+            <text
+              className={`mission-hud-pill mission-hud-pill-text mission-hud-finish${finishEnabled ? "" : " mission-hud-disabled"}`}
+              data-testid={ids.finishButton}
+              data-enabled={finishEnabled ? "true" : "false"}
+              accessibility-traits={finishEnabled ? "button" : "disabled"}
+              bindtap={finishEnabled ? onFinish : undefined}
+            >
+              {copy.extra.success.finish}
+            </text>
+          )}
         </view>
       )}
     </view>

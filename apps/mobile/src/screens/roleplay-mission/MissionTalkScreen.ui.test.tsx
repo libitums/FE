@@ -314,7 +314,11 @@ test("MT-UI11 필수를 이루면 Mission success! 카드 · 위 띠의 성공 �
   const state = sessionAfter(requiredDoneTurn);
   const { onKeepGoing, onFinish } = mount(state);
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns · Mission success");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns");
+  expect(id("roleplay-mission-turns-left")).toHaveAttribute(
+    "accessibility-label",
+    "7 turns left, Mission success",
+  );
   expect(maybe("roleplay-mission-finish-button")).not.toBeInTheDocument();
   tapButton("roleplay-mission-success-continue");
   expect(onKeepGoing).toHaveBeenCalledTimes(1);
