@@ -46,7 +46,16 @@ async function boot(ui: Parameters<typeof render>[0]) {
     }
     const name = url.split("/rest/v1/rpc/")[1] ?? url;
     rpcs.push({ name, body: JSON.parse(init.body) as Record<string, unknown> });
-    const body = name === "record_learning_days" ? "1" : name === "learning_streak" ? "0" : "null";
+    // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+    const profile = JSON.stringify({ name: "Mina", countryCode: "KR" });
+    const body =
+      name === "record_learning_days"
+        ? "1"
+        : name === "learning_streak"
+          ? "0"
+          : name === "load_learner_profile"
+            ? profile
+            : "null";
     return Promise.resolve({ status: 200, text: async () => body });
   });
 
