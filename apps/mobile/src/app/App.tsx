@@ -4,6 +4,7 @@ import { MotionProvider, motionFromReducedMotion } from "@libitums/ui-lynx/motio
 import { reducedMotionFrom } from "../lib/reduced-motion";
 import { SplashUpdateContext } from "../screens/splash/splash-update-context";
 import { AppSession } from "./AppSession";
+import { FirstFrameSession } from "./first-frame-session";
 import type { AppProps } from "./app-props";
 import { initialAppStart, nextAppStart } from "./app-start";
 import type { AppStart } from "./leave-app.contract";
@@ -31,17 +32,22 @@ export function App(props: AppProps = {}) {
   return (
     <MotionProvider motion={motion}>
       <SplashUpdateContext.Provider value={splash}>
-        <AppSession
-          key={start.key}
-          {...props}
-          episodeContent={episodeContent}
-          stagedContentReady={stagedReady}
-          applyStagedContent={applyStaged}
-          downloadControls={downloads}
-          start={start.nav}
-          exit={start.exit}
-          onLeaveApp={(exit) => setStart((current) => nextAppStart(current, exit))}
-        />
+        {/* 메인 스레드는 첫 프레임(스플래시)만 그립니다 — 세션 전체는 background에서만 돕니다(ADR-0149 「줄인 기록」 2). */}
+        {__BACKGROUND__ ? (
+          <AppSession
+            key={start.key}
+            {...props}
+            episodeContent={episodeContent}
+            stagedContentReady={stagedReady}
+            applyStagedContent={applyStaged}
+            downloadControls={downloads}
+            start={start.nav}
+            exit={start.exit}
+            onLeaveApp={(exit) => setStart((current) => nextAppStart(current, exit))}
+          />
+        ) : (
+          <FirstFrameSession key={start.key} start={start.nav} />
+        )}
       </SplashUpdateContext.Provider>
     </MotionProvider>
   );
