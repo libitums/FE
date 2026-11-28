@@ -9,8 +9,8 @@ export const signupPendingKey = "libitum.entry.signup-pending";
 export function readSignupPending(): string | null {
   "background only";
   try {
-    const value = getItem(signupPendingKey);
-    return value === null || value === "" ? null : value;
+    // 빈 값 · 없음(호스트가 `undefined`를 돌려줘도)은 표식 없음입니다.
+    return getItem(signupPendingKey) || null;
   } catch {
     return null;
   }

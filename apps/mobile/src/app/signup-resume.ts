@@ -54,13 +54,14 @@ export function probeSignupResume(deps: SignupResumeDeps): Promise<SignupResumeS
   if (deps.cachedProfile()) return Promise.resolve(signupResumeStepOf("present", pending));
   return new Promise<SignupResumeStep>((resolve) => {
     let decided = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const decide = (signal: SettledLearnerRecordSignal): void => {
       if (decided) return;
       decided = true;
-      clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
       resolve(signupResumeStepOf(signal, pending));
     };
-    const timer = setTimeout(() => decide("unknown"), deps.waitMs);
+    timer = setTimeout(() => decide("unknown"), deps.waitMs);
     let load: Promise<LearnerProfileLoadResult>;
     try {
       load = deps.loadProfile();
