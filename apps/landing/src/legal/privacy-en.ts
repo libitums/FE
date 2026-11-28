@@ -4,7 +4,7 @@ import { privacyProvidersEn } from "./privacy-en-providers";
 import { legalMail as mail } from "./legal-contact";
 
 /** 개인정보 처리방침의 시행일입니다. 모든 언어판이 이 값을 씁니다. */
-export const privacyEffectiveIso = "2026-11-27";
+export const privacyEffectiveIso = "2026-11-29";
 
 // 개인정보 처리방침(영어 · 기준본)입니다. 내용을 바꾸면 `privacy-ko.ts`를 같은 PR에서 맞추고 시행일을 올립니다.
 export const privacyEn: LegalDocument = {
@@ -14,14 +14,14 @@ export const privacyEn: LegalDocument = {
   description:
     "How Duru, a Korean learning app, collects, uses, shares, and keeps personal information.",
   effectiveLabel: "Effective date",
-  effectiveDate: "November 27, 2026",
+  effectiveDate: "November 29, 2026",
   effectiveIso: privacyEffectiveIso,
   translationNote: "",
   intro: [
     {
       kind: "paragraph",
       text: [
-        'This Privacy Policy explains how YEONWOONG JUNG and Sehyun Kim (the joint operators of Duru, referred to as "we" or "us") handle personal information when you use Duru, a Korean learning app available on iOS and Android (the "App"). This policy applies to both versions of the App. It also covers our website at ',
+        'This Privacy Policy explains how YEONWOONG JUNG (the operator of Duru, referred to as "we" or "us") handles personal information when you use Duru, a Korean learning app available on iOS and Android (the "App"). This policy applies to both versions of the App. It also covers our website at ',
         { label: "https://k-duru.com", href: "https://k-duru.com" },
         ' (the "Website").',
       ],
@@ -172,11 +172,10 @@ export const privacyEn: LegalDocument = {
         {
           kind: "list",
           items: [
-            "Operators: YEONWOONG JUNG and Sehyun Kim",
-            "Privacy contact: Sehyun Kim",
+            "Operator: YEONWOONG JUNG",
+            "Privacy contact: YEONWOONG JUNG",
             ["Email: ", mail],
             "App Store publisher: YEONWOONG JUNG",
-            "Google Play publisher: Sehyun Kim",
           ],
         },
       ],
