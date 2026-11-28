@@ -30,7 +30,10 @@ vi.mock("../lib/signup-reward-api", () => ({
   signupRewardClient: () => ({ claim: async () => ({ granted: 0, balance: 0 }) }),
 }));
 
-afterEach(resetApp);
+afterEach(() => {
+  resetApp();
+  claims.calls = 0;
+});
 
 test("RC1. 결과 화면 엽전 칩은 지도 칩과 같은 잔액에서 이번 보상만큼 오른 값이다", async () => {
   await boot({ [u01]: ["intro"] });
