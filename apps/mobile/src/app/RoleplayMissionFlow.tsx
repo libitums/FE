@@ -173,8 +173,11 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
   // 읽는 동안에도 뒤로가기는 목록으로 — 짙은 바탕에는 보이는 닫기가 없습니다.
   useScreenBack(card === null ? rest.onExit : null);
   const stuck = (list === null && loadFailed) || (list !== null && card === null);
+  // 최신 나가기를 ref로 읽습니다 — 갇힌 순간 한 번만 나가고, 렌더마다 새로 오는 콜백 때문에 다시 부르지 않습니다.
+  const exit = useRef(rest.onExit);
+  exit.current = rest.onExit;
   useEffect(() => {
-    if (stuck) rest.onExit();
+    if (stuck) exit.current();
   }, [stuck]);
   if (card === null) {
     return (

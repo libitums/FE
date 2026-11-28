@@ -43,7 +43,9 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
   const [state, dispatch] = useReducer(missionSessionReducer, missionId, initialMissionSession);
   // 제어 함수가 읽는 최신 상태입니다 — 같은 렌더의 함수가 다시 그리기 전에 두 번 불려도(연타 · 받아 적기 중 글 전송) 두 번째가
   // 첫째가 바꾼 상태를 보고 막히게, 리듀서에 넣는 동작을 여기에도 같은 리듀서로 바로 접습니다(리듀서는 순수합니다).
+  // 렌더마다 그린 상태로도 맞춥니다 — 렌더의 상태는 그때까지 넣은 동작을 모두 접은 값입니다.
   const live = useRef(state);
+  live.current = state;
   const mounted = useRef(true);
   const cancelTurn = useRef<(() => void) | null>(null);
   useEffect(() => {
