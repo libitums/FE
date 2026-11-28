@@ -24,6 +24,7 @@ import { catalogLessonAudioOf } from "./catalog-lesson-audio";
 import type { CatalogActivity, CatalogItemRef } from "./catalog-lesson-plan";
 import type { Screen } from "./nav-state";
 import type { ScreenWiring } from "./screen-wiring";
+import { noteLessonAnswer } from "../lib/lesson-revealed-answers";
 
 type LessonScreen = Extract<Screen, { name: "catalog-lesson" }>;
 
@@ -89,6 +90,7 @@ function activityScreenOf(
     onFinish(results, skippedCount, skippedIndexes);
   };
   const onItemAnswered = (report: ItemAnswerReport): void => {
+    if (review === undefined) noteLessonAnswer(report); // 정답 보기 수(QA F1-13) — 다시 풀기는 만점 판정에 들지 않습니다
     const ref = itemRefs[report.questionIndex];
     if (ref !== undefined) wiring.onCatalogItemAnswered(episodeId, unitKey, ref, report);
   };

@@ -27,6 +27,11 @@ export type LessonCompleteScreenProps = {
    * 보지 않습니다 — 부제가 세는 것은 실수이고 건너뛴 것은 실수가 아닙니다.
    */
   readonly skippedCount: number;
+  /**
+   * 힌트 「정답 보기」를 쓰고 맞힌 문항 수입니다(QA F1-13). 건너뛴 수처럼 **만점 판정**에만 씁니다 — 실수가 아니므로 부제 ·
+   * 통과 계산은 보지 않습니다. 넘기지 않으면 0입니다.
+   */
+  readonly revealedCount?: number;
   /** 통과 여부입니다. 화면이 계산하지 않고 받습니다 — 판정의 정본은 `judgeAssessment`입니다. */
   readonly verdict: AssessmentVerdict;
   /** 진행 지표입니다. 상단에는 연속 학습과 트로피만 표시합니다. */

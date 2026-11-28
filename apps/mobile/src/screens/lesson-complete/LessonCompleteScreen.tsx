@@ -59,6 +59,7 @@ export type { LessonCompleteScreenProps } from "./lesson-complete-screen-props";
 export function LessonCompleteScreen({
   results,
   skippedCount,
+  revealedCount = 0,
   verdict,
   streakDays,
   trophyCount,
@@ -167,7 +168,7 @@ export function LessonCompleteScreen({
               accessibility-traits="header"
             >
               {review === undefined
-                ? lessonCompleteTitle(mistakeCount, verdict, skippedCount, copy)
+                ? lessonCompleteTitle(mistakeCount, verdict, skippedCount, copy, revealedCount)
                 : lessonReviewTitle(verdict, copy)}
             </text>
             {/* 연속이 없으면(0일) 알약을 세우지 않습니다 — 「0 Day Streak」은 축하가 아닙니다. */}

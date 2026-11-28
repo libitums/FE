@@ -22,6 +22,7 @@ export function renderRoleplayStory(screen: RoleplayStoryScreen, wiring: ScreenW
         key={`${episodeId}:roleplay-complete`}
         results={screen.results}
         skippedCount={screen.skippedCount}
+        revealedCount={screen.revealedCount ?? 0}
         verdict={judgeAssessment(screen.results, catalogPassCriterion(questionCount))}
         streakDays={wiring.streakDays}
         trophyCount={wiring.trophyCount}
@@ -47,8 +48,8 @@ export function renderRoleplayStory(screen: RoleplayStoryScreen, wiring: ScreenW
       key={episodeId}
       insets={wiring.safeAreaInsets}
       model={model}
-      onFinish={(results, skippedCount) =>
-        wiring.onFinishRoleplayStory(episodeId, results, skippedCount)
+      onFinish={(results, skippedCount, revealedCount) =>
+        wiring.onFinishRoleplayStory(episodeId, results, skippedCount, revealedCount)
       }
       onExit={wiring.onExitRoleplayStory}
       onTurnAnswered={(report) => wiring.onRoleplayTurnAnswered(episodeId, report)}

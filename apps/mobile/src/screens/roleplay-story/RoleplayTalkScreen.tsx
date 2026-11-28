@@ -99,8 +99,8 @@ export function RoleplayTalkScreen({
   useEffect(() => {
     if (!done || finished.current) return;
     finished.current = true;
-    onFinish(state.results, state.skippedCount);
-  }, [done, onFinish, state.results, state.skippedCount]);
+    onFinish(state.results, state.skippedCount, state.revealedCount);
+  }, [done, onFinish, state.results, state.skippedCount, state.revealedCount]);
 
   useRoleplayAnnouncements(state);
 

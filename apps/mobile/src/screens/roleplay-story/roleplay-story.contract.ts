@@ -37,6 +37,8 @@ export type RoleplayTalkState = {
   /** 넘긴 턴의 판정입니다. 건너뛴 턴은 싣지 않습니다(인식 불가 · 말할 수 없음을 오답으로 접지 않습니다). */
   readonly results: readonly AnswerResult[];
   readonly skippedCount: number;
+  /** 「한국어 보기」 힌트를 쓰고 맞힌 턴 수입니다(QA F1-13) — 결과 화면의 만점 판정만 봅니다. */
+  readonly revealedCount: number;
 };
 
 export type RoleplayTalkAction =
@@ -91,7 +93,12 @@ export type RoleplayTalkScreenProps = {
   /** 판정에서 빼는 낱말 — 채워 넣은 이름 · 나라. 외국 이름은 한국어 인식기가 받아 적지 못합니다. */
   readonly wildcards: readonly string[];
   /** 마지막 턴 뒤 — 한 번만 부릅니다. */
-  readonly onFinish: (results: readonly AnswerResult[], skippedCount: number) => void;
+  /** `revealedCount` — 한국어 보기를 쓰고 맞힌 턴 수(QA F1-13). 결과 화면의 만점 판정만 봅니다. */
+  readonly onFinish: (
+    results: readonly AnswerResult[],
+    skippedCount: number,
+    revealedCount: number,
+  ) => void;
   readonly onExit: () => void;
   /** 마이크 권한 안내의 맥락(ADR-0206) — 롤플레이는 레슨 밖이라 열쇠가 없습니다. 없으면 이벤트도 없습니다. */
   readonly mic?: MicPermissionContext;

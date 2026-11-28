@@ -480,7 +480,7 @@ test("I1. (AC1 · 2) S1: 카드 셋(결과 없음) → 단어 선택 셋 → 결
   // 카드를 넘기면 완료 카드도 결과 화면도 없이 곧바로 단어 선택이고, 카운터는 카드를 뺀 3에서 1부터다.
   expect(screen.queryByTestId("lesson-complete-screen")).not.toBeInTheDocument();
   expect(screen.getByTestId("word-choice-screen-content")).toBeInTheDocument();
-  expect(chapter()).toHaveTextContent("Lesson 1 / 3");
+  expect(chapter()).toHaveTextContent("Question 1 / 3");
   solveActivity(wordChoiceAt(plan, 1), true, true);
   expect(title()).toHaveTextContent("PERFECT LESSON!");
   exitResult();
@@ -634,7 +634,7 @@ test("I4. (AC4) 캐시에서 온 그림 문항: 그림이 서고 error면 뜻 �
 
   // 카드 셋 뒤 단어 선택 화면이 하나로 이어지고 그 둘째 문항에서 그림이 선다.
   expect(screen.getByTestId("word-choice-screen-content")).toBeInTheDocument();
-  expect(chapter()).toHaveTextContent("Lesson 2 / 4");
+  expect(chapter()).toHaveTextContent("Question 2 / 4");
   const picture = wordChoiceAt(plan, 1).questions[1];
   expect(picture.picture).toBeDefined();
   expect(screen.getByTestId("word-choice-picture")).toBeInTheDocument();

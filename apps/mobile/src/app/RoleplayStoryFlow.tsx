@@ -32,7 +32,11 @@ type Stage = "preview" | "cuts" | "talk";
 export type RoleplayStoryFlowProps = {
   readonly insets: SafeAreaInsets;
   readonly model: RoleplayStoryModel;
-  readonly onFinish: (results: readonly AnswerResult[], skippedCount: number) => void;
+  readonly onFinish: (
+    results: readonly AnswerResult[],
+    skippedCount: number,
+    revealedCount: number,
+  ) => void;
   readonly onExit: () => void;
   /** 로마자 스위치(ADR-0188) — 컷 대사 아래 로마자 줄. 없으면 `"hidden"`. */
   readonly romanization?: ChoiceRomanization;

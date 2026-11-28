@@ -32,10 +32,13 @@ export function lessonCompleteTitle(
   verdict: AssessmentVerdict,
   skippedCount: number,
   copy: UiCopy,
+  revealedCount = 0,
 ): string {
   const title = copy.lessonComplete.title;
   if (verdict === "failed") return title.failed;
-  return isPerfectLesson(mistakeCount, skippedCount) ? title.perfect : title.complete;
+  return isPerfectLesson(mistakeCount, skippedCount, revealedCount)
+    ? title.perfect
+    : title.complete;
 }
 
 /** 실수 수를 세는 문장은 통과 · 미통과가 같습니다 — 센 것이 같기 때문입니다. */
@@ -79,9 +82,16 @@ export function lessonCompleteAnnouncement(
  * *"YOU MADE 3 MISTAKES"* 가 거짓말이 됩니다. 그래서 화면에 `LESSON COMPLETE!` +
  * `YOU MADE NO MISTAKES IN THIS LESSON` 조합이 설 수 있고, 그것이 참입니다 —
  * 「틀리지는 않았지만 다 풀지도 않았다」.
+ *
+ * ⟨QA F1-13⟩ 힌트 「정답 보기」로 정답을 보고 맞힌 수(`revealedCount`)도 같은 자리입니다 — 실수는 아니지만 흠 없이 푼 것도
+ * 아닙니다. 부제 · 통과 계산은 이 수를 보지 않습니다.
  */
-export function isPerfectLesson(mistakeCount: number, skippedCount: number): boolean {
-  return mistakeCount === 0 && skippedCount === 0;
+export function isPerfectLesson(
+  mistakeCount: number,
+  skippedCount: number,
+  revealedCount = 0,
+): boolean {
+  return mistakeCount === 0 && skippedCount === 0 && revealedCount === 0;
 }
 
 export type LessonReward = {

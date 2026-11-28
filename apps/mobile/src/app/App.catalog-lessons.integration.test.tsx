@@ -619,7 +619,7 @@ test("L3b. (E-1) 다학습형 레슨: 중간 활동은 완료 카드 없이 이�
     expect(screen.getByTestId(contentIdOf[activity.form])).toBeInTheDocument();
     if (activity.form !== "vocab-card") {
       expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent(
-        `Lesson ${ordinal + 1} / 4`,
+        `Question ${ordinal + 1} / 4`,
       );
       ordinal += activity.questions.length;
     }

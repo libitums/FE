@@ -100,7 +100,7 @@ describe("SyllableBuildActivity", () => {
       "Tap the syllables to spell the word.",
     );
     expect(id("learning-shell-form")).toHaveTextContent("Spelling");
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 2");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 1 / 2");
   });
 
   test("USB1b. 문항의 지시문이 있으면 기본 지시문 대신 선다", () => {
@@ -320,7 +320,7 @@ describe("SyllableBuildActivity", () => {
   test("USB7c. 레슨 안에서는 카운터가 오프셋을 더한다", () => {
     mount([card], { offset: 3, total: 9, last: true });
 
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 4 / 9");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 4 / 9");
   });
 });
 

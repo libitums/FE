@@ -325,7 +325,7 @@ test("USW7c. 카운터가 레슨 오프셋을 더한다", () => {
   host();
   mount([cardQuestion], { offset: 7, total: 12, last: true });
 
-  expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 8 / 12");
+  expect(id("learning-shell-chapter")).toHaveTextContent("Question 8 / 12");
 });
 
 test("USW8a. 받아쓰기 꺼짐은 지시문이 바뀌고 Skip과 Try again이 서며 Try again은 다시 듣는다", () => {
