@@ -3,7 +3,7 @@
 // 흐름: 인증 → 본문(`missionHintRequestSchema`) → `companion_mission_take_hint`(상한 확인 · 힌트 수 +1 · 목표 고르기) →
 //   힌트 프롬프트(`hintSystem` · `hintUser`) → `normalizeHint` → 계약의 응답.
 // SQL은 힌트 수를 문장을 만들기 **전에** 센다(연달아 눌러 공짜로 여러 번 받지 않게). 그래서 만들기가 실패하면 503 `hint_unavailable`
-// (다시 시도 가능)로 알리지만 그 힌트는 이미 센 것이다 — 남은 힌트 수가 하나 줄어 있다.
+// (다시 시도 가능)로 알리지만 그 힌트는 이미 센 것이다 — 남은 힌트 수가 하나 줄어 있다. 감점에서는 뺀다(`companion_mission_hint_failed`).
 
 import type { ChatSendDeps, PersonaCard, Segment } from "./chat-send.contract.ts";
 import { callerUserId } from "./chat-send-http.ts";
@@ -76,12 +76,12 @@ export function createMissionHintHandler(
     if (taken.result !== "ok") return respond(rejectionResponse(taken), taken.result);
     const row = taken as HintRow;
     const definition = validateMission(row.mission.definition);
-    const goal = definition.ok
-      ? definition.mission.goals.find((entry) => entry.id === row.goalId)
-      : undefined;
-    if (!definition.ok || goal === undefined)
+    if (!definition.ok)
       return respond(missionErrorResponse("internal_error"), "mission_definition_invalid");
     const mission = definition.mission;
+    const goal = mission.goals.find((entry) => entry.id === row.goalId);
+    if (goal === undefined)
+      return respond(missionErrorResponse("internal_error"), "mission_definition_invalid");
     const history = historyFrom({ history: row.history });
     const goalsDone = row.state.goals.filter((entry) => entry.done).map((entry) => entry.id);
     const user = hintUser({
@@ -99,12 +99,21 @@ export function createMissionHintHandler(
     } catch {
       hint = null;
     }
-    // 힌트 수는 이미 셌다(SQL) — 실패를 알리되 남은 수를 함께 준다.
-    if (hint === null)
+    // 힌트 수는 이미 셌다(SQL, 상한) — 실패를 알리되 남은 수를 함께 준다. 감점에서는 뺀다(`companion_mission_hint_failed`).
+    if (hint === null) {
+      const uncharged = await callRpc<{ result: string } | null>(
+        deps.outbound,
+        env,
+        "companion_mission_hint_failed",
+        { p_user_id: caller.userId, p_conversation_id: checked.body.conversation_id },
+      )
+        .then((result) => result?.result === "ok")
+        .catch(() => false);
       return respond(
         missionErrorResponse("hint_unavailable", { hintsLeft: row.state.hintsLeft }),
-        "generation_failed_counted",
+        uncharged ? "generation_failed_counted" : "generation_failed_counted_charged",
       );
+    }
     // 모델이 고른 목표(상대역의 마지막 질문) — 열린 목표가 아니면 SQL이 고른 기본 목표. SQL의 hintGoals 기록은 기본 목표 그대로다.
     const chosen = chosenHintGoal(mission, goalsDone, goal, hint.goalId);
     // (음성) 예문을 남겨 `mission-tts`가 앱이 보낸 글이 아니라 이 글을 읽게 한다. 번호 = 이번까지 받은 힌트 수. 실패해도 힌트는 준다(번호 없이).

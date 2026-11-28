@@ -4,7 +4,7 @@ import {
   missionSttResponseSchema,
   missionVoiceErrorBodySchema,
 } from "./companion-contract/index.ts";
-import { createMissionSttHandler } from "./mission-stt-handler.ts";
+import { createMissionSttHandler, readBodyCapped } from "./mission-stt-handler.ts";
 import {
   fakeVoice,
   scribeOk,
@@ -111,6 +111,45 @@ describe("mission-stt", () => {
     });
     expect(fake.rpc).toEqual([]);
     expect(fake.vendor).toEqual([]);
+  });
+
+  test("VS5b. content-length 없는(chunked) 큰 본문 → 읽는 도중 상한에서 멈추고 413, RPC를 부르지 않음", async () => {
+    const fake = fakeVoice();
+    const chunk = new Uint8Array(64 * 1024);
+    const totalChunks = 64; // 4 MiB — 상한(1 MiB + 여유)의 네 배
+    let pulled = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled >= totalChunks) {
+          controller.close();
+          return;
+        }
+        pulled += 1;
+        controller.enqueue(chunk);
+      },
+    });
+    const request = new Request("https://ref.supabase.co/functions/v1/mission-stt", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer user-token",
+        "Content-Type": "multipart/form-data; boundary=x",
+      },
+      body,
+      duplex: "half",
+    } as RequestInit);
+    expect(request.headers.get("content-length")).toBeNull();
+    expect(await errorOf(fake, request)).toMatchObject({ status: 413, error: "audio_too_long" });
+    expect(pulled).toBeLessThan(totalChunks);
+    expect(fake.rpc).toEqual([]);
+  });
+
+  test("VS5c. readBodyCapped — 상한 안이면 그대로 모은다", async () => {
+    const request = new Request("https://x.test", { method: "POST", body: "abcdef" });
+    expect(new TextDecoder().decode((await readBodyCapped(request, 6)) ?? undefined)).toBe(
+      "abcdef",
+    );
+    const over = new Request("https://x.test", { method: "POST", body: "abcdefg" });
+    expect(await readBodyCapped(over, 6)).toBeNull();
   });
 
   test("VS6. 빈 결과 · 아주 짧은 녹음 → 422 speech_empty(짧으면 벤더를 부르지 않음)", async () => {

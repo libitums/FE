@@ -653,7 +653,8 @@ test("MS6. 그만둠 — 리포트 없이 abandoned · 예약 확정(환불 없�
 
 test("MS7. 채점 실패 — 값을 돌려주고 다시 시도 · 성공하면 다시 받는다 · 그 사이 잔액이 모자라면 리포트만", async () => {
   const freeGame = await endedGame(learner);
-  expect(await close(learner, freeGame)).toMatchObject({ result: "grade" });
+  // endedGame의 끝내기가 채점을 시작했다 — 2분 안의 다시 닫기는 채점 재료를 다시 주지 않는다(MS20).
+  expect(await close(learner, freeGame)).toMatchObject({ result: "grading_in_progress" });
   expect(await gradingFailed(learner, freeGame)).toMatchObject({
     result: "released",
     refunded: 0,
@@ -998,4 +999,143 @@ test("MS15. 운영 조회 — 한 사용자의 판 · 예약 · 결과, 한 판�
   expect((one["messages"] as Json[]).length).toBe(3);
   expect(one["result"]).toMatchObject({ totalScore: 73 });
   expect(one["definition"]).toMatchObject({ id: "u06-cafe" });
+});
+
+// ------------------------------------------------------------------ #704 리뷰 고침
+
+test("MS16. 끝난 판(턴 상한)에 abandon이 와도 그만두지 않고 채점으로 — 리포트를 잃지 않는다", async () => {
+  const id = (await start(learner, "u01-water"))["conversationId"] as string;
+  for (let i = 0; i < 3; i += 1) await turn(learner, id, []);
+  expect((await row(id))["end_reason"]).toBe("turn_limit");
+  expect(await close(learner, id, true)).toMatchObject({
+    result: "grade",
+    endReason: "turn_limit",
+  });
+  expect(await row(id)).toMatchObject({ status: "active", end_reason: "turn_limit" });
+  expect(await holds(id)).toEqual([{ status: "open", amount: 0, plan_free: true }]);
+  expect(
+    (await save(learner, id, { goals: [], accuracy: 50, expressions: [] }))["report"],
+  ).toMatchObject({ endReason: "turn_limit", outcome: "fail" });
+  // 끝나지 않고 필수도 못 이룬 판의 abandon은 그대로 그만둠.
+  await grant(learner, 10);
+  const quit = (await start(learner, "u01-water"))["conversationId"] as string;
+  expect(await close(learner, quit, true)).toMatchObject({
+    result: "abandoned",
+    endReason: "user",
+  });
+});
+
+test("MS17. 방치 정리 — 이미 끝난 판(턴 상한)은 그만둠이 아니라 채점 대기(pending)로 닫고 다음 끝내기가 채점한다", async () => {
+  const id = (await start(learner, "u01-water", at(60)))["conversationId"] as string;
+  for (let i = 0; i < 3; i += 1) await turn(learner, id, []);
+  await db.admin.query("update companion.conversations set last_message_at = $2 where id = $1", [
+    id,
+    at(60),
+  ]);
+  expect(await call("public.companion_close_stale_missions($1)", [now])).toBe(1);
+  expect(await row(id)).toMatchObject({ status: "pending", end_reason: "turn_limit" });
+  expect((await row(id))["mission_state"]).toMatchObject({ closedBy: "stale" });
+  expect(await holds(id)).toEqual([{ status: "open", amount: 0, plan_free: true }]);
+  expect(await close(learner, id)).toMatchObject({ result: "grade", endReason: "turn_limit" });
+  expect(
+    (await save(learner, id, { goals: [], accuracy: 50, expressions: [] }))["report"],
+  ).toMatchObject({ endReason: "turn_limit" });
+});
+
+test("MS18. 비상 스위치 — 꺼지면 이미 연 판의 턴 · 힌트 · 음성도 not_available, 끝내기 · 채점 · 그만두기는 된다", async () => {
+  const graded = (await start(learner, "u06-cafe"))["conversationId"] as string;
+  await turn(learner, graded, ["order", "pay"]);
+  await db.admin.query("update companion.settings set missions_enabled = false");
+  const off = { result: "not_available", detail: { reason: "disabled" } };
+  expect(await begin(learner, graded)).toEqual(off);
+  expect(await hint(learner, graded)).toEqual(off);
+  for (const kind of ["stt", "tts"])
+    expect(
+      await call("public.companion_mission_voice_begin($1, $2, $3, 2, $4::jsonb, $5)", [
+        learner,
+        graded,
+        kind,
+        kind === "tts" ? JSON.stringify({ kind: "hint", no: "1" }) : null,
+        now,
+      ]),
+    ).toEqual(off);
+  // 남의 판은 스위치와 무관하게 mission_not_found(있는지 알리지 않음).
+  expect(await begin(other, graded)).toEqual({ result: "mission_not_found" });
+  expect(await close(learner, graded)).toMatchObject({ result: "grade", endReason: "finish" });
+  expect((await save(learner, graded, grader))["report"]).toMatchObject({ outcome: "success" });
+
+  await db.admin.query("update companion.settings set missions_enabled = true");
+  await grant(learner, 10);
+  const quit = (await start(learner, "u06-cafe"))["conversationId"] as string;
+  await db.admin.query("update companion.settings set missions_enabled = false");
+  expect(await close(learner, quit, true)).toMatchObject({ result: "abandoned" });
+});
+
+test("MS19. 빈 턴(차단 · 실패)도 판당 상한에 센다 — 넘으면 mission_turn_cap, 학습자 턴 수는 그대로", async () => {
+  await db.admin.query("update companion.settings set mission_wasted_turn_limit = 2");
+  try {
+    const id = (await start(learner, "u06-cafe"))["conversationId"] as string;
+    const blocked = await begin(learner, id);
+    await finish(learner, blocked["userMessageId"] as string, "blocked", [], {
+      moderation: [{ layer: "input", category: "harassment", action: "block" }],
+    });
+    const failed = await begin(learner, id);
+    expect(await finish(learner, failed["userMessageId"] as string, "failed", [])).toMatchObject({
+      state: { turnsUsed: 0 },
+    });
+    expect((await row(id))["mission_state"]).toMatchObject({ wasted: 2, turns: 0 });
+    expect(await begin(learner, id)).toEqual({ result: "mission_turn_cap", detail: { limit: 2 } });
+    // 끝내기 · 그만두기는 된다.
+    expect(await close(learner, id, true)).toMatchObject({ result: "abandoned" });
+  } finally {
+    await db.admin.query("update companion.settings set mission_wasted_turn_limit = 10");
+  }
+});
+
+test("MS20. 채점 중복 막기 — 2분 안의 다시 닫기는 grading_in_progress, 2분 뒤 · 채점 실패 뒤에는 다시 채점 재료", async () => {
+  const id = await endedGame(learner); // 끝내기(close) 한 번 — 채점 시작 표시
+  expect((await row(id))["mission_state"]["gradingStartedAt"]).toBeTruthy();
+  expect(await close(learner, id)).toMatchObject({ result: "grading_in_progress" });
+  const later = new Date(Date.parse(now) + 3 * 60_000).toISOString();
+  const closeAt = (when: string) =>
+    call("public.companion_mission_close($1, $2, false, $3)", [learner, id, when]);
+  expect(await closeAt(later)).toMatchObject({ result: "grade" });
+  expect(await closeAt(later)).toMatchObject({ result: "grading_in_progress" });
+  // 채점 실패는 표시를 지운다 — 바로 다시 시도할 수 있다.
+  await gradingFailed(learner, id);
+  expect((await row(id))["mission_state"]["gradingStartedAt"]).toBeUndefined();
+  expect(await close(learner, id)).toMatchObject({ result: "grade" });
+  await save(learner, id, grader);
+  // 채점이 끝나면 늘 graded(표시와 무관).
+  expect(await close(learner, id)).toMatchObject({ result: "graded" });
+});
+
+test("MS21. 만들기에 실패한 힌트는 감점에서 뺀다 — 상한에는 센다 · 받은 수보다 많이 빼지 않는다", async () => {
+  const id = (await start(learner, "u06-cafe"))["conversationId"] as string;
+  await hint(learner, id);
+  await hint(learner, id);
+  const hintFailed = (user = learner) =>
+    call("public.companion_mission_hint_failed($1, $2)", [user, id]);
+  expect(await hintFailed()).toEqual({ result: "ok", hintsFailed: 1 });
+  expect(await hint(learner, id)).toMatchObject({
+    result: "ok",
+    state: { hintsUsed: 3, hintsLeft: 0, hintsCharged: 2 },
+  });
+  expect(await hintFailed()).toEqual({ result: "ok", hintsFailed: 2 });
+  expect(await hintFailed()).toEqual({ result: "ok", hintsFailed: 3 });
+  expect(await hintFailed()).toEqual({ result: "ok", hintsFailed: 3 });
+  expect(await hintFailed(other)).toEqual({ result: "mission_not_found" });
+  await turn(learner, id, ["order", "pay", "stay", "price"]);
+  const report = (
+    await save(learner, id, {
+      goals: [],
+      accuracy: 100,
+      expressions: [
+        { id: "patt:83586289", used: true },
+        { id: "patt:fbe5e354", used: true },
+      ],
+    })
+  )["report"] as Json;
+  // 세 힌트 모두 만들기 실패 → 감점 0
+  expect(report).toMatchObject({ totalScore: 100, hintsUsed: 0 });
 });

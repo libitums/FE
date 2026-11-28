@@ -234,7 +234,9 @@ export const missionHintResponseSchema = z.object({
  * - `mission_not_found`: 판이 없음 · 남의 판 · 컴패니언 대화 · 없는 미션.
  * - `mission_closed`: 이미 닫힌 판(그만둠 · 채점 끝). `mission_ended`: 끝난 판(모든 목표 · 턴 상한 · 끝내기) — 앱은 `mission-finish`를 부른다.
  * - `mission_not_ended`: 필수 목표를 아직 못 이룬 판을 채점하려 함(그만두려면 `abandon: true`). 필수를 이룬 판은 끝내기로 닫혀 채점된다.
- * - `hint_limit` · `no_goal_left`: 힌트를 줄 수 없음. `hint_unavailable`: 힌트 문장 만들기가 실패(힌트 수는 이미 셌다).
+ * - `hint_limit` · `no_goal_left`: 힌트를 줄 수 없음. `hint_unavailable`: 힌트 문장 만들기가 실패(힌트 수는 상한에 셌고 감점에서는 뺀다).
+ * - `mission_turn_cap`: 판당 빈 턴(입력 검사에 막힘 · 실패) 상한에 닿음 — 더 보낼 수 없다(`detail.limit`). 끝내기 · 그만두기는 된다.
+ * - `grading_in_progress`(202): 같은 판의 채점이 이미 돌고 있다 — 잠시 뒤 같은 요청을 다시 보내면 리포트를 받는다.
  */
 export const MISSION_ERRORS = {
   mission_not_found: { status: 404, retryable: false },
@@ -244,6 +246,8 @@ export const MISSION_ERRORS = {
   hint_limit: { status: 409, retryable: false },
   no_goal_left: { status: 409, retryable: false },
   hint_unavailable: { status: 503, retryable: true },
+  mission_turn_cap: { status: 429, retryable: false },
+  grading_in_progress: { status: 202, retryable: true },
 } as const;
 
 export type MissionErrorCode = keyof typeof MISSION_ERRORS;

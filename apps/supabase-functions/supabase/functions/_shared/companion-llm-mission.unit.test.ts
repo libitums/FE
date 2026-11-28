@@ -4,6 +4,8 @@ import { expect, test } from "vitest";
 import type { ChatSendEnv } from "./chat-send.contract.ts";
 import { anthropicCompanionLlm } from "./companion-llm.ts";
 import { anthropicMissionLlm } from "./companion-llm-mission.ts";
+import { judgeSystem } from "./mission-judge.ts";
+import { missionTurnLlm } from "./mission-turn-handler.ts";
 import {
   defaultMissionModels,
   missionFeedbackModelEnv,
@@ -175,4 +177,21 @@ test("LM4. 답 모델을 Sonnet으로 바꾸면 서버 쪽 대체 모델 옵션�
     model: "claude-sonnet-5-5",
     betas: ["server-side-fallback-2026-07-01"],
   });
+});
+
+test("LM5. 미션 턴의 계층(missionTurnLlm) — 운영 계층에서도 목표 판정이 있고, 부르면 판정 모델 · 판정 프롬프트로 보낸다", async () => {
+  const { client, sent } = fakeClient();
+  const llm = anthropicMissionLlm(
+    anthropicCompanionLlm(config, () => {}, client),
+    config,
+    missionModelsFrom((name) => (name === missionJudgeModelEnv ? "m-judge" : undefined)),
+    () => {},
+    client,
+  );
+  const turn = missionTurnLlm(llm, () => {});
+  expect(turn.judgeMission).toBeTypeOf("function");
+  // 답 · 교정은 여전히 미션 턴 모델(Haiku)
+  expect(turn.model).toBe("claude-haiku-5-5");
+  await turn.judgeMission!({ user: "j", signal: new AbortController().signal });
+  expect(sent.at(-1)).toMatchObject({ model: "m-judge", kind: judgeSystem.slice(0, 20) });
 });

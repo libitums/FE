@@ -346,6 +346,39 @@ describe("chat-send — 미션 갈래", () => {
     ).toMatchObject({ ended: "goals", requiredDone: true });
   });
 
+  test("MT1c. 운영 계층 모양(missionTurn에 판정이 없음)에서도 턴의 판정이 돈다 — 미션 계층의 judgeMission을 붙인다", async () => {
+    // anthropicMissionLlm의 모양: 위 계층에 gradeMission · missionHint · judgeMission, missionTurn은 컴패니언 계층(미션 칸 없음).
+    const top = fakeMissionLlm();
+    let judged = 0;
+    const companionOnly: CompanionLlm = {
+      ...top,
+      judgeMission: undefined,
+      gradeMission: undefined,
+      missionHint: undefined,
+    };
+    const llm: CompanionLlm = {
+      ...top,
+      judgeMission: async (request) => {
+        judged += 1;
+        return top.judgeMission!(request);
+      },
+      missionTurn: companionOnly,
+    };
+    const { deps, calls } = harness(
+      {
+        companion_mission_begin_turn: () => begun("adult"),
+        companion_mission_finish_turn: finishTurn(),
+      },
+      llm,
+    );
+    await events(await createChatSendHandler(deps)(turnRequest("아메리카노 주세요 [goal:order]")));
+    expect(judged).toBe(1);
+    const finish = calls.find((call) => call.fn === "companion_mission_finish_turn");
+    expect(
+      (finish?.args["p_assistant"] as { meta: { judge: unknown } } | null)?.meta.judge,
+    ).toEqual({ goals: ["order"], offTask: false });
+  });
+
   test("MT2. 상태 줄도 판정도 없으면 p_mission null — 목표는 그대로(SQL), 턴은 끝난다", async () => {
     const { deps, calls, logs } = harness({
       companion_mission_begin_turn: () => begun("adult"),
@@ -421,6 +454,9 @@ describe("chat-send — 미션 갈래", () => {
       ["mission_ended", 409],
       ["mission_not_found", 404],
       ["turn_in_progress", 409],
+      // 판당 빈 턴(차단 · 실패) 상한 · 비상 스위치 꺼짐(이미 연 판도)
+      ["mission_turn_cap", 429],
+      ["not_available", 403],
     ] as const) {
       const { deps } = harness({ companion_mission_begin_turn: () => ({ result }) });
       const response = await createChatSendHandler(deps)(turnRequest("안녕하세요"));
@@ -466,7 +502,10 @@ describe("mission-hint", () => {
       ).status,
     ).toBe(409);
     const failing = harness(
-      { companion_mission_take_hint: taken },
+      {
+        companion_mission_take_hint: taken,
+        companion_mission_hint_failed: () => ({ result: "ok", hintsFailed: 1 }),
+      },
       {
         ...fakeMissionLlm(),
         missionHint: async () => ({ goalId: "pay", ko: "  ", roman: "", meaning: "" }),
@@ -480,6 +519,27 @@ describe("mission-hint", () => {
       error: "hint_unavailable",
       retryable: true,
       detail: { hintsLeft: 2 },
+    });
+    // 만들기에 실패한 힌트는 감점에서 뺀다 — SQL에 알린다(상한에는 그대로 센다).
+    expect(failing.calls.map((call) => call.fn)).toContain("companion_mission_hint_failed");
+    expect(failing.calls.map((call) => call.fn)).not.toContain("companion_mission_save_hint");
+    expect(ok.calls.map((call) => call.fn)).not.toContain("companion_mission_hint_failed");
+  });
+
+  test("MN2. 비상 스위치가 꺼지면 열린 판의 힌트도 403 not_available", async () => {
+    const { deps } = harness({
+      companion_mission_take_hint: () => ({
+        result: "not_available",
+        detail: { reason: "disabled" },
+      }),
+    });
+    const response = await createMissionHintHandler(deps)(
+      post("mission-hint", { conversation_id: conversation }),
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: "not_available",
+      detail: { reason: "disabled" },
     });
   });
 });
@@ -564,5 +624,56 @@ describe("mission-finish", () => {
       accuracy: 80,
       graderModel: "fake",
     });
+  });
+
+  test("MF2. 같은 판의 채점이 이미 돌고 있으면 202 grading_in_progress — 채점 LLM을 다시 부르지 않는다", async () => {
+    let graded = 0;
+    const { deps, calls } = harness(
+      {
+        companion_mission_close: () => ({
+          result: "grading_in_progress",
+          detail: { startedAt: "2026-11-19T00:00:00Z" },
+        }),
+      },
+      {
+        ...fakeMissionLlm(),
+        gradeMission: async (request) => {
+          graded += 1;
+          return fakeMissionLlm().gradeMission!(request);
+        },
+      },
+    );
+    const response = await createMissionFinishHandler(deps)(
+      post("mission-finish", { conversation_id: conversation }),
+    );
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({ error: "grading_in_progress", retryable: true });
+    expect(graded).toBe(0);
+    expect(calls.map((call) => call.fn)).toEqual(["companion_mission_close"]);
+  });
+
+  test("MF3. 감점은 만들기에 성공한 힌트만(hintsCharged) — 코어 점수 대조도 같은 수로", async () => {
+    const material = {
+      result: "grade",
+      conversationId: conversation,
+      endReason: "finish",
+      mission,
+      // 힌트 둘을 받았지만 하나는 만들기 실패 → 감점은 하나
+      state: { ...state(["order", "pay"], 2, 2), hintsCharged: 1 },
+      transcript: [],
+      corrections: [],
+      weights: { task: 0.5, accuracy: 0.3, expression: 0.2, hintPenalty: 5 },
+      profile: { l1: "en", ageBand: "adult" },
+    };
+    // SQL 점수: 과업 50(넷 중 둘) · 정확도 80 · 표현 0(목표 표현 둘 중 안 씀) → 25 + 24 + 0 − 5 × 1 = 44
+    const saved = { ...report, totalScore: 44, hintsUsed: 1 };
+    const { deps, logs } = harness({
+      companion_mission_close: () => material,
+      companion_mission_save_result: () => ({ result: "graded", report: saved, balance: 0 }),
+    });
+    await createMissionFinishHandler(deps)(
+      post("mission-finish", { conversation_id: conversation }),
+    );
+    expect(logs.some((line) => line.includes("score_mismatch"))).toBe(false);
   });
 });
