@@ -30,7 +30,7 @@ export type ComposerFieldProps = {
   readonly onPhoneInput: (value: string) => void;
   readonly onPhoneFocus: (focus: PhoneFocus) => void;
   readonly onConfirm: () => void;
-  /** 키보드가 닫혀 있을 때 입력 칸을 누르면 키보드를 엽니다. */
+  /** 키보드가 닫혀 있거나 답장 보기 판이 열려 있을 때 입력 칸을 누르면 키보드를 엽니다. */
   readonly onOpenKeyboard: () => void;
   /** 휴대폰 키보드가 올라오거나 높이가 바뀌면 그 높이(pt/dp)를 알립니다. 내려가면 0입니다. */
   readonly onPhoneKeyboardHeight?: (height: number) => void;
@@ -172,8 +172,9 @@ export function ComposerField({
       data-testid={ids.field}
       data-keyboard={state.keyboard}
       data-locked={locked === null ? "false" : "true"}
+      // 키보드 자리가 닫혔거나 답장 보기 판이 열렸을 때 칸을 누르면 키보드를 엽니다 — 판이면 접고 엽니다(QA I2-7).
       bindtap={
-        state.slot.kind === "closed" && locked === null
+        state.slot.kind !== "keyboard" && locked === null
           ? () => {
               "background only";
               onOpenKeyboard();
