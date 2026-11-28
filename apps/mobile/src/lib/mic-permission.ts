@@ -10,6 +10,9 @@ import type { SpeechPermissionState, SpeechStatus } from "./speech-recognition";
  */
 export type MicGate = "ready" | "ask" | "denied" | "unavailable";
 
+/** 거부 시트가 이름할 권한 — iOS는 마이크와 음성 인식이 따로라 「켤 것」이 셋으로 갈립니다(Android는 늘 `microphone`). */
+export type MicDenied = "microphone" | "speech" | "both";
+
 /** 띄울 시트 — 사전 안내(P1) · 거부(P2). */
 export type MicSheet = "prime" | "denied";
 
@@ -27,8 +30,12 @@ const permissionsOf = (status: SpeechStatus): readonly SpeechPermissionState[] =
   status.speechRecognition,
 ];
 
-/** 묻지 않은 권한이 먼저(묻기), 그다음 거부(설정), 그다음 되돌릴 수 없는 제한 · 인식기 없음입니다. */
+/**
+ * 마이크 거부가 먼저(설정 — 인식 권한은 읽을 소리가 없어 묻지 않습니다, QA I4-1), 그다음 묻지 않은 권한(묻기), 그다음 거부(설정),
+ * 그다음 되돌릴 수 없는 제한 · 인식기 없음입니다.
+ */
 export function micGateOf(status: SpeechStatus): MicGate {
+  if (status.microphone === "denied") return "denied";
   const permissions = permissionsOf(status);
   if (permissions.includes("not-determined")) return "ask";
   if (permissions.includes("denied")) return "denied";
@@ -45,10 +52,18 @@ export function micSheetOnOpen(gate: MicGate, primerSeen: boolean): MicSheet | n
   return gate === "denied" ? "denied" : null;
 }
 
+/** 거부 시트가 이름할 권한입니다 — 둘 다 거부면 `both`, 인식만 거부면 `speech`, 그 밖(마이크 거부)은 `microphone`. */
+export function micDeniedOf(status: SpeechStatus): MicDenied {
+  const speech = status.speechRecognition === "denied";
+  if (status.microphone === "denied") return speech ? "both" : "microphone";
+  return speech ? "speech" : "microphone";
+}
+
 /** 시스템 창에 답한 뒤의 결과 — 둘 다 허용이면 `allowed`, 하나라도 거부 · 제한이면 `denied`, 아직 모르면 `null`. */
 export function micAnswerOf(status: SpeechStatus): "allowed" | "denied" | null {
   const permissions = permissionsOf(status);
   if (permissions.every((state) => state === "granted")) return "allowed";
+  if (status.microphone === "denied") return "denied";
   if (permissions.includes("not-determined") || permissions.includes("unknown")) return null;
   return "denied";
 }
