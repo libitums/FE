@@ -92,11 +92,11 @@ test("TP4. 지시 덩이 — 번호(오래된 것부터) · 마지막 표시 · 
 test("TP5. 이번 턴 지시 — 서버 지시 뒤, 인물 상기문 앞 · 사진이 없으면 지금과 같다", () => {
   const persona = { name: "도윤" };
   const story = withPhotos(null, "PHOTOS");
-  const directive = turnDirective(story, "BRANCH", persona, "casual")!;
+  const directive = turnDirective(story, "BRANCH", persona, { speechLevel: "casual" })!;
   expect(directive.indexOf("BRANCH")).toBeLessThan(directive.indexOf("PHOTOS"));
   expect(directive.indexOf("PHOTOS")).toBeLessThan(directive.indexOf("Reply as 도윤"));
-  expect(turnDirective(withPhotos(null, null), "BRANCH", persona, "casual")).toBe(
-    turnDirective(null, "BRANCH", persona, "casual"),
+  expect(turnDirective(withPhotos(null, null), "BRANCH", persona, { speechLevel: "casual" })).toBe(
+    turnDirective(null, "BRANCH", persona, { speechLevel: "casual" }),
   );
   expect(withPhotos({ result: "free", line: "L" }, "P")).toEqual({
     result: "free",

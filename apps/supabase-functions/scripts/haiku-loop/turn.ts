@@ -201,12 +201,10 @@ if (command === "new") {
   // 끝의 `+nophoto`: 지금 운영(ADR-0215 전)처럼 — 사진 덩이 없음 · 사진 문장은 옛 글(「you cannot attach photos yourself」).
   const noPhoto = /\+nophoto/.test(conv.model);
   const photos = noPhoto ? null : photoNote(turnPhotosFrom(rows));
-  const directive = turnDirective(
-    withPhotos(null, photos),
-    branch.directive,
-    conv.persona,
-    { speechLevel: conv.speechLevel, speechPref: conv.speechPref ?? null },
-  );
+  const directive = turnDirective(withPhotos(null, photos), branch.directive, conv.persona, {
+    speechLevel: conv.speechLevel,
+    speechPref: conv.speechPref ?? null,
+  });
   const usage: LlmUsage[] = [];
   // 모델 표기 끝의 `+bo2`: 답 2개를 만들고 Haiku 선택자가 고른다(best-of-2 실험, 하니스 전용).
   // 끝의 `+rc`: 답을 규칙 검사(companion-reply-check)하고 어기면 그 턴만 한 번 다시 만든다(i10).
