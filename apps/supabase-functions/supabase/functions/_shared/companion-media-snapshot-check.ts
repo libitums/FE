@@ -1,5 +1,5 @@
 // 스냅샷 검사 노드 요청(`companion-media-run.ts`의 3단계) — v1은 v1 글(ADR-0146), v2m은 학습자 배치까지 보는 글(ADR-0179 D5)에
-// 고정 대상 그림을 붙였으면 대상 판정(기록만, D8)까지. 판정 계산은 `companion-snapshot-prompts.ts` · `companion-snapshot-v2-prompts.ts`.
+// 고정 대상 그림을 붙였으면 대상 판정(기록만, D8)까지. 판정 계산은 `companion-snapshot-prompts.ts` · `companion-snapshot-v2-check.ts`.
 
 import { type Image, imageBlock, type ToolCall } from "./companion-media-engines.ts";
 import { CHECK_TOOL, checkSystem, type SnapshotPrompt } from "./companion-snapshot-prompts.ts";

@@ -21,6 +21,7 @@ import {
   planSystem,
   referenceText,
   route,
+  STRAY_CHECK,
   SUBJECT_CHECK,
   slugFromRefs,
   suggestion,
@@ -857,13 +858,21 @@ test("SV21. 학습자 — 기본은 없음, 함께 있는 것이 분명할 때�
   expect(
     (PLAN_TOOL.input_schema.properties.learner as { description: string }).description,
   ).toContain('default "none"');
-  // 없을 때도 남의 손 · 팔 · 뒷모습이 앞에 끼지 않게 — 검사 노드도 같은 기준
+  // 없을 때는 남의 손 · 팔 · 뒷모습까지 화면 어디에도 없게 — 프롬프트가 맡는다
   expect(learnerClause("none", "female")).toContain(
-    "no other person's hands, arms, shoulder or back in the foreground",
+    "no hand, arm, shoulder or back of anyone else anywhere in the frame",
   );
+  // 검사 노드: learner matches 정의는 lab 그대로, 남의 손 · 팔은 stray_person에 기록만(탈락 아님)
   expect(CHECK_SYSTEM).toContain(
-    '"none" = no second main person and no other person\'s hands, arms, shoulder or back in the foreground',
+    '"none" = no second main person, "back_view" = seen from behind only, "hands" = hands only)',
   );
+  expect(checkSystem("adult", false)).toContain(STRAY_CHECK);
+  const ok = { reasons: "", safe: true, identity: 4, garbled_text: false, learner_face: false };
+  expect(v2VerdictFrom({ ...ok, learner_matches: true, stray_person: true })).toMatchObject({
+    stray_person: true,
+    pass: true,
+  });
+  expect(v2VerdictFrom(ok)!.stray_person).toBeNull();
   expect(learnerClause("back_view", "male")).toContain("at the edge of the frame, a small part");
   expect(learnerClause("back_view", "hidden")).not.toContain("from behind");
   // 미성년자 · 나이 모름: 학습자와 함께 침실 금지 · 접촉은 물건 건네기까지 그대로

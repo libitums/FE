@@ -34,10 +34,13 @@ const LEARNER_TEXT: Record<SnapshotSelf, Record<"back_view" | "hands", string>> 
   },
 };
 
-/** 학습자 문장. 기본은 없음(사용자 결정 2026-11-28) — 없을 때도 남의 손 · 팔 · 뒷모습이 앞에 끼지 않게 적는다. */
+/**
+ * 학습자 문장. 기본은 없음(사용자 결정 2026-11-28) — 없을 때는 남의 손 · 팔 · 어깨 · 뒷모습까지 화면 어디에도 없게 적는다. 검사 노드는
+ * 이것을 탈락 조건으로 보지 않고 `stray_person`에 기록만 하므로, 「없음」은 이 문장이 확실히 해야 한다.
+ */
 export function learnerClause(learner: Learner, self: SnapshotSelf): string {
   if (learner === "none")
-    return "The character is alone in the picture; no second main person, and no other person's hands, arms, shoulder or back in the foreground.";
+    return "The character is alone in the picture, with only the fixed subjects named here if any: no other person, and no hand, arm, shoulder or back of anyone else anywhere in the frame.";
   return (LEARNER_TEXT[self] ?? LEARNER_TEXT.female)[learner];
 }
 

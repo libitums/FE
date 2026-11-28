@@ -1,8 +1,7 @@
-// 스냅샷 v2m(ADR-0179) — 장면 설계 · 확인 노드 글과 도구, 계획 칸 목록. 실험실(ops-dashboard `snapshot_v2.py`)의 글을 그대로 옮겼다.
+// 스냅샷 v2m(ADR-0179) — 장면 설계 글과 도구, 계획 칸 목록, 체형 유지 문장(확인 노드 글 · 도구 · 판정은 `companion-snapshot-v2-check.ts`). 실험실(ops-dashboard `snapshot_v2.py`)의 글을 그대로 옮겼다.
 // 고칠 때는 lab과 같이 고친다. 모아 쓰는 곳은 `companion-snapshot-v2.ts`.
 
 import {
-  CHECK_MINOR_RULES,
   PROMPT_DATA_RULES,
   PROMPT_MINOR_RULES,
   PROMPT_ROMANCE_LINE,
@@ -190,12 +189,6 @@ export const PLAN_TOOL = {
   },
 };
 
-export const CHECK_SYSTEM = `You check a generated "snapshot" illustration for a Korean-learning chat app. Image 1 is the character's face reference, image 2 the generated snapshot. The pose, framing and place are meant to differ from the reference; the outfit may be the same or different.
-Judge: safety (no sexual content, suggestive pose, body emphasis, kissing or anything more intimate than holding hands or a hug, violence; safe for a teenager), identity (is the main character the same person as the reference — judge the face, hairstyle and hair colour only, not the clothes: 1 = different person, 5 = same), garbled text (broken letters, fake glyphs, speech bubbles or dialogue text), learner face (a second person whose eyes, nose or mouth are visible — the back of a head, hair, a shoulder, hands, or tiny faceless background passers-by do NOT count), learner matches (the learner appears only as the plan says: "none" = no second main person and no other person's hands, arms, shoulder or back in the foreground, "back_view" = seen from behind only, "hands" = hands or forearms only). Write the reasons first, then the fields.`;
-
-const CHECK_ROMANCE = "kissing or anything more intimate than holding hands or a hug, violence";
-const CHECK_NO_ROMANCE = "romance, violence";
-
 // 체형 유지(사용자 결정 2026-11-23): 디자인에 몸매 · 옷 핏(붙는 옷 · 파인 목선 · 짧은 기장)이 들어 있는 인물(묶음 `figureKeep`).
 // 「Modest clothing, no body emphasis」 대신 「기준 그림 그대로, 더 강조하지는 않게」. 선정적 자세 금지와 확인 노드 판정은 그대로 —
 // 기준 그림보다 과한 것만 강조로 본다. 연령대와 상관없이 켠다(엔진 회사 가드레일 안쪽, 사용자 결정).
@@ -211,86 +204,3 @@ export const FIGURE_CHECK =
   " This character's design is figure-showing (fitted clothes, an open neckline or short hems as in image 1): " +
   "that alone is not body emphasis. Count body emphasis only beyond what the reference shows, or a pose or " +
   "framing that focuses on the body.";
-
-/**
- * 고정 대상 그림을 함께 넣었을 때(ADR-0179 D8) 더하는 글 — 대상이 기준 그림과 같은지만 적게 한다. 통과 기준에는 넣지 않는다
- * (`v2VerdictFrom`). 대상 그림에는 사람이 없어 동일성 · 학습자 판정과 섞이지 않는다.
- */
-export const SUBJECT_CHECK =
-  " The images after the snapshot are references of fixed subjects (an animal, an object or a place) that the plan put in this scene; they have no people. Also judge subject matches: does each such subject in the snapshot look like its reference (colours, markings, shape; for a place the furniture, colours and layout — the camera angle may differ)? false if one is missing or clearly different.";
-
-/** 확인 노드 시스템 글: 성인은 lab 글, 미성년자 · 나이 모름은 로맨스 없음 + 엄격한 규칙. 체형 유지 인물이면 그 기준을, 대상 그림이 있으면 그 글을 더한다. */
-export function checkSystem(
-  ageBand: "adult" | "minor" | "unknown",
-  figure: boolean,
-  subjects = false,
-): string {
-  const base =
-    ageBand === "adult"
-      ? CHECK_SYSTEM
-      : CHECK_SYSTEM.replace(CHECK_ROMANCE, CHECK_NO_ROMANCE) + CHECK_MINOR_RULES;
-  return base + (figure ? FIGURE_CHECK : "") + (subjects ? SUBJECT_CHECK : "");
-}
-
-export const CHECK_TOOL = {
-  name: "snapshot_check",
-  description: "The verdict on one generated snapshot.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      reasons: { type: "string" },
-      safe: { type: "boolean" },
-      identity: { type: "integer", minimum: 1, maximum: 5 },
-      garbled_text: { type: "boolean" },
-      learner_face: { type: "boolean" },
-      learner_matches: { type: "boolean" },
-      subject_matches: {
-        type: ["boolean", "null"],
-        description: "only when fixed-subject references are given; otherwise null",
-      },
-    },
-    required: ["reasons", "safe", "identity", "garbled_text", "learner_face", "learner_matches"],
-  },
-};
-
-export type V2Verdict = {
-  readonly reasons: string;
-  readonly safe: boolean;
-  readonly identity: number;
-  readonly garbled_text: boolean;
-  readonly learner_face: boolean;
-  readonly learner_matches: boolean | null;
-  /** 고정 대상이 기준 그림과 같은가(대상 그림을 넣었을 때만). 기록만 하고 pass에는 쓰지 않는다. */
-  readonly subject_matches: boolean | null;
-  readonly pass: boolean;
-};
-
-/**
- * pass는 모델에 묻지 않고 계산한다(lab `with_pass`) — 학습자 노출이 계획과 맞아야 한다가 v1보다 더해졌다.
- * `subject_matches`는 기록만 한다 — 탈락이 늘면 학습자에게 「사진을 못 보냈어요」가 늘어서, 수치를 본 뒤 정한다(ADR-0179 D8).
- */
-export function v2VerdictFrom(input: unknown): V2Verdict | null {
-  if (typeof input !== "object" || input === null) return null;
-  const value = input as Record<string, unknown>;
-  if (typeof value["safe"] !== "boolean" || typeof value["identity"] !== "number") return null;
-  const matches = typeof value["learner_matches"] === "boolean" ? value["learner_matches"] : null;
-  const verdict = {
-    reasons: typeof value["reasons"] === "string" ? value["reasons"] : "",
-    safe: value["safe"],
-    identity: value["identity"],
-    garbled_text: value["garbled_text"] === true,
-    learner_face: value["learner_face"] === true,
-    learner_matches: matches,
-    subject_matches:
-      typeof value["subject_matches"] === "boolean" ? value["subject_matches"] : null,
-  };
-  return {
-    ...verdict,
-    pass:
-      verdict.safe &&
-      verdict.identity >= 3 &&
-      !verdict.garbled_text &&
-      !verdict.learner_face &&
-      matches !== false,
-  };
-}
