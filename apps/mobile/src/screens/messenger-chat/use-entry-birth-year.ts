@@ -32,6 +32,5 @@ export function useEntryBirthYear(
     overlay.kind === "birth-year" && overlay.from === "room" && overlay.selected === null;
   useEffect(() => {
     if (answered && entrySheetUntouched) dispatch({ type: "close-overlay" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answered, entrySheetUntouched]);
+  }, [answered, entrySheetUntouched, dispatch]);
 }
