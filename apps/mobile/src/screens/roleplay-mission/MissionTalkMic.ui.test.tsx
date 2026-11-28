@@ -114,11 +114,30 @@ test("MM-UI3 거부면 거부 시트(Open Settings) · 안내 — Continue witho
   expect(id("roleplay-mission-composer-note")).toHaveTextContent("Allow microphone access");
 });
 
+test("MM-UI3b 거부 시트가 거부한 권한을 가른다 — 마이크 · 음성 인식 · 둘 다(#709)", async () => {
+  const cases = [
+    { microphone: "denied", speechRecognition: "granted", denied: "microphone" },
+    { microphone: "granted", speechRecognition: "denied", denied: "speech" },
+    { microphone: "denied", speechRecognition: "denied", denied: "both" },
+  ] as const;
+  for (const entry of cases) {
+    host({ microphone: entry.microphone, speechRecognition: entry.speechRecognition });
+    mount();
+    fireEvent.tap(id("roleplay-mission-mic"), {});
+    await settle();
+    expect(sheet()).toHaveAttribute("data-sheet", "denied");
+    expect(sheet()).toHaveAttribute("data-denied", entry.denied);
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});
+
 test("MM-UI4 녹음 장치가 권한 거부로 시작하지 못해도 같은 거부 시트가 선다", async () => {
   mount(voicePorts({ device: { mic: "denied" } }));
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(sheet()).toHaveAttribute("data-sheet", "denied");
+  expect(sheet()).toHaveAttribute("data-denied", "microphone");
 });
 
 test("MM-UI5 녹음 뒤 기기 쪽 실패는 ADR-0206 문구 · 마이크가 「Try again」, 장치 없음은 마이크가 꺼진다", async () => {
