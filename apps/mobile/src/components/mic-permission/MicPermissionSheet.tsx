@@ -4,23 +4,33 @@
 
 import type { ReactNode } from "@lynx-js/react";
 
+import type { MicDenied } from "../../lib/mic-permission";
 import { useUiCopy } from "../../lib/ui-copy";
+import type { MicPermissionCopy } from "../../lib/ui-copy-mic-permission";
 import { AppBottomSheet } from "../app-bottom-sheet/AppBottomSheet";
 import type { MicPermission } from "./use-mic-permission";
+
+/** 거부 시트 문구 — 거부된 권한을 이름합니다(iOS는 마이크 · 음성 인식이 따로, QA I4-1). */
+function deniedCopyOf(copy: MicPermissionCopy, denied: MicDenied): { title: string; body: string } {
+  if (denied === "speech") return { title: copy.speechDeniedTitle, body: copy.speechDeniedBody };
+  if (denied === "both") return { title: copy.bothDeniedTitle, body: copy.bothDeniedBody };
+  return { title: copy.deniedTitle, body: copy.deniedBody };
+}
 
 export function MicPermissionSheet({ mic }: { readonly mic: MicPermission }): ReactNode {
   const copy = useUiCopy().micPermission;
   if (mic.sheet === null) return null;
   const prime = mic.sheet === "prime";
+  const denied = deniedCopyOf(copy, mic.denied);
   const tap = (run: () => void) => (): void => {
     "background only";
     run();
   };
   return (
-    <view data-testid="mic-permission-sheet" data-sheet={mic.sheet}>
+    <view data-testid="mic-permission-sheet" data-sheet={mic.sheet} data-denied={mic.denied}>
       <AppBottomSheet
-        title={prime ? copy.primeTitle : copy.deniedTitle}
-        description={prime ? copy.primeBody : copy.deniedBody}
+        title={prime ? copy.primeTitle : denied.title}
+        description={prime ? copy.primeBody : denied.body}
         closeAccessibilityLabel={copy.close}
         dismissible={false}
         ondismiss={() => {}}

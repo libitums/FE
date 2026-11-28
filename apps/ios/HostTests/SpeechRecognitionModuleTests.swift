@@ -20,6 +20,14 @@ final class SpeechRecognitionModuleTests: XCTestCase {
 
   // 메서드 표가 JS 접점(`lib/speech-recognition.ts`)과 같다 — 거부 시트의 Open Settings(ADR-0206 D2)가
   // `openSettings`에 기대므로 빠지면 설정으로 가는 길이 조용히 사라진다.
+  /// QA I4-1 — 마이크를 거부하면 음성 인식 창을 연달아 띄우지 않는다.
+  func testAsksSpeechOnlyWhenMicrophoneIsGranted() {
+    XCTAssertTrue(SpeechRecognitionModule.shouldAskSpeech(microphone: "granted", speech: "not-determined"))
+    XCTAssertFalse(SpeechRecognitionModule.shouldAskSpeech(microphone: "denied", speech: "not-determined"))
+    XCTAssertFalse(SpeechRecognitionModule.shouldAskSpeech(microphone: "not-determined", speech: "not-determined"))
+    XCTAssertFalse(SpeechRecognitionModule.shouldAskSpeech(microphone: "granted", speech: "denied"))
+  }
+
   func testMethodLookupExposesOpenSettingsForDeniedSheet() {
     XCTAssertEqual(
       Set(SpeechRecognitionModule.methodLookup.keys),
