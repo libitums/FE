@@ -4,8 +4,8 @@
 import type { RoleplayMissionListCopy } from "../../lib/ui-copy-roleplay-mission-list";
 import type { MissionList } from "./roleplay-mission.contract";
 
-/** 카드 표시 — 리포트 준비됨(채점 대기) · 채점 중. 없으면 `null`(표시 없음). */
-export type MissionReportBadgeState = "ready" | "grading";
+/** 카드 표시 — 리포트 준비됨(채점 대기). 없으면 `null`(표시 없음). 채점은 미션 route 안에서만 돌아 목록은 채점 중을 모릅니다. */
+export type MissionReportBadgeState = "ready";
 
 /** 이 미션의 채점 대기 판 — 여럿이면 목록 순서의 첫째. 없으면 `null`. */
 export function pendingReportOf(
@@ -18,15 +18,12 @@ export function pendingReportOf(
     : { conversationId: found.conversationId, endedAt: found.endedAt };
 }
 
-/** 카드에 붙일 표시 — 채점 중인 판이면 `grading`, 대기 판이 있으면 `ready`. */
+/** 카드에 붙일 표시 — 대기 판이 있으면 `ready`. */
 export function missionReportBadgeOf(
   list: MissionList | null,
   missionId: string,
-  gradingConversationId: string | null = null,
 ): MissionReportBadgeState | null {
-  const pending = pendingReportOf(list, missionId);
-  if (pending === null) return null;
-  return pending.conversationId === gradingConversationId ? "grading" : "ready";
+  return pendingReportOf(list, missionId) === null ? null : "ready";
 }
 
 /** 표시의 글 — 카드의 접근성 이름에 덧붙일 때도 이것을 씁니다(「…, Report ready」). */

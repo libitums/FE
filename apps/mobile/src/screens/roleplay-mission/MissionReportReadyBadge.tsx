@@ -23,7 +23,7 @@ export function MissionReportReadyBadge({
   const copy = useMissionCopy();
   return (
     <view
-      className={`mission-report-badge${state === "ready" ? " mission-report-badge-ready" : ""}`}
+      className="mission-report-badge mission-report-badge-ready"
       data-testid={ids.reportReady(missionId)}
       data-state={state}
       accessibility-elements-hidden={true}

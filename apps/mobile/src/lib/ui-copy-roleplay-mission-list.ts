@@ -9,8 +9,8 @@ export type RoleplayMissionListCopy = {
   readonly form: string;
   readonly goalCount: (count: number) => string;
   readonly best: (score: number) => string;
-  /** 목록 카드의 채점 대기 판 표시(`pendingReports`) — 리포트 준비됨 · 채점 중. */
-  readonly reportReady: { readonly ready: string; readonly grading: string };
+  /** 목록 카드의 채점 대기 판 표시(`pendingReports`) — 리포트 준비됨. */
+  readonly reportReady: { readonly ready: string };
 };
 
 export const roleplayMissionListCopy = {
@@ -18,48 +18,48 @@ export const roleplayMissionListCopy = {
     form: "Mission",
     goalCount: (count) => n(count, "goal", "goals"),
     best: (score) => `Best ${String(score)}`,
-    reportReady: { ready: "Report ready", grading: "Scoring…" },
+    reportReady: { ready: "Report ready" },
   },
   es: {
     form: "Misión",
     goalCount: (count) => (count === 1 ? "1 objetivo" : `${String(count)} objetivos`),
     best: (score) => `Récord ${String(score)}`,
-    reportReady: { ready: "Informe listo", grading: "Puntuando…" },
+    reportReady: { ready: "Informe listo" },
   },
   ja: {
     form: "ミッション",
     goalCount: (count) => `目標 ${String(count)}つ`,
     best: (score) => `最高 ${String(score)}`,
-    reportReady: { ready: "レポート準備完了", grading: "採点中…" },
+    reportReady: { ready: "レポート準備完了" },
   },
   id: {
     form: "Misi",
     goalCount: (count) => `${String(count)} tujuan`,
     best: (score) => `Terbaik ${String(score)}`,
-    reportReady: { ready: "Laporan siap", grading: "Menilai…" },
+    reportReady: { ready: "Laporan siap" },
   },
   vi: {
     form: "Nhiệm vụ",
     goalCount: (count) => `${String(count)} mục tiêu`,
     best: (score) => `Cao nhất ${String(score)}`,
-    reportReady: { ready: "Báo cáo đã sẵn sàng", grading: "Đang chấm…" },
+    reportReady: { ready: "Báo cáo đã sẵn sàng" },
   },
   th: {
     form: "ภารกิจ",
     goalCount: (count) => `${String(count)} เป้าหมาย`,
     best: (score) => `สถิติ ${String(score)}`,
-    reportReady: { ready: "รายงานพร้อมแล้ว", grading: "กำลังให้คะแนน…" },
+    reportReady: { ready: "รายงานพร้อมแล้ว" },
   },
   my: {
     form: "မစ်ရှင်",
     goalCount: (count) => `ပန်းတိုင် ${String(count)} ခု`,
     best: (score) => `အကောင်းဆုံး ${String(score)}`,
-    reportReady: { ready: "အစီရင်ခံစာ အသင့်", grading: "အမှတ်ပေးနေသည်…" },
+    reportReady: { ready: "အစီရင်ခံစာ အသင့်" },
   },
   "zh-TW": {
     form: "任務",
     goalCount: (count) => `${String(count)} 個目標`,
     best: (score) => `最佳 ${String(score)}`,
-    reportReady: { ready: "報告已備妥", grading: "評分中…" },
+    reportReady: { ready: "報告已備妥" },
   },
 } satisfies Record<string, RoleplayMissionListCopy>;

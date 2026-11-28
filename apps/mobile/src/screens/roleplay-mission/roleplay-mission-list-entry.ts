@@ -24,7 +24,7 @@ export function missionItemSubtitle(
   return item.bestScore === null ? goals : `${goals} · ${copy.best(item.bestScore)}`;
 }
 
-/** 카드 낭독 이름 끝에 붙는 배지 글(「Report ready」 · 「Scoring…」). */
+/** 카드 낭독 이름 끝에 붙는 배지 글(「Report ready」). */
 export function missionItemBadgeSpoken(state: MissionReportBadgeState, language: string): string {
   return missionReportBadgeText(state, missionCopyFor(language));
 }
