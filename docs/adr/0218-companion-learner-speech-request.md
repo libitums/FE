@@ -1,6 +1,6 @@
 # ADR-0218: 학습자가 청한 말 단계 — 「존댓말로 해 주세요」 · 「반말해도 돼요」를 그 답부터 따르고 다시 청할 때까지 지킨다
 
-- 상태: **채택 — 서버 구현**(함수 · 마이그레이션 `20270129120000`). 앱 변경 없음. 운영 미적용. (2026-11-29)
+- 상태: **채택 — 서버 구현**(함수 · 마이그레이션 `20270129120000` · `20270129130000`). 앱 변경 없음. 운영 미적용. (2026-11-29)
 - 날짜: 2026-11-29
 - 다루는 축: 학습자가 고르는 말 단계(친밀도 사다리와 따로). [ADR-0168](0168-companion-romance-ladder.md)의 「말투는 친밀도로만 오르고 내려가지 않는다」는 그대로이고,
   그 위에 학습자 요청 층을 더한다.
@@ -69,10 +69,27 @@
 | Sonnet low 전 | 2/20 | 3/60 | 8/8 | 14/14 | 3.32 | 3.14 |
 | Sonnet low 후 | 20/20 | 59/60 | 8/8 | 14/14 | 3.68 | 3.68 |
 
-Haiku의 남은 실패는 대부분 도윤(카드 「손님 응대는 공손한 존댓말」)이 반말 요청을 거절한 대화 하나와 바꾸는 첫 말에 옛 단계가 섞인 것이다.
+Haiku의 남은 실패는 대부분 도윤(카드 「손님 응대는 공손한 존댓말」)이 반말 요청을 거절한 대화 하나와 바꾸는 첫 말에 옛 단계가 섞인 것이다 — 그 카드 줄은 D5로 지웠다.
 Sonnet 학습자 대화(Haiku, 6쌍 12턴): 요청 무시 28 → 2답, 말투 깨짐 31 → 4답, 1위 5/6.
 
 기존 정적 108케이스(새 rubric으로 함께 채점)에서 회귀 없음: Haiku 모두 통과 70% → 78%, Sonnet 81% → 87%.
+
+### D5. 도윤 카드의 가게 손님 말투 줄을 지운다 [사용자, 2026-11-29 개정]
+
+- 도윤 `register`(「손님 응대는 공손한 존댓말」)를 지운다(`20270129130000`, 하니스 스냅숏 `characters.json`도 같이). 컴패니언 도윤은 가게 손님이 아니라
+  친해지는 사람이고, 친밀도에 따른 말 단계 변화(상한 casual)가 더 중요하다. 말투는 「This learner」의 Speech level 줄이 정한다.
+- 근거: 이 줄 때문에 Haiku가 반말 요청을 「카페 손님께 말하던 습관이라 존댓말이 편해요」로 거절했다(i4 · i5의 도윤 대화 4개 중 3개).
+  지운 뒤 같은 대본 10회(Haiku medium, 프롬프트 · 상기문은 그대로): 요청 턴 거절 1/10(「처음 만난 분하고는 존댓말이 편해요」) · 섞임 1/10 · 바르게 바꿈 8/10,
+  요청 뒤 턴 20/20.
+
+### D6. 상태 줄 누락 — 지금은 허용 [사용자, 2026-11-29]
+
+- 누락률: 대본 대화 130턴 중 Haiku medium 약 5%(i4 6/130, 도윤 재실행 2/40), Sonnet low 약 1 ~ 2%. main은 0/130이었다.
+- 영향: 상태 줄이 없는 턴은 `speech_request`도 없으므로 요청이 저장되지 않는다. 그 답은 프롬프트대로 바꿨어도 다음 턴부터는 친밀도 단계로 돌아가고,
+  학습자가 다시 청해야 한다. 친밀도 증감도 그 턴은 0이다(친밀도는 사용자에게 보이지 않는다).
+- 허용 이유: 친밀도가 사용자에게 보이지 않고, 요청 턴 자체는 대부분 바르게 바뀐다. 다시 청하면 저장된다.
+- 다시 볼 조건: 운영 턴 meta의 `turnState` null 비율이 3%를 넘거나, 「존댓말로 해 달라고 했는데 다시 반말한다」는 피드백 · 학습자가 같은 요청을 한 대화에서
+  두 번 넘게 하는 대화가 주 20건을 넘으면 — 그때는 요청 낱말이 보이는 턴의 상태 줄 누락을 다시 만들기 대상으로 넣거나 상기문을 다시 본다.
 
 ## 하지 않은 것
 
@@ -98,7 +115,7 @@ Sonnet 학습자 대화(Haiku, 6쌍 12턴): 요청 무시 28 → 2답, 말투 �
 ## 재검토 조건
 
 - 운영 턴 meta에서 `turnState.speechRequest`가 적힌 턴이 주 100건을 넘으면, 표본 50개를 Opus로 채점해 오탐(요청 아닌데 적음) 5%가 넘는지 본다.
-- 상태 줄 누락률(턴 meta `turnState` null)이 #696 전보다 1%p 넘게 오르면 상기문을 다시 본다.
+- 상태 줄 누락은 D6의 조건으로 다시 본다.
 - 첫 인사 · 선톡 칩에서 말투가 고른 단계와 어긋난다는 피드백이 오면 그 맥락 RPC에도 `speechPref`를 넣는다.
 
 ## 앱 인계
@@ -111,8 +128,9 @@ Sonnet 학습자 대화(Haiku, 6쌍 12턴): 요청 무시 28 → 2답, 말투 �
   `companion-prompt.ts`(`PromptInput.speechPref` · 상태 줄), `companion-prompt-requests.ts`(요청 문장), `companion-prompt-anchor.ts`(상기문), `companion-segments.ts`
   (`speech_request` 읽기), `chat-send-{turn,finish,context,reply,suggest,story,turn-refuse}.ts`, `companion-proactive-{handler,context}.ts`,
   평가 `companion-eval-{judge,reply,schema,sets,sets-speech}.ts`, `companion-reply-check.ts`(주석).
-- DB: `20270129120000_companion_speech_pref.sql` — 칸 추가, `companion_finish_turn`에 `p_speech_request text default null`(옛 인자 10개 정의는 지운다),
+- DB: `20270129130000_companion_doyun_register.sql` — 도윤 `register` 삭제(D5). `20270129120000_companion_speech_pref.sql` — 칸 추가, `companion_finish_turn`에 `p_speech_request text default null`(옛 인자 10개 정의는 지운다),
   `begin_turn_base` · `companion_proactive_context`가 `speechPref`를 돌려준다(정의에서 해당 줄만 바꿈, 다시 적용해도 같음).
-- 시험: unit SL1 ~ SL8(`companion-speech-level.unit.test.ts`), CSP1 ~ CSP3(`chat-send-handler.unit.test.ts`), integration SP1 ~ SP6(`companion-speech-pref`).
-- 배포 순서: 마이그레이션(`supabase db query --linked -f apps/supabase-functions/supabase/migrations/20270129120000_companion_speech_pref.sql`) →
+- 시험: unit SL1 ~ SL8(`companion-speech-level.unit.test.ts`), CSP1 ~ CSP3(`chat-send-handler.unit.test.ts`), integration SP1 ~ SP7(`companion-speech-pref`, SP7은 도윤 카드).
+- 배포 순서: 마이그레이션 두 파일을 차례로(`supabase db query --linked -f apps/supabase-functions/supabase/migrations/20270129120000_companion_speech_pref.sql`,
+  이어서 `… -f apps/supabase-functions/supabase/migrations/20270129130000_companion_doyun_register.sql`) →
   함수 `chat-send` · `companion-proactive` · `companion-eval`. 함수를 먼저 올리면 요청 턴의 마무리가 인자를 몰라 실패한다(보통 턴은 돈다).

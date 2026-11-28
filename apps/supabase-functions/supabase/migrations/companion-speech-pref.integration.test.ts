@@ -156,3 +156,16 @@ test("SP6. 다시 적용해도 같다", async () => {
   expect(await relationship("haejun")).toMatchObject({ speech_pref: "polite" });
   expect(await begin("haejun")).toMatchObject({ speechPref: "polite" });
 });
+
+test("SP7. 도윤 카드에 가게 손님 말투 줄(register)이 없고, 다른 인물은 그대로다(20270129130000)", async () => {
+  const rows = (
+    await db.admin.query(
+      "select id, persona ? 'register' as has from companion.characters where id in ('doyun', 'jaemin', 'mina')",
+    )
+  ).rows as { id: string; has: boolean }[];
+  expect(Object.fromEntries(rows.map((row) => [row.id, row.has]))).toEqual({
+    doyun: false,
+    jaemin: true,
+    mina: true,
+  });
+});
