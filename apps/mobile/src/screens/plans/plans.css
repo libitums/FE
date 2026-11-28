@@ -409,7 +409,9 @@
 
 /* ---------------------------------------------------------------- 맥락 카드 묶음 */
 
+/* 부모(메신저 무료 다 씀 판)가 가운데 정렬이어도 폭을 채웁니다 — 내용 폭으로 줄면 Lynx가 카드 가운데 칸을 0으로 잡았습니다(QA F5-1, Android · iOS 둘 다). */
 .plan-offer {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: var(--libitum-spacing-12);

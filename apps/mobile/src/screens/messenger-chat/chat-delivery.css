@@ -109,6 +109,11 @@
   row-gap: var(--libitum-spacing-8);
 }
 
+/* 칸은 가로 줄용 `flex: 1 1 0`이라 세로 줄에서는 0이 높이가 됩니다 — Lynx가 칸 높이를 0으로 잡아 버튼이 겹쳤습니다(QA F3-3, Android · iOS 둘 다). */
+.chat-unsent-dialog .chat-modal-action {
+  flex: 0 0 auto;
+}
+
 .chat-history-failed-copy {
   display: flex;
   flex-direction: column;
