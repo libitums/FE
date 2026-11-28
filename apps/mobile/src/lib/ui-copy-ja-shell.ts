@@ -19,6 +19,7 @@ export const commonJa: CommonCopy = {
   back: "戻る",
   answerResult: { correct: "正解", incorrect: "不正解" },
   answerResultSuffix: { correct: "正解", incorrect: "不正解" },
+  correctAnswerSuffix: "正しい答え",
   resultAnnouncement: (result) => `結果、${result === "correct" ? "正解" : "不正解"}`,
   allQuestionsDone: "全問終了",
   seeResults: "結果を見る",

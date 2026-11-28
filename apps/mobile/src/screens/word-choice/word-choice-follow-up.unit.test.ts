@@ -153,12 +153,13 @@ describe("wordChoiceOptionsStateOf (CC6)", () => {
     expect(wordChoiceOptionsStateOf(sceneQuestion, open, "loaded")).toEqual({ kind: "open" });
   });
 
-  test("답한 뒤 저절로 넘기는 문항은 나머지를 비활성으로 둔다", () => {
+  test("답한 뒤 해설 판이 없는 문항은 나머지를 비활성으로 두고, 오답이면 정답 보기를 드러낸다(D1-C)", () => {
     expect(wordChoiceOptionsStateOf(plainQuestion, answered(0), "loaded")).toEqual({
       kind: "judged",
       index: 0,
       result: "incorrect",
       rest: "disabled",
+      answer: 2,
     });
     expect(wordChoiceOptionsStateOf(plainQuestion, answered(2), "loaded")).toEqual({
       kind: "judged",

@@ -101,14 +101,22 @@ export function solveActivity(activity: CatalogActivity, right: boolean, last = 
         const picture = screen.queryByTestId("word-choice-picture-image");
         if (picture !== null) fireEvent(picture, new window.Event("bindEvent:load"));
         tapChoice(right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0);
-        // 문화 확인은 해설 판의 Continue로 넘기고, 나머지는 저절로 넘어갑니다.
-        tapId(question.culture === undefined ? "learning-shell-advance" : "learning-shell-action");
+        // 문화 확인은 해설 판의 Continue, 나머지는 맞히면 넘김 층 · 틀리면 Continue(D1-C)입니다.
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "listening":
       for (const question of activity.questions) {
         tapChoice(right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0);
-        tapId("learning-shell-advance");
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "sentence-order":

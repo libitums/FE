@@ -39,10 +39,11 @@ function wait(ms: number): void {
 }
 
 // 손가락이 한 자리에 머문 채 빠르게 누르는 연타입니다. 넘김 층이 서 있으면 층이, 아니면 그 자리의 보기가 탭을 받습니다.
+// 정답 보기(0)를 누릅니다 — 오답은 넘김 층 없이 Continue를 기다리므로(D1-C) 저절로 넘김의 연타는 정답에서만 납니다.
 function burst(times: number, gapMs: number): void {
   for (let tap = 0; tap < times; tap += 1) {
     const layer = screen.queryByTestId("learning-shell-advance");
-    fireEvent.tap(layer ?? option(1), {});
+    fireEvent.tap(layer ?? option(0), {});
     wait(gapMs);
   }
 }

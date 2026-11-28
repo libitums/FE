@@ -327,6 +327,19 @@ e2e의 판정 조건은 플랫폼으로 가른다 — 즉시성(정착 전 나�
      unit `learning-input-gate.unit.test.ts` · ui `LearningShell.input-gate.ui.test.tsx` · `learning-input-gate.leaves.ui.test.tsx` · integration
      `lesson-answer-tap-guard.integration.test.tsx`(실제 활동 · 셸 · 보기로 연타 — 자물쇠를 끄면 문항 2 → 4가 재현된다).
 
+3. **2026-11-28 — 보기를 고른 뒤 저절로 넘기는 것은 맞혔을 때뿐이다. 틀리면 정답 보기를 함께 보이고 아래 「Continue」를 기다린다(사용자 결정 D1-C, 브랜치 `feat/lesson-wrong-shows-answer`).**
+   정정 기록 2의 「타이머 넘김(2.5초)은 그대로다」는 이제 정답에만 맞다. 오답 뒤 2.5초는 고른 보기의 빨강을 보고 끝나서, 무엇이 정답이었는지 배울 틈이 없었다.
+   - **대상**: 「보기 고르기」 흐름을 쓰는 학습형 둘 — 뜻 고르기(`word-choice`, 그림 문항 포함)와 듣기(`listening`). 문화 확인은 원래 해설 판 + Continue라 그대로이고, 나머지 보기를 접으므로
+     정답 보기를 드러내지 않는다. 음절 · 짝 맞추기 · 순서 · 자판은 보기 고르기 흐름이 아니라 이 결정 밖이다.
+   - **보기**: 고른 보기는 지금처럼 빨강 + `Incorrect`, 정답 보기는 OptionSelector의 correct 꼴(초록 테두리 · 체크)로 함께 선다(`QuestionOptionsState.judged.answer`, 순수 `judgedOptionsState`).
+     정답 보기의 낭독 이름 끝에 「correct answer」(8개 언어 `common.correctAnswerSuffix`)가 붙는다(`choiceMarkAt`). 답 전에는 어느 보기도 꼬리가 없다 — 답을 미리 알리지 않는다는 원칙은 그대로다.
+   - **넘김**: 셸의 넘김 걸음에 `delayMs: null`(기다리는 걸음, 순수 `advanceDelayAfter`)을 더했다. 그때는 넘김 층과 타이머가 없고, 아래 주 버튼(`common.continue`)이 같은 걸음을 `runAdvance`로
+     한 번만 밟는다 — 다시 도전의 판 안 Continue가 걸음을 밟는 길과 같다. 다시 도전 중이면 판(`Not quite`)의 Continue가 그대로 그 걸음을 밟는다. Continue는 셸의 `handleAction`을 지나 정정 기록 2의
+     자물쇠(`learningInputOpen`)를 읽는다. 기다리는 걸음이 서면 다음 프레임에 스크린리더 초점을 Continue(`#learning-shell-action`)로 옮긴다.
+   - **검증**: unit `question-options.unit.test.ts` QO-D1 · `answer-advance.unit.test.ts` · 낭독 이름 둘, ui `LearningShell.wait.ui.test.tsx` · `WordChoiceScreen.wrong-answer.ui.test.tsx` ·
+     `ListeningScreen.wrong-answer.ui.test.tsx`, integration `lesson-wrong-answer-continue.integration.test.tsx`(오답 → 정답 표시 → Continue 전 넘김 없음 → Continue 연타는 한 문항 → 다음 문항).
+     오답 뒤 넘김 층을 누르던 기존 시험은 Continue를 누르도록 고쳤다.
+
 ## 되묻는 것 — design-system
 
 | id | 질문 | 출처 | 지금 FE의 읽기 |

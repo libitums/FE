@@ -35,6 +35,7 @@ export function LearningShellActions({
       {secondaryAction}
       {button === undefined ? (
         <view
+          id="learning-shell-action"
           className="learning-shell-action"
           data-testid="learning-shell-action"
           accessibility-element={true}

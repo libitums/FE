@@ -343,7 +343,12 @@ function solveActivity(activity: CatalogActivity, right: boolean, last = true): 
         tapId(
           `ui-lynx-option-selector-item-choice-${right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0}`,
         );
-        tapId(question.culture === undefined ? "learning-shell-advance" : "learning-shell-action");
+        // 문화 확인은 해설 판의 Continue, 나머지는 맞히면 넘김 층 · 틀리면 Continue(D1-C)입니다.
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "listening":
@@ -351,7 +356,11 @@ function solveActivity(activity: CatalogActivity, right: boolean, last = true): 
         tapId(
           `ui-lynx-option-selector-item-choice-${right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0}`,
         );
-        tapId("learning-shell-advance");
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "sentence-order":
