@@ -96,3 +96,10 @@ test("SP6. 끊기는 어느 줄에서든 끊김으로 가고, 끊긴 뒤 · 받�
     expect(reduce(initialStoryCallPlayer, { type })).toBe(initialStoryCallPlayer);
   }
 });
+
+test("SP7. 연결 중(0)에 멈췄다 이어 가면 연결 중 그대로이고 연결 시간을 새로 센다", () => {
+  const resumed = answered({ type: "togglePause" }, { type: "togglePause" });
+  expect(at(resumed)).toBe("active:0");
+  expect(storyCallHoldRunning(resumed)).toBe(true);
+  expect(at(reduce(resumed, { type: "holdElapsed" }))).toBe("active:1");
+});

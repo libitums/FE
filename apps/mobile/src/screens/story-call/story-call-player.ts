@@ -85,10 +85,11 @@ export function storyCallPlayerReducer(lineCount: number, voiced: StoryCallLineV
       case "previous":
         return goTo(state, Math.max(1, state.shown - 1), lineCount, voiced);
       case "togglePause":
-        // 다시 이어 가면 그 줄을 처음부터 다시 들려 주고 머무는 시간도 새로 셉니다.
-        return state.paused
-          ? { ...goTo(state, Math.max(1, state.shown), lineCount, voiced), paused: false }
-          : { ...state, paused: true };
+        // 다시 이어 가면 그 줄을 처음부터 다시 들려 주고 머무는 시간도 새로 셉니다. 연결 중이면 연결 시간을 새로 셉니다.
+        if (!state.paused) return { ...state, paused: true };
+        return state.shown === 0
+          ? { ...state, paused: false, held: false, take: state.take + 1 }
+          : { ...goTo(state, state.shown, lineCount, voiced), paused: false };
       case "toggleMute": {
         const muted = !state.muted;
         // 끄면 소리를 기다리지 않습니다. 다시 켜면 지금 줄을 처음부터 들려 주고 그 소리를 기다립니다.
