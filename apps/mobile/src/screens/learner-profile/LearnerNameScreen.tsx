@@ -35,7 +35,8 @@ export function LearnerNameScreen({
   const [noticed, setNoticed] = useState(false);
   // 입력 칸이 비제어라 Shuffle은 키를 바꿔 새 이름으로 다시 세웁니다.
   const [shuffles, setShuffles] = useState(0);
-  useScreenBack(onBack);
+  // 뒤로가 없으면(로그인한 회원 — 앞 단계가 로그인뿐) 시스템 뒤로를 삼킵니다(QA F1-2). 세션이 선 채 로그인 화면으로 가지 않습니다.
+  useScreenBack(onBack ?? swallowBack);
 
   const checked = learnerNameFrom(name);
   const issue = checked.ok ? null : checked.issue;
@@ -62,15 +63,17 @@ export function LearnerNameScreen({
   return (
     <view className="learner-signup-screen" data-testid="learner-name-screen">
       <view className="learner-signup-header">
-        <view data-testid="learner-name-screen-back">
-          <RoundButton
-            accessibilityLabel={copy.signup.back}
-            icon={arrowLeft}
-            variant="neutral"
-            size="xl"
-            bindtap={onBack}
-          />
-        </view>
+        {onBack === undefined ? null : (
+          <view data-testid="learner-name-screen-back">
+            <RoundButton
+              accessibilityLabel={copy.signup.back}
+              icon={arrowLeft}
+              variant="neutral"
+              size="xl"
+              bindtap={onBack}
+            />
+          </view>
+        )}
         <EntryStepBar current={1} total={stepCount} />
       </view>
 
@@ -187,3 +190,5 @@ export function LearnerNameScreen({
     </view>
   );
 }
+
+const swallowBack = (): void => undefined;

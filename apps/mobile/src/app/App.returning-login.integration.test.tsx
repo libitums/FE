@@ -231,7 +231,8 @@ test("[RL9] 맵으로 바로 가도 UI 언어는 영어로 저장되고, 이미 
 });
 
 test("[RL10] 세션 갱신 부팅은 알림 권한을 묻지 않는다", async () => {
-  stubServer({ progress: noRecord, profile: noRecord });
+  // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+  stubServer({ progress: noRecord, profile: progressOf(learnerProfileRecord) });
   const host = stubHost({
     [authSessionStorageKey]: serializeAuthSession({
       accessToken: accessTokenWithSub,
@@ -267,7 +268,8 @@ test("[RL11] 프로필 업로드는 서버 조회(판정) 뒤에 한 번 나간�
 });
 
 test("[RL12] 세션 갱신 부팅에서도 프로필 동기화가 시작되고 재진입 이벤트는 없다", async () => {
-  const server = stubServer({ progress: noRecord, profile: noRecord });
+  // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+  const server = stubServer({ progress: noRecord, profile: progressOf(learnerProfileRecord) });
   stubHost({
     [authSessionStorageKey]: serializeAuthSession({
       accessToken: accessTokenWithSub,
