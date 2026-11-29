@@ -6,6 +6,7 @@ import {
 } from "./companion-contract/index.ts";
 import { createMissionTtsHandler } from "./mission-tts-handler.ts";
 import { fakeVoice, ttsRequest, voiceEnv, voiceMessage } from "./mission-voice.test-support.ts";
+import { isMp3Frame } from "./speech-audio.test-support.ts";
 
 // mission-tts — 가짜 ElevenLabs(TTS) · Storage · RPC.
 
@@ -34,11 +35,11 @@ describe("mission-tts", () => {
     const parsed = missionTtsResponseSchema.parse(body);
     expect(parsed).toMatchObject({ cached: false, mime: "audio/mpeg" });
     expect(parsed.url).toMatch(
-      /^https:\/\/ref\.supabase\.co\/storage\/v1\/object\/sign\/companion-media\/mission-tts\/eleven_v4_turbo\/rCm09Tf1yMYbOyCRLDyB\/[0-9a-f]{64}\.mp3\?token=t$/,
+      /^https:\/\/ref\.supabase\.co\/storage\/v1\/object\/sign\/companion-media\/mission-tts\/v2\/eleven_v4_turbo\/rCm09Tf1yMYbOyCRLDyB\/[0-9a-f]{64}\.mp3\?token=t$/,
     );
     expect(fake.vendor).toEqual([
       {
-        url: "https://api.elevenlabs.io/v1/text-to-speech/rCm09Tf1yMYbOyCRLDyB?output_format=mp3_44100_128",
+        url: "https://api.elevenlabs.io/v1/text-to-speech/rCm09Tf1yMYbOyCRLDyB?output_format=pcm_24000",
         body: { text: "아메리카노 두잔, 구천원이에요.", model_id: "eleven_v4_turbo" },
       },
     ]);
@@ -46,6 +47,10 @@ describe("mission-tts", () => {
     expect(begin).toMatchObject({ p_kind: "tts", p_target: { kind: "message", id: voiceMessage } });
     expect(outcomes(fake)).toEqual(["ok"]);
     expect([...fake.stored.keys()]).toHaveLength(1);
+    // 받은 PCM을 크기를 맞춘 mp3로 올리고, 맞춘 기록을 호출 기록에 남긴다(ADR-0220).
+    expect(isMp3Frame([...fake.stored.values()][0]!)).toBe(true);
+    const finish = fake.rpc.find((c) => c.fn === "companion_mission_voice_finish")!.args;
+    expect(finish["p_meta"]).toMatchObject({ loudness: { inputLufs: -33, gainDb: 17 } });
   });
 
   test("VT2. 같은 (음성 · 모델 · 읽는 글)은 캐시 적중 — 벤더를 다시 부르지 않음(다른 판 · 사용자도 같은 파일)", async () => {

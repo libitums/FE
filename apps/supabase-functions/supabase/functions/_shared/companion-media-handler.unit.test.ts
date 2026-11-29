@@ -9,6 +9,7 @@ import {
   missingKeys as missingFor,
 } from "./companion-media-env.ts";
 import { purgeUserMedia } from "./companion-media-purge.ts";
+import { isMp3Frame, quietSpeechPcm } from "./speech-audio.test-support.ts";
 import { createDeleteAccountHandler } from "./delete-account-handler.ts";
 import {
   CHECK_MINOR_RULES,
@@ -33,7 +34,8 @@ const MESSAGE = "33333333-3333-4333-8333-333333333333";
 const MEDIA = "44444444-4444-4444-8444-444444444444";
 const SERVICE = "service-role-key";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
-const MP3 = new Uint8Array([0x49, 0x44, 0x33, 9, 9]);
+/** ElevenLabs `pcm_24000` 응답(조용한 1.2초) — 서버가 −16 LUFS mp3로 바꿔 올린다(ADR-0220). */
+const PCM = quietSpeechPcm();
 
 const env: MediaEnv = {
   supabaseUrl: SUPA,
@@ -267,7 +269,7 @@ beforeEach(() => {
       body: { data: [{ b64_json: base64FromBytes(PNG) }], usage: { output_tokens: 1568 } },
     },
   ];
-  eleven = [{ status: 200, bytes: MP3 }];
+  eleven = [{ status: 200, bytes: PCM }];
   uploadStatus = 200;
 });
 
@@ -622,13 +624,13 @@ test("MH9. 나이 모름 · 미성년자는 더 엄격한 규칙(닿는 선만 �
   );
 });
 
-test("MH10. 음성 — ElevenLabs eleven_v3(speed 없음) → mp3 올리기 → complete · 5xx는 한 번 다시 · 올리기 실패는 failed", async () => {
+test("MH10. 음성 — ElevenLabs eleven_v3(speed 없음, PCM) → −16 LUFS mp3 올리기 → complete · 5xx는 한 번 다시 · 올리기 실패는 failed", async () => {
   begin = okBegin("voice", voiceJob);
   const answer = await run("voice");
   expect(answer).toMatchObject({ status: 202, body: { media: { kind: "voice", cost: 15 } } });
   const [speech] = callsTo("https://api.elevenlabs.io/");
   expect(speech!.url).toBe(
-    "https://api.elevenlabs.io/v1/text-to-speech/WW9FljMgKZtSNvBwgs3R?output_format=mp3_44100_128",
+    "https://api.elevenlabs.io/v1/text-to-speech/WW9FljMgKZtSNvBwgs3R?output_format=pcm_24000",
   );
   expect(speech!.body).toEqual({ text: "오늘은 궁 마당에서 수업해요!", model_id: "eleven_v3" });
   expect(speech!.headers["xi-api-key"]).toBe("eleven-test");
@@ -637,12 +639,19 @@ test("MH10. 음성 — ElevenLabs eleven_v3(speed 없음) → mp3 올리기 → 
     `${SUPA}/storage/v1/object/companion-media/${USER}/${MEDIA}.mp3`,
     "audio/mpeg",
   ]);
+  expect(isMp3Frame(upload.body as Uint8Array)).toBe(true);
   expect(finished()).toMatchObject({
     p_status: "complete",
     p_result: {
       path: `${USER}/${MEDIA}.mp3`,
       mime: "audio/mpeg",
-      meta: { aiGenerated: true, engine: "elevenlabs", model: "eleven_v3", retries: 0 },
+      meta: {
+        aiGenerated: true,
+        engine: "elevenlabs",
+        model: "eleven_v3",
+        retries: 0,
+        loudness: { version: "v2", inputLufs: -33 },
+      },
     },
   });
   expect(callsTo("https://api.anthropic.com/")).toHaveLength(0);
@@ -651,7 +660,7 @@ test("MH10. 음성 — ElevenLabs eleven_v3(speed 없음) → mp3 올리기 → 
   work = [];
   eleven = [
     { status: 503, body: {} },
-    { status: 200, bytes: MP3 },
+    { status: 200, bytes: PCM },
   ];
   await run("voice");
   expect(callsTo("https://api.elevenlabs.io/")).toHaveLength(2);
@@ -667,7 +676,7 @@ test("MH10. 음성 — ElevenLabs eleven_v3(speed 없음) → mp3 올리기 → 
   calls = [];
   work = [];
   uploadStatus = 500;
-  eleven = [{ status: 200, bytes: MP3 }];
+  eleven = [{ status: 200, bytes: PCM }];
   await run("voice");
   expect(finished()).toMatchObject({ p_status: "failed", p_result: { failure: "storage_failed" } });
 });
@@ -865,7 +874,7 @@ test("MH16. 예산 — 음성 첫 5xx가 100초면 남은 15초로 한 번 더 �
   work = [];
   eleven = [
     { status: 503, body: {} },
-    { status: 200, bytes: MP3 },
+    { status: 200, bytes: PCM },
   ];
   await slowRun({ "https://api.elevenlabs.io/": [120_000] })("voice");
   expect(callsTo("https://api.elevenlabs.io/")).toHaveLength(1);

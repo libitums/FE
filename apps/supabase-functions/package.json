@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.3.0",
+    "@breezystack/lamejs": "1.2.7",
     "zod": "4.6.6"
   },
   "devDependencies": {

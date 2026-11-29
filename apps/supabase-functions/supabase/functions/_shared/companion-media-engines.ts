@@ -101,43 +101,7 @@ export async function claudeTool(
 
 // ------------------------------------------------------------------ ElevenLabs
 
-/**
- * `POST /v1/text-to-speech/{voice}` — mp3(44.1kHz 128kbps). `voice_settings.speed`는 보내지 않는다 — ElevenLabs 문서상 eleven_v3는
- * 받지 않는다(lab과 같다). 0.85배 재생은 앱이 한다.
- */
-export async function elevenSpeech(
-  fetchImpl: Fetch,
-  apiKey: string,
-  input: { readonly voiceId: string; readonly model: string; readonly text: string },
-  timeoutMs: number,
-): Promise<Uint8Array> {
-  let response: Response;
-  try {
-    response = await fetchImpl(
-      `${ELEVEN_URL}/text-to-speech/${encodeURIComponent(input.voiceId)}?output_format=mp3_44100_128`,
-      {
-        method: "POST",
-        headers: { "xi-api-key": apiKey, "Content-Type": "application/json", Accept: "audio/mpeg" },
-        body: JSON.stringify({ text: input.text, model_id: input.model }),
-        signal: AbortSignal.timeout(timeoutMs),
-      },
-    );
-  } catch (error) {
-    throw new EngineError(`ElevenLabs connection failed: ${(error as Error).name}`, true);
-  }
-  if (response.status !== 200) {
-    const body = (await response.text().catch(() => "")).slice(0, 200);
-    throw new EngineError(
-      `ElevenLabs ${response.status}: ${body}`,
-      retryableStatus(response.status),
-      false,
-      response.status,
-    );
-  }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length === 0) throw new EngineError("ElevenLabs: empty audio", true);
-  return bytes;
-}
+// TTS(`elevenSpeech`)는 `eleven-speech.ts` — mp3 인코더를 품어, 음성을 쓰지 않는 함수 번들에 들어가지 않게 따로 둔다.
 
 // ------------------------------------------------------------------ Storage (서버 키)
 

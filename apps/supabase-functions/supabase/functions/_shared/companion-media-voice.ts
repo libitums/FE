@@ -1,10 +1,13 @@
-// 음성 백그라운드 작업: ElevenLabs 1회(엔진 오류만 한 번 다시) → Storage(`<user_id>/<media_id>.mp3`) → complete.
+// 음성 백그라운드 작업: ElevenLabs 1회(엔진 오류만 한 번 다시, PCM → −16 LUFS로 맞춘 mp3 — ADR-0220) → Storage(`<user_id>/<media_id>.mp3`) → complete.
+// 파일 이름은 매번 새 media id라 옛 날것 파일을 다시 쓸 일이 없다 — 판은 `meta.loudness.version`으로만 남긴다.
 // 시간 예산(`companion-media-budget.ts`): 재시도 · 올리기는 남은 예산 안에서만. 쓴 제한 시간은 `meta.timeouts`.
 // 던지지 않는다. 예상 못 한 오류도 failed로 닫는다(예약 해제).
 
 import { VOICE_PHASES } from "./companion-media-budget.ts";
-import { elevenSpeech, uploadMedia } from "./companion-media-engines.ts";
+import { uploadMedia } from "./companion-media-engines.ts";
 import type { MediaEnv } from "./companion-media-env.ts";
+import { elevenSpeech } from "./eleven-speech.ts";
+import { speechAudioVersion } from "./speech-mp3.ts";
 import {
   budgetExhausted,
   budgetFor,
@@ -56,8 +59,9 @@ export async function runVoice(deps: MediaRunDeps, env: MediaEnv, job: VoiceJob)
         },
         () => budget.timeoutFor(VOICE_PHASES.speech, deps.textTimeoutMs),
       );
-      audio = spoken.value;
+      audio = spoken.value.bytes;
       meta["retries"] = spoken.retries;
+      meta["loudness"] = { version: speechAudioVersion, ...spoken.value.loudness };
     } catch (error) {
       meta["retries"] = (error as { retries?: number }).retries ?? 0;
       return await done("failed", { failure: "engine_failed", error: short(error) });

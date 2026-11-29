@@ -583,7 +583,7 @@ ops-dashboard가 검사 · 피드백 프롬프트를 케이스 묶음으로 돌�
 
 ### 스냅샷 · 음성 — companion-snapshot · companion-voice
 
-캐릭터 메시지 한 장면 → 이미지 한 장, 메시지의 한국어 대사 → mp3 한 개. 규칙은 [명세](../../docs/specs/ai-companion-snapshot.md), 결정은 ADR-0146.
+캐릭터 메시지 한 장면 → 이미지 한 장, 메시지의 한국어 대사 → mp3 한 개(ElevenLabs PCM → −16 LUFS로 맞춘 24kHz 64kbps, ADR-0220). 규칙은 [명세](../../docs/specs/ai-companion-snapshot.md), 결정은 ADR-0146.
 
 - 요청: 앱은 JWT + `{"message_id","again"?}`, 플레이그라운드는 서버 키 + `{"user_id","message_id","again"?}`. 계약은 `companion-media-*`(JSON Schema).
 - 응답: 202 `{media, cached:false}`(pending · 예약) 또는 200 `{media, cached:true}`(저장본, 무료). 오류 코드 · 상태는 계약 `MEDIA_ERRORS`.
@@ -727,7 +727,7 @@ COMPANION_MISSION_HINT_MODEL=       # 힌트 모델 id. 비워 두면 claude-hai
 - **`mission-tts`**: `{conversation_id, kind: "message", message_id}`(상대역 메시지 · 진입 대사) 또는 `{…, kind: "hint", hint_no}`(힌트 예문) → `{url, expiresAt, cached, mime}`.
   **앱이 보낸 글은 합성하지 않는다** — SQL이 그 판의 메시지에서 말 조각(speech)만 꺼내고(행동 지문 제외), 힌트는 `mission-hint`가 저장한 예문(`companion.mission_hints`, 응답의 `hintNo`)을 읽는다.
   읽기 글은 숫자를 한국어 수로(`spokenText`). 음성 = 미션 파일 `counterpart.voice`(없으면 `COMPANION_MISSION_TTS_VOICE`). 실패는 가벼운 `tts_unavailable` 503(앱은 조용히 글자만).
-- **돌려주는 방식 = 1단계 음성과 같은 비공개 버킷 `companion-media` + 서명 주소**(파일 `mission-tts/<모델>/<음성>/<읽는 글 sha256>.mp3`, 1시간).
+- **돌려주는 방식 = 1단계 음성과 같은 비공개 버킷 `companion-media` + 서명 주소**(파일 `mission-tts/v2/<모델>/<음성>/<읽는 글 sha256>.mp3`, 1시간 — `v2`는 소리 크기 맞추기 판, ADR-0220).
   응답 본문 스트리밍 대신 이것을 고른 까닭: ① 같은 글(진입 대사 · 정형 문장)은 사용자 사이에서 한 번만 합성하는 캐시가 파일 자리 하나로 된다(캐시 적중은 서명 한 번, 벤더 0원)
   ② 앱의 재생 포트(`play(url)`)가 주소를 받는다 ③ 다시 듣기 · 리포트에서 같은 주소를 쓴다. 대가는 첫 합성의 첫 소리가 「합성 끝 + 올리기 + 서명」만큼 늦는 것(실측 합성 전체 0.34 ~ 0.6초 + 저장 왕복) —
   첫 소리를 더 당겨야 하면 캐시 빗나감에서만 본문 스트리밍을 더하는 것이 다음 단계다. 공유 파일이라 앱이 자기 토큰으로 서명할 수 없어(정책은 `<user_id>/`만) 서버가 서명한다.

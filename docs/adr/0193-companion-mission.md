@@ -108,6 +108,10 @@
 - **줄인 동작**: 띠의 물결 막대와 마이크 번지는 고리가 서지 않는다(점 · 정지한 빛만).
 - **순수 판정**: `mission-turn-band.ts`(차례 · 남은 턴 · 마지막 턴 · 칸 막대 · 잠금 · 낭독), 결선 `use-mission-turn.ts`. 남은 턴은 서버가 턴을 센 값(`mission` 이벤트) 그대로라 보낸 직후 「thinking」 동안은 줄기 전 수다.
 
+### D19. 상대역 음성의 소리 크기 · 캐시 판 (2026-11-30 개정, 사용자 승인 「미션 음성 · 메신저 음성 둘 다」)
+- **무엇**: `mission-tts`가 ElevenLabs PCM을 받아 −16 LUFS · 트루 피크 −1.5 dBTP 안쪽으로 맞춘 24kHz 64kbps mp3를 올린다. 캐시 경로는 `mission-tts/v2/<모델>/<음성>/<sha256>.mp3` — 옛 날것 파일(10 ~ 12 dB 작음)은 더는 서명하지 않는다. 응답 형식(`audio/mpeg` 서명 주소)은 그대로라 앱 변경이 없다.
+- **지연**: 크기 맞추기 + 인코딩은 소리 1초당 CPU 8 ~ 9 ms(3초 대사 25ms 안팎) — 지연 예산 0.6초 안이다. 결정 · 실측 · 버린 대안은 [ADR-0220](0220-tts-loudness-normalization.md).
+
 ### 다시 정의한 기존 함수 · 제약 (미션 마이그레이션, 2026-11-26 기준)
 - `companion_release_stale_holds` — 판 단위 예약(reason `mission`)을 「열린 예약 해제」에서 뺀다.
 - `companion_media_orphans` — main 최신(예시 파일 `samples/` 제외) + 미션 합성 캐시 `mission-tts/` 제외.
