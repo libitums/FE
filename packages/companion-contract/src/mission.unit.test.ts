@@ -87,6 +87,34 @@ describe("미션 정의", () => {
       }),
     ).not.toEqual([]);
   });
+
+  test("MC11. sceneArt(선택) — content/images 상대 경로 · zoom 1~2 · shiftY 0~1만 받고, 목록 칸에 실린다", () => {
+    const art = { path: "content/images/u06-cafe/pre-5-v2.webp", zoom: 1.1, shiftY: 0 };
+    expect(issues({ ...missionDefinitionFixture, sceneArt: art })).toEqual([]);
+    expect(
+      missionDefinitionSchema.parse({ ...missionDefinitionFixture, sceneArt: art }).sceneArt,
+    ).toEqual(art);
+    for (const bad of [
+      { ...art, path: "https://evil.example/x.webp" },
+      { ...art, path: "/content/images/u06-cafe/pre-5.webp" },
+      { ...art, path: "content/images/../secret.webp" },
+      { ...art, path: "content/audio/u06-cafe/a.mp3" },
+      { ...art, zoom: 0.9 },
+      { ...art, zoom: 2.1 },
+      { ...art, shiftY: -0.1 },
+      { ...art, shiftY: 1.1 },
+      { path: art.path, zoom: 1 },
+    ])
+      expect(issues({ ...missionDefinitionFixture, sceneArt: bad })).not.toEqual([]);
+    const [first] = missionListFixture.missions;
+    const list = (sceneArt: unknown) => ({
+      ...missionListFixture,
+      missions: [{ ...first, sceneArt }],
+    });
+    expect(missionListSchema.safeParse(list(art)).success).toBe(true);
+    expect(missionListSchema.safeParse(list(null)).success).toBe(true);
+    expect(missionListSchema.parse(list(art)).missions[0]?.sceneArt).toEqual(art);
+  });
 });
 
 describe("미션 요청", () => {

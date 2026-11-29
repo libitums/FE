@@ -1,7 +1,7 @@
 {
   "id": "u06-cafe",
   "episodeId": "u06-cafe",
-  "version": 4,
+  "version": 5,
   "title": {
     "ko": "커피 주문하기",
     "en": "Order a coffee"
@@ -88,5 +88,10 @@
       "meaning": "How much is/are the {N}?"
     }
   ],
-  "turnLimit": 10
+  "turnLimit": 10,
+  "sceneArt": {
+    "path": "content/images/u06-cafe/pre-5-v2.webp",
+    "zoom": 1.1,
+    "shiftY": 0
+  }
 }

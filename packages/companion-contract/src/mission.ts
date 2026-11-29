@@ -102,6 +102,19 @@ export const missionOpeningSchema = z.catchall(
   text(400),
 );
 
+/**
+ * (선택, 2026-11-30) 대화 화면(안 A)의 장면 그림 — 상대가 정면에 선 에피소드 컷과 크롭. `path`는 에피소드 JSON의 `image_url` 꼴
+ * (`content/images/<에피소드>/<파일>`)이고 앱이 콘텐츠 그림 포트로 원격 주소를 풉니다. 그림은 화면을 덮도록 채우고 `zoom`배(1 ~ 2)로
+ * 키워 세로 `shiftY`(0 = 위 맞춤, 0.5 = 가운데, 1 = 아래) 자리를 남깁니다. 없으면 앱 표 → 미리보기 표지(가운데) 순서입니다.
+ */
+export const MISSION_SCENE_ART_PATH =
+  /^content\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:webp|png|jpe?g)$/;
+export const missionSceneArtSchema = z.object({
+  path: z.string().check(z.maxLength(200), z.regex(MISSION_SCENE_ART_PATH)),
+  zoom: z.number().check(z.gte(1), z.lte(2)),
+  shiftY: z.number().check(z.gte(0), z.lte(1)),
+});
+
 const unique = (values: readonly string[]) => new Set(values).size === values.length;
 
 /** 미션 파일 하나(PRD 부록 A). 목표 id · 표현 id는 겹치지 않고, 필수 목표가 하나 이상 있어야 합니다. */
@@ -118,6 +131,7 @@ export const missionDefinitionSchema = z
     goals: z.array(missionGoalSchema).check(z.minLength(1), z.maxLength(8)),
     targetExpressions: z.array(missionTargetExpressionSchema).check(z.maxLength(6)),
     turnLimit: z.int().check(z.gte(MISSION_TURN_LIMIT_MIN), z.lte(MISSION_TURN_LIMIT_MAX)),
+    sceneArt: z.optional(missionSceneArtSchema),
   })
   .check(
     z.refine((mission) => unique(mission.goals.map((goal) => goal.id)), "goal-ids-unique"),
@@ -137,6 +151,7 @@ export type MissionDefinition = z.infer<typeof missionDefinitionSchema>;
 export type MissionGoal = z.infer<typeof missionGoalSchema>;
 export type MissionTargetExpression = z.infer<typeof missionTargetExpressionSchema>;
 export type MissionCounterpartBase = z.infer<typeof missionCounterpartBaseSchema>;
+export type MissionSceneArtSpec = z.infer<typeof missionSceneArtSchema>;
 
 // ------------------------------------------------------------------ 판의 값
 

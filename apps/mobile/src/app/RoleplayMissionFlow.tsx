@@ -135,7 +135,7 @@ export type RoleplayMissionRouteProps = Omit<
   readonly device: MissionAudioDevice;
   readonly imageUrlOf: (episodeId: string) => string | null;
   readonly ordinalOf: (episodeId: string) => number | null;
-  /** 콘텐츠 그림 경로(`content/images/…`) → 주소 — 대화 화면의 캐릭터 그림(`missionSceneArtOf`). 없으면 표지 그림으로 대체. */
+  /** 콘텐츠 그림 경로(`content/images/…`) → 주소 — 대화 화면의 장면 그림(`missionSceneArtOf`: 서버 `sceneArt` → 앱 표). 없으면 표지 그림으로 대체. */
   readonly contentImageUrlOf?: (path: string) => string | null;
 };
 
@@ -177,7 +177,10 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
   const card =
     listed === null || contentImageUrlOf === undefined
       ? listed
-      : { ...listed, scene: missionSceneArtOf(missionId, contentImageUrlOf) };
+      : {
+          ...listed,
+          scene: missionSceneArtOf(missionId, contentImageUrlOf, listed.item.sceneArt),
+        };
   // 읽는 동안에도 뒤로가기는 목록으로 — 짙은 바탕에는 보이는 닫기가 없습니다.
   useScreenBack(card === null && !loadFailed ? rest.onExit : null);
   // 목록은 읽었는데 이 미션이 없으면(서버에서 꺼짐) 갇히지 않게 목록으로 나갑니다.

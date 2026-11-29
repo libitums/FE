@@ -1,7 +1,7 @@
 {
   "id": "u01-water",
   "episodeId": "u01-water",
-  "version": 4,
+  "version": 5,
   "title": {
     "ko": "편의점에서 계산하기",
     "en": "Pay at the convenience store"
@@ -77,5 +77,10 @@
       "meaning": "I will do it using {수단}."
     }
   ],
-  "turnLimit": 8
+  "turnLimit": 8,
+  "sceneArt": {
+    "path": "content/images/u01-water/pre-5.webp",
+    "zoom": 1.1,
+    "shiftY": 0
+  }
 }

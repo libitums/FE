@@ -95,6 +95,12 @@
 - 마이그레이션 `20270131120000_companion_mission_tester_unlock.sql`이 `companion.mission_unavailable_reason`의 episode_locked 분기에 `not coalesce(p_tester, false)` 한 조건을 더한다. 이 함수 하나를 판정(`mission_gate` → 판 시작) · 목록(`companion_list_missions`의 `available` · `unlocked`) · 운영 조회(`companion_inspect_missions`)가 같이 쓰므로 세 곳이 함께 바뀐다. 앱 변경은 없다.
 - 그대로인 것: 스위치(`disabled`) · `testers_only` · 꺼진 미션(`mission_disabled`), 계정 단위 판정(나이 · 일시 차단 · 사용 시간), 값(무료 횟수 · 엽전 정액). 테스터가 아닌 계정의 잠금도 그대로다. 테스트: `companion-mission.integration.test.ts` MS22.
 
+### D17. 대화 화면의 장면 그림은 미션 정의가 정한다 (2026-11-30 개정, 사용자 결정 「진행」)
+- **무엇**: 미션 파일의 선택 칸 `sceneArt: { path, zoom, shiftY }` — `path`는 에피소드 JSON의 `image_url` 꼴(`content/images/<에피소드>/<파일>`, 계약 `MISSION_SCENE_ART_PATH`), `zoom` 1 ~ 2, `shiftY` 0 ~ 1(0 = 위 맞춤). 계약 `missionSceneArtSchema`가 검사하고(`validateMission`), 목록 `companion_list_missions`의 미션 칸이 정의 그대로 싣는다(`companion.mission_card_json`, 마이그레이션 20270201120000 — 칸이 없으면 null).
+- **왜**: 전에는 앱 표(`mission-scene.ts`의 `SCENE_ART`)가 1화 pre-5 · 6화 pre-5-v2를 정해, 새 미션의 장면 그림은 앱 업데이트를 기다려야 했다. 정의로 옮기면 미션 파일을 올리는 것만으로 그림까지 바뀐다.
+- **앱 순서**: 서버 값(허용 경로 · 범위 안이고 콘텐츠 그림 포트가 주소로 풀 때) → 앱 표 → 미리보기 표지(가운데). 허용 밖 값은 무시한다. 시작 응답(`mission-start`)에는 싣지 않는다 — 대화 화면의 그림은 목록에서 만든 미션 칸에서 오고 판 시작 전(미리보기)부터 정해져 있다.
+- **옛 앱 · 옛 서버**: 옛 앱은 칸을 모르고 앱 표 그대로라 지금과 같다(두 미션의 파일 값 = 표 값). 새 앱이 옛 서버(칸 없음)를 만나도 앱 표로 같다. 두 미션은 v5로 올렸다.
+
 ### 다시 정의한 기존 함수 · 제약 (미션 마이그레이션, 2026-11-26 기준)
 - `companion_release_stale_holds` — 판 단위 예약(reason `mission`)을 「열린 예약 해제」에서 뺀다.
 - `companion_media_orphans` — main 최신(예시 파일 `samples/` 제외) + 미션 합성 캐시 `mission-tts/` 제외.
@@ -104,6 +110,7 @@
 - `companion_story_push_candidates` — 같은 까닭으로 「그 인물과 대화가 있다」의 대화 고르기에 `cv.kind = 'companion'`(2026-11-29 #704 리뷰).
   20270115처럼 운영 정의(`pg_get_functiondef`)의 그 한 줄만 바꾼다 — 다른 조건은 운영 정의 그대로.
 - 제약 `messages_origin_check`(main 최신 목록 + `mission`) · `credit_holds_reason_check`(+ `mission`) · `conversations_kind_check`(+ `mission`).
+- `companion.mission_card_json` — 20270201120000에서 `sceneArt` 한 칸을 더했다(D17).
 - 그래서 미션 마이그레이션은 main의 마이그레이션보다 **뒤** 번호여야 한다.
 
 ## 버린 대안

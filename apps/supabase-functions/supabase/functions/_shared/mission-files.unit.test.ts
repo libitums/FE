@@ -76,4 +76,34 @@ describe("미션 파일", () => {
       expect(castSql, key).toContain(`'${key}', '${value}'`);
     }
   });
+
+  test("MF5. 장면 그림(sceneArt) — 1화 pre-5 · 6화 pre-5-v2, 확대 1.1 · 위 맞춤(옛 앱 표 값 그대로)", () => {
+    const sceneOf = (name: string) => parseMission(read(`${missionsDir}${name}`)).sceneArt;
+    expect(sceneOf("u01-water.json")).toEqual({
+      path: "content/images/u01-water/pre-5.webp",
+      zoom: 1.1,
+      shiftY: 0,
+    });
+    expect(sceneOf("u06-cafe.json")).toEqual({
+      path: "content/images/u06-cafe/pre-5-v2.webp",
+      zoom: 1.1,
+      shiftY: 0,
+    });
+  });
+
+  test.each(files)("MF6. %s의 장면 그림은 그 에피소드 콘텐츠의 image_url 가운데 하나다", (name) => {
+    const mission = parseMission(read(`${missionsDir}${name}`));
+    const imageUrls = new Set<unknown>();
+    const collect = (node: unknown): void => {
+      if (Array.isArray(node)) node.forEach(collect);
+      else if (typeof node === "object" && node !== null)
+        for (const [key, value] of Object.entries(node)) {
+          if (key === "image_url") imageUrls.add(value);
+          collect(value);
+        }
+    };
+    collect(read(`${episodesDir}${mission.episodeId}.json`));
+    const path = mission.sceneArt?.path;
+    expect(path === undefined || imageUrls.has(path), path).toBe(true);
+  });
 });
