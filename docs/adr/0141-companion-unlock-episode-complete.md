@@ -1,6 +1,6 @@
 # ADR-0141 — 인물 해금 = 에피소드 완료 + 뒤 컷 (기획 해금 JSON 채택)
 
-- 상태: **채택.**
+- 상태: **채택.** ⟨2026-11-29⟩ 도윤 · 재민 줄은 [ADR-0219](0219-companion-unlock-first-appearance.md)(제안)가 u06 · u07로 당긴다.
 - 날짜: 2026-11-13.
 - **사용자 결정:** 기획 해금 JSON을 붙여 주고 「해금 json 기준으로」.
 - 정본: [`docs/content/companion-unlocks.json`](../content/companion-unlocks.json)(version 2026-11-13). 기획 문서는 큐레이션 저장소 `docs/specs/ai-companion-unlock.md`에 있다.
