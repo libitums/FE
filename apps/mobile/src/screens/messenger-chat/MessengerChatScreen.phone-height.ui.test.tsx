@@ -82,7 +82,7 @@ test("KH-UI1. Android 키보드가 360dp(물리 945px · 밀도 2.625)로 올라
   expect(write).toHaveBeenLastCalledWith(360);
 });
 
-test("KH-UI2. iOS는 pt 그대로 쓰고, 키보드가 내려가며 알린 0은 잰 높이를 지우지 않는다", () => {
+test("KH-UI2. iOS는 pt 그대로 쓰고, 키보드가 내려가며 알린 0은 잰 높이를 지우지 않는다 — 보기 판은 화면 몫에서 자른다(QA I1-8)", () => {
   scope.SystemInfo = { platform: "iOS", pixelHeight: 1334, pixelRatio: 2 };
   const { store, write } = writableStore();
   phoneFocused(store);
@@ -96,7 +96,8 @@ test("KH-UI2. iOS는 pt 그대로 쓰고, 키보드가 내려가며 알린 0은 
   expect(write).toHaveBeenCalledTimes(1);
   tapId(ids.ideasButton);
   expect(slotContent()).toBe("ideas");
-  expect(slotHeight()).toBe("336");
+  // 667 × 0.28 = 187 < 하한 200 → 200 + 인셋 24 = 224(잰 336이 대화를 덮지 않게).
+  expect(slotHeight()).toBe("224");
 });
 
 test("KH-UI3. 키보드 높이가 바뀌면(이모지 탭 · 툴바) 자리도 따라 바뀐다", () => {
