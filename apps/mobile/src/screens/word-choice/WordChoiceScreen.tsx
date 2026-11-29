@@ -11,7 +11,6 @@ import { useWordChoicePicture } from "./use-word-choice-picture";
 import { canAnswerWordChoice } from "./word-choice-picture";
 import {
   answeredResultOf,
-  choiceResultAt,
   hasAnswered,
   initialWordChoiceSessionState,
   isWordChoiceSessionComplete,
@@ -43,7 +42,8 @@ import {
   initialSessionOptions,
   type ChoiceRomanization,
 } from "../../lib/session-options";
-import { questionOptionsOf } from "../../components/question-options";
+import { choiceMarkAt, questionOptionsOf } from "../../components/question-options";
+import { advanceDelayAfter } from "../learning/answer-advance";
 import { useAudioCue } from "../../lib/use-audio-cue";
 import { handsOffAfter, lessonCounter } from "../learning/activity-finish";
 import type { ActivityFinish, LessonPosition } from "../learning/activity-finish";
@@ -92,9 +92,7 @@ export function WordChoiceActivity({
   const deviceDensity = useLearningDensity();
   const [state, dispatch] = useReducer(wordChoiceSessionReducer, initialWordChoiceSessionState);
 
-  // 완료는 파생입니다. 완료 시점에는 `questionIndex`가 문항 수와 같아
-  // 조회할 문항이 없습니다 — 여기서 한 번만 갈라 아래에서 다시 묻지
-  // 않습니다.
+  // 완료는 파생입니다. 완료 시점에는 `questionIndex`가 문항 수와 같아 조회할 문항이 없습니다 — 여기서 한 번만 가릅니다.
   const complete = isWordChoiceSessionComplete(state, questions.length);
   const question = complete ? null : questions[state.questionIndex];
   const answered = question !== null && hasAnswered(state);
@@ -110,8 +108,7 @@ export function WordChoiceActivity({
   const listen = useListenAudio(listenCueOf(audioKey, question?.audio), audioLesson);
   useAudioCue(answerEchoCueOf(audioKey, question?.audio, hasAnswered(state), audioLesson.autoPlay));
 
-  // 그림 문항이면 그림이 설 때까지(최대 6초) 보기를 잠급니다. 그림 문항이 아니면 상태도 타이머도 없이
-  // 처음부터 열려 있습니다.
+  // 그림 문항이면 그림이 설 때까지(최대 6초) 보기를 잠급니다. 그림 문항이 아니면 처음부터 열려 있습니다.
   const picture = useWordChoicePicture(question, state.questionIndex);
   const answerable = question == null ? false : canAnswerWordChoice(question, picture.state);
 
@@ -158,14 +155,17 @@ export function WordChoiceActivity({
         ? { label: copy.common.continue, run: () => goNext(selectedIndex) }
         : undefined;
 
-  // 고른 뒤 2.5초(정답 음성이 길면 끝날 때까지, ADR-0172)입니다. **참조가 곧 걸음의 정체입니다** — 매 렌더 새로 만들면 기다림이 되돌아갑니다.
+  // 맞히면 2.5초(정답 음성이 길면 끝날 때까지, ADR-0172) 뒤 넘기고, 틀리면 Continue를 기다립니다(D1-C). 참조가 곧 걸음의 정체입니다.
   const advance = useMemo(() => {
     const selected = state.selectedChoiceIndex;
     if (question === null || selected === null || explains) return undefined;
     return {
       label: copy.common.continue,
       run: () => goNext(selected),
-      delayMs: advanceAfterAnswerMs(2500, question.audio, audioLesson.autoPlay),
+      delayMs: advanceDelayAfter(
+        answeredResultOf(state, question),
+        advanceAfterAnswerMs(2500, question.audio, audioLesson.autoPlay),
+      ),
     };
   }, [question, state.selectedChoiceIndex, copy, audioLesson.autoPlay]);
   const counter = lessonCounter(
@@ -244,10 +244,10 @@ export function WordChoiceActivity({
             groupLabel={instruction}
             options={options}
             accessibilityLabels={options.map((option, index) =>
-              // 판정을 지는 보기는 고른 하나뿐입니다 — 고르지 않은 정답 보기는 접미사가 없습니다.
+              // 고른 보기는 판정, 틀렸을 때 드러난 정답 보기는 「correct answer」입니다(D1-C). 해설 판은 나머지를 접어 고른 보기만 읽힙니다.
               optionAccessibilityLabel(
                 option.text,
-                choiceResultAt(state, question, index),
+                choiceMarkAt(selectedIndex, question.answerIndex, index),
                 copy,
                 option.meaning,
                 option.romanization,

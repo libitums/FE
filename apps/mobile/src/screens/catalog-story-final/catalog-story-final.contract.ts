@@ -71,8 +71,12 @@ export type StoryFinalState = {
   readonly picked: number | null;
   /** 놓은 타일 순서(tiles). */
   readonly placed: readonly number[];
-  /** 쓴 음절마다 통과 여부(write) — 길이가 쓴 음절 수입니다. */
+  /** 쓴 음절마다 통과 여부(write) — 길이가 쓴 음절 수입니다. 거짓은 두 번 틀려 놓친 음절입니다. */
   readonly written: readonly boolean[];
+  /** 지금 음절에서 틀린 횟수(write) — `STORY_TRACE_TRIES`에 닿으면 놓친 음절로 넘어갑니다. */
+  readonly tries: number;
+  /** 쓰는 동안 바로 알리는 말(write, QA I7-2) — 없으면 `null`. */
+  readonly hint: StoryTraceHint | null;
   readonly results: readonly AnswerResult[];
 };
 
@@ -80,24 +84,35 @@ export type StoryFinalAction =
   | { readonly type: "pick"; readonly optionIndex: number; readonly result: AnswerResult }
   | { readonly type: "toggleTile"; readonly tileIndex: number }
   | { readonly type: "check"; readonly result: AnswerResult }
-  /** 음절 하나를 판정해 다음으로 — `total`째 음절이면 턴을 판정합니다. */
-  | { readonly type: "writeSyllable"; readonly passed: boolean; readonly total: number }
+  /**
+   * 음절 하나의 판정 — 통과면 다음 음절(`total`째면 턴 판정), 틀리면 이유를 알리고 같은 음절을 다시 씁니다.
+   * `STORY_TRACE_TRIES`번째로 틀리면 놓친 음절로 넘어갑니다.
+   */
+  | { readonly type: "traceSyllable"; readonly verdict: StoryTraceVerdict; readonly total: number }
+  /** 그은 획이 글자 밖이라 지웠음 — 바로 알립니다. */
+  | { readonly type: "strokeOff" }
   | { readonly type: "nextTurn" };
 
-/** 따라 쓰기 음절 판정의 시작 문턱 — 성능 보고서 handwriting-trace-module-…-01 「둘 다 0.6에서 시작」. */
-export const STORY_FINAL_TRACE_THRESHOLD = 0.6;
+/** 음절 판정 — 통과 · 글자 밖으로 나감(머무름 부족) · 덜 덮음. */
+export type StoryTraceVerdict = "pass" | "stay" | "cover";
+/** 쓰는 칸 위에 바로 서는 말 — 지운 획 · 틀린 이유 둘 · 놓치고 넘어감. */
+export type StoryTraceHint = "stroke" | "stay" | "cover" | "missed";
+/** 한 음절에 틀릴 수 있는 횟수 — 닿으면 놓친 음절로 넘어가 학습자가 갇히지 않습니다. */
+export const STORY_TRACE_TRIES = 2;
 
 /** 이야기 파이널만의 문구 — 진행 · Say · 정답 머리는 RP 최종 테스트 문구(`catalogFinal`)를 함께 씁니다. */
 export type CatalogStoryFinalCopy = {
   readonly redo: string;
   readonly listen: string;
   readonly nextLetter: string;
+  /** 쓰는 동안 바로 서는 말(QA I7-2). */
+  readonly traceHint: Readonly<Record<StoryTraceHint, string>>;
   /** 음절 칸 낭독 — 쓴 칸은 글자, 쓰는 칸 · 빈 칸은 상태로 읽습니다. */
   readonly letterLabel: (
     ordinal: number,
     total: number,
     state:
-      | { readonly kind: "written"; readonly syllable: string }
+      | { readonly kind: "written" | "missed"; readonly syllable: string }
       | { readonly kind: "writing" | "empty" },
   ) => string;
   /** 따라 쓰기 칸 낭독. */

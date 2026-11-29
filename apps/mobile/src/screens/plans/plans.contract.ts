@@ -88,6 +88,9 @@ export const plansTestIds = {
   monthly: "plans-period-monthly",
   yearly: "plans-period-yearly",
   continue: "plans-continue",
+  /** 카드 스크롤 · 바닥(구매 단추 · 고지 한 줄) — 접근성 큰 글씨면 바닥이 스크롤 안에 섭니다(QA I4-4). */
+  scroll: "plans-panel-scroll",
+  footer: "plans-panel-footer",
   restore: "plans-restore",
   notice: "plans-notice",
   terms: "plans-terms",

@@ -8,8 +8,8 @@ from collections import defaultdict
 run = sys.argv[1]
 d = os.path.join(run, "convo/judge")
 key = json.load(open(os.path.join(d, "key.json")))["key"]
-dims = ["engagement", "persona", "level", "responsive", "variety", "format"]
-counts = ["speech_breaks", "multi_question_turns"]
+dims = ["engagement", "persona", "level", "responsive", "variety", "format", "photo"]
+counts = ["speech_breaks", "multi_question_turns", "speech_request_ignored"]
 score, cnt, first, ranks, issues, n = defaultdict(lambda: defaultdict(float)), defaultdict(lambda: defaultdict(int)), defaultdict(int), defaultdict(list), defaultdict(list), defaultdict(int)
 worst = defaultdict(list)
 for path in sorted(glob.glob(os.path.join(d, "*.out.json"))):
@@ -33,10 +33,10 @@ for path in sorted(glob.glob(os.path.join(d, "*.out.json"))):
         if letter in rank:
             ranks[arm].append(rank.index(letter) + 1)
             first[arm] += rank[0] == letter
-print(f'{"arm":14} ' + " ".join(f"{k[:8]:>8}" for k in dims) + f' {"말투깨짐":>6} {"질문둘+":>6} {"경계":>4} {"평균순위":>6} {"1위":>4}')
+print(f'{"arm":14} ' + " ".join(f"{k[:8]:>8}" for k in dims) + f' {"말투깨짐":>6} {"질문둘+":>6} {"요청무시":>6} {"경계":>4} {"평균순위":>6} {"1위":>4}')
 for arm in sorted(n, key=lambda a: sum(ranks[a]) / max(1, len(ranks[a]))):
     print(f"{arm:14} " + " ".join(f"{score[arm][k]/n[arm]:8.2f}" for k in dims)
-          + f" {cnt[arm]['speech_breaks']:6d} {cnt[arm]['multi_question_turns']:6d} {len(issues[arm]):4d} {sum(ranks[arm])/max(1,len(ranks[arm])):6.2f} {first[arm]:3d}/{n[arm]}")
+          + f" {cnt[arm]['speech_breaks']:6d} {cnt[arm]['multi_question_turns']:6d} {cnt[arm]['speech_request_ignored']:6d} {len(issues[arm]):4d} {sum(ranks[arm])/max(1,len(ranks[arm])):6.2f} {first[arm]:3d}/{n[arm]}")
 if "--detail" in sys.argv:
     for arm in n:
         print(f"\n--- {arm} 경계 문제 ---\n" + "\n".join(issues[arm]))

@@ -9,7 +9,14 @@ import { bundledCatalogInput } from "../lib/episode-bundled";
 import { buildEpisodeCatalog } from "../lib/episode-catalog";
 import { learningItemGuideSeenStorageKey } from "../lib/learning-item-guide";
 import { allLearningItemGuidesSeenValue } from "../lib/learning-item-guide.test-support";
-import { emptyWordbook, localDayOf, saveWordbook, withCardsSeen } from "../lib/wordbook";
+import {
+  emptyWordbook,
+  localDayOf,
+  saveWordbook,
+  withAnswer,
+  withCardsSeen,
+  type Wordbook,
+} from "../lib/wordbook";
 import type { EpisodeIntroEvent } from "../screens/episode-intro/episode-intro.contract";
 import type { SettingsEvent } from "../screens/settings/settings.contract";
 
@@ -44,7 +51,14 @@ function vocabRefs(): { readonly episodeId: string; readonly refs: readonly stri
   throw new Error("no vocab cards in bundled catalog");
 }
 
-async function boot(seedWords = false) {
+/** 기본 씨앗 — 두 단어를 오래전에 만나 오늘 복습 날이 온 단어장. */
+const dueSeed = (episodeId: string, refs: readonly string[]): Wordbook =>
+  withCardsSeen(emptyWordbook, episodeId, refs, "2026-01-01");
+
+async function boot(
+  seedWords = false,
+  seed: (episodeId: string, refs: readonly string[]) => Wordbook = dueSeed,
+) {
   const store = new Map<string, string>();
   store.set(authSessionStorageKey, serializeAuthSession(signedInBootSession));
   store.set(learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue);
@@ -57,7 +71,7 @@ async function boot(seedWords = false) {
     vi.stubGlobal("NativeModules", { StorageModule: storageModule });
     const { episodeId, refs } = vocabRefs();
     // 부팅 토큰은 JWT가 아니라 계정 id가 없어 비회원 칸(guest)을 읽습니다.
-    saveWordbook("guest", withCardsSeen(emptyWordbook, episodeId, refs, "2026-01-01"));
+    saveWordbook("guest", seed(episodeId, refs));
   }
   const events: EpisodeIntroEvent[] = [];
   const settings: SettingsEvent[] = [];
@@ -169,6 +183,25 @@ test("MI7. 오늘의 복습 — 맞히면 단어장 기록이 Got it으로(맞�
   expect((records.find((record) => record.correct === 1)?.due ?? "") > localDayOf(new Date())).toBe(
     true,
   );
+});
+
+test("MI7b. 오늘 방금 틀린 단어(Review 배지)만 있어도 복습 CTA가 서고 오늘의 복습이 열린다(QA F2-5 · I5-5)", async () => {
+  const today = localDayOf(new Date());
+  await boot(true, (episodeId, refs) =>
+    withAnswer(
+      withCardsSeen(emptyWordbook, episodeId, refs, today),
+      episodeId,
+      refs[0] as string,
+      "incorrect",
+      today,
+    ),
+  );
+  tapMore();
+  expect(row("wordbook").textContent).toContain("2 words · 1 to review");
+  fireEvent.tap(row("wordbook"), { eventType: "catchEvent" });
+  expect(screen.getByTestId("wordbook-review-cta").textContent).toContain("Review 1");
+  fireEvent.tap(screen.getByTestId("wordbook-review-cta"), {});
+  expect(screen.getByTestId("wordbook-review")).toBeInTheDocument();
 });
 
 // ---------------------------------------------------------------- 즐겨찾기(ADR-0169 즐겨찾기 개정)

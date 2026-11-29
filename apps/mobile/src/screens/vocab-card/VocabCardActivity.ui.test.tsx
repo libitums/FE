@@ -190,7 +190,7 @@ test("UV6. 마지막 카드도 버튼은 Got it이고 두 번 눌러도 판정 �
 test("UV7. 레슨 중간 활동이어도 카드 구간에는 Lesson 카운터가 서지 않고 마지막 Got it이 빈 결과를 넘긴다", () => {
   const { onFinish } = mount(three, { lesson: { offset: 0, total: 3, last: false } });
 
-  expect(screen.queryByText(/Lesson \d+ \/ \d+/)).toBeNull();
+  expect(screen.queryByText(/Question \d+ \/ \d+/)).toBeNull();
   tapGotIt();
   tapGotIt();
   tapGotIt();

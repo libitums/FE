@@ -26,6 +26,8 @@ export type WordbookEntry = {
   readonly example: WordbookExample | null;
   /** 단어 카드의 낱말 음성 id. */
   readonly audioId: string | null;
+  /** 보이는 예문의 소리 id(ADR-0214 D4 「Play example」) — 음성 정보 파일에 있을 때만, 없으면 null. */
+  readonly exampleAudioId: string | null;
 };
 
 type ReadyEntry = Extract<CatalogEntry, { status: "ready" }>;
@@ -37,10 +39,15 @@ function cardOf(entry: ReadyEntry, ref: string): VocabCard | null {
   return null;
 }
 
+/**
+ * `hasAudio`는 낱말 표(`words[]`)의 소리 id가 음성 정보 파일에 있는지입니다(ADR-0214 B) — 카드 없이 만난 낱말의 소리는 운영 버킷에
+ * 올라간 뒤에만 켭니다. 주지 않으면 표의 소리를 쓰지 않습니다. 카드 소리는 지금처럼 묻지 않습니다.
+ */
 export function wordbookEntriesOf(
   book: Wordbook,
   catalog: readonly CatalogEntry[],
   today: LocalDay,
+  hasAudio: (audioId: string) => boolean = () => false,
 ): readonly WordbookEntry[] {
   const entries: WordbookEntry[] = [];
   for (const record of wordbookRecordsOf(book)) {
@@ -51,7 +58,16 @@ export function wordbookEntriesOf(
     const word = entry?.episode.words.find((candidate) => candidate.id === record.ref);
     if (entry === undefined || word === undefined) continue;
     const card = cardOf(entry, record.ref);
-    const example = card?.example;
+    // 카드가 있으면 카드 예문 · 소리가 이깁니다(지금 소리가 바뀌지 않게), 없으면 낱말 표(ADR-0214 B).
+    const example = card?.example ?? word.example;
+    const sameExample = card?.example?.ko === word.example?.ko;
+    const tableAudio =
+      word.audioUrl !== undefined && hasAudio(word.audioUrl) ? word.audioUrl : null;
+    // 예문 소리는 보이는 예문과 짝입니다 — 카드 예문이면 카드 소리, 카드에 없고 글이 같으면 낱말 표 소리(ADR-0214 D4).
+    const exampleAudio =
+      card?.example === undefined || (card.exampleAudioUrl === undefined && sameExample)
+        ? word.exampleAudioUrl
+        : card.exampleAudioUrl;
     entries.push({
       key: wordbookKeyOf(record.episodeId, record.ref),
       record,
@@ -65,10 +81,19 @@ export function wordbookEntriesOf(
         example === undefined
           ? null
           : { ko: example.ko, roman: example.roman ?? "", meaning: example.en ?? "" },
-      audioId: card?.audioUrl ?? null,
+      audioId: card === null ? tableAudio : (card.audioUrl ?? null),
+      exampleAudioId:
+        example !== undefined && exampleAudio !== undefined && hasAudio(exampleAudio)
+          ? exampleAudio
+          : null,
     });
   }
   return entries;
+}
+
+/** 복습 문항이 될 수 있는 줄 — 뜻이 비면 「뜻 고르기」 정답이 빈 단추라 뺍니다(ADR-0214 빈 칸). */
+export function isReviewableEntry(entry: WordbookEntry): boolean {
+  return entry.meaning !== "";
 }
 
 /** 카탈로그(UI 언어)에서 그 에피소드 · 단어를 찾습니다(친구 스토리 단어, ADR-0178 D4). 준비 안 됨 · 없음은 null. */

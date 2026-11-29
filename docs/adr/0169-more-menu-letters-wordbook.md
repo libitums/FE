@@ -125,7 +125,7 @@ daysSinceFirstOpen(영역 이벤트와 같은 방식, `emitCompanionEvent`). 이
 - 「같은 문항 연속 틀림」은 첫 판정과 다시 풀기의 틀림으로 본다(첫 판정만 보고되는 측정 규칙 때문).
 - 설정이 한 번 더 누르는 자리로 갔다.
 - 「나가기」는 문항을 하나도 틀리지 않았어도, 최종 롤플레이 시험을 나가도 failed 추천 신호가 된다(지시문 그대로 — 사용자 결정 대기, 리뷰 M2). 노출 상한 2를 쓴다.
-- 「방금 틀린 단어」는 Review 칩이지만 오늘 복습 수(CTA)에는 내일부터 든다. 메뉴 줄의 수는 카탈로그에서 풀리지 않는 기록도 센다.
+- ~~「방금 틀린 단어」는 Review 칩이지만 오늘 복습 수(CTA)에는 내일부터 든다.~~ ⟨2026-11-29 개정 — QA F2-5 · I5-5: 배지 · 걸러보기에는 Review 단어가 여럿인데 CTA는 「Nothing to review today」였다⟩ 오늘의 복습 줄 · CTA 수 · 메뉴 줄의 복습 수는 **줄의 상태(Review)와 같은 기준**이다 — 복습 날이 왔거나 마지막이 틀림(`reviewQueueOf` = `wordStatusOf` 가 review). 방금 틀린 단어도 오늘 바로 복습에 든다. 메뉴 줄의 수는 카탈로그에서 풀리지 않는 기록도 센다.
 - 머문 시간 요약(`surface_session_ended`)은 more 탭을 어느 영역에도 넣지 않는다(설정과 같음) — Letters · My words 시간은 학습 영역에 잡히지 않는다.
 - 선택 C 고리(brand-primary)는 바탕 대비 2.97 : 1로 WCAG 1.4.11의 3 : 1에 근소하게 모자란다 — 시안 그대로, 낭독 「More, selected」와 모양이 함께 전한다(디자인 결정 대기).
   흰 글 · brand-primary(3.02 : 1)는 ADR-0113 D8 앱 전체 예외. 필터 · 힌트 칩 36 · 재생 40은 권장 44보다 작다(AA 위반은 아님, 디자인 결정 대기).
@@ -231,3 +231,10 @@ daysSinceFirstOpen(영역 이벤트와 같은 방식, `emitCompanionEvent`). 이
   카드 활동 때 적힌 것만 있다. 세션마다 진행이 바뀔 때 단어장 칸을 한 번 읽어 비교한다(쓰기는 바뀔 때만).
 - **여전히 범위 밖**: 단어장 서버 동기화(별 · 복습 기록은 다른 기기로 넘어가지 않는다 — 다른 기기에서는 끝낸 레슨의 단어만 New로 다시 선다).
 - 검사: unit WB1 ~ WB7(`wordbook-backfill.unit.test.ts`, WB6 · WB7 = 나눠 잡기), integration WBI1 · WBI2(`App.wordbook-backfill.integration.test.tsx`), e2e [수동 절차](../e2e/wordbook-backfill.md) WBF-E1 ~ E4(2026-11-25 iOS 시뮬레이터 · Android assembleBundled에서 고치기 전 0개 재현 → 고친 뒤 8개 · 별 유지 통과). 번들 origin/main 5,801,585 B → 5,802,257 B(+672 B, .env.local 없음, 나눠 잡기 포함), 천장 5,850,000 B 그대로.
+
+## 개정(2026-11-29) — 문항에서 만난 낱말 · 검색 ([ADR-0214](0214-wordbook-lexicon-audio.md) D3 · D4)
+
+- **사용자 결정 B**: 단어장의 단어 = 단어 카드로 만난 `voca:` **+ 카드 없이 채점 문항 `ref`로 만난 `voca:`**. 위 「단어 = 단어 카드 활동을 끝낸 `voca:` ref」를 넓힌다. 별 조건(`voca:`만)은 그대로다.
+- 처음 만난 날 = 그 문항의 첫 판정 날(건너뜀 포함). 끝낸 레슨 채움도 같은 규칙으로 넓혔다(unit WB1 · LT7 · LT8, integration WBI3 · TI2).
+- 카드가 없는 낱말의 소리 · 예문은 낱말 표(`words[]`)에서 읽고, 소리는 음성 정보 파일에 있을 때만 켠다(unit WE6 ~ WE8).
+- My words 목록에 검색 칸을 더했다(ui WSR1 ~ WSR5, unit WF-S1).

@@ -12,6 +12,7 @@ import type { Outbound } from "./delete-account.contract.ts";
 import type { PersonaCard } from "./chat-send.contract.ts";
 import type { SpeechLevel } from "./companion-contract/index.ts";
 import { joinDirectives, personaAnchor } from "./companion-prompt-anchor.ts";
+import type { SpeechPref } from "./companion-speech-level.ts";
 
 export type StoryClaimResult =
   | "none"
@@ -36,6 +37,8 @@ export type TurnStory = {
   readonly note?: string | null;
   /** 덕수쌤 퀴즈의 답(ADR-0191 D14) — 이번 턴 지시(맞힘 · 힌트 · 정답 공개). 퀴즈의 답이 아니면 없음. */
   readonly quiz?: string | null;
+  /** 이 대화 창의 완성 스냅샷 덩이(ADR-0215, `chat-send-photos.ts`) — 서버가 고른 이번 턴 지시 뒤(인물 상기문 앞)에 싣는다. */
+  readonly photos?: string | null;
 };
 
 const RESULTS: readonly StoryClaimResult[] = [
@@ -189,7 +192,16 @@ export function withStoryNote(story: TurnStory | null, note: string | null): Tur
   return story === null ? { result: "none", line: null, note } : { ...story, note };
 }
 
-/** 스토리 지시 — 답장 안내 · 스토리 맥락 · 서버가 고른 이번 턴 지시(화제 전환 · 학습 표현) 순으로 잇습니다. 스토리가 없으면 그 지시 그대로. */
+/** 판정 결과에 사진 덩이(ADR-0215)를 얹습니다. 둘 다 없으면 null. */
+export function withPhotos(story: TurnStory | null, photos: string | null): TurnStory | null {
+  if (photos === null) return story;
+  return story === null ? { result: "none", line: null, photos } : { ...story, photos };
+}
+
+/**
+ * 스토리 지시 — 답장 안내 · 스토리 맥락 · 서버가 고른 이번 턴 지시(화제 전환 · 학습 표현) · 사진 덩이 순으로 잇습니다. 스토리가 없으면 그 지시
+ * 그대로.
+ */
 export function withStoryDirective(
   story: TurnStory | null,
   directive: string | null,
@@ -212,6 +224,7 @@ export function withStoryDirective(
   }
   if (story?.note != null && story.note !== "") parts.push(story.note);
   if (directive !== null) parts.push(directive);
+  if (story?.photos != null && story.photos !== "") parts.push(story.photos);
   return parts.length === 0 ? null : parts.join("\n");
 }
 
@@ -220,6 +233,9 @@ export const turnDirective = (
   story: TurnStory | null | undefined,
   directive: string | null,
   persona: PersonaCard,
-  speechLevel: SpeechLevel,
+  speech: { readonly speechLevel: SpeechLevel; readonly speechPref?: SpeechPref | null },
 ): string | null =>
-  joinDirectives(withStoryDirective(story ?? null, directive), personaAnchor(persona, speechLevel));
+  joinDirectives(
+    withStoryDirective(story ?? null, directive),
+    personaAnchor(persona, speech.speechLevel, speech.speechPref),
+  );

@@ -60,6 +60,26 @@ test("TI1. 단어 카드 활동 끝 → 비회원 단어장에 voca가 들고, �
   expect(Object.keys(loadWordbook("guest").words)).toHaveLength(1);
 });
 
+test("TI2. 카드 없이 문항에서 처음 만난 voca 낱말 — 첫 판정 보고만으로 단어장에 들고 판정이 실린다(ADR-0214 B)", () => {
+  installStorage();
+  const trail = createLearningTrail(deviceLearningTrailPort());
+  const report = catalogItemReportWiring({ episodeIntroEventSink: null, learningTrail: trail });
+  report.onCatalogItemAnswered(
+    "u01-water",
+    "S3",
+    { ...syllableItem, contentRef: "voca:z9" },
+    {
+      questionIndex: 0,
+      outcome: "correct",
+      density: "regular",
+    },
+  );
+  expect(loadWordbook("guest").words[wordbookKeyOf("u01-water", "voca:z9")]).toMatchObject({
+    correct: 1,
+    last: "correct",
+  });
+});
+
 test("TI-S1. (즐겨찾기 개정) 레슨 카드 별 → 비회원 단어장에 별과 함께 들고, 로그인 이관 뒤에도 계정 칸에 별이 남는다", () => {
   installStorage();
   const trail = createLearningTrail(deviceLearningTrailPort());

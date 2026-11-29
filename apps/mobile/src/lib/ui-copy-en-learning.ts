@@ -85,13 +85,15 @@ export const lessonCompleteEn: LessonCompleteCopy = {
   streakLabel: (days) => `${days} Day Streak`,
   rewardLabel: (count) => `+ ${count} REWARD`,
   tryAgain: "Try again",
+  passMark: (correct, required, total) =>
+    `To pass, you need ${required} of ${total} right. You got ${correct}.`,
   review: {
     soClose: "SO CLOSE!",
     fixedOf: (fixed, total) =>
       `YOU FIXED ${fixed} OF ${total} ${total === 1 ? "MISTAKE" : "MISTAKES"}`,
     dotsLabel: (fixed, total) => `Fixed ${fixed} of ${n(total, "mistake", "mistakes")}`,
-    neededMore: (count) =>
-      `You needed ${count} more right. Try the lesson again \u2014 it\u2019ll feel easier now.`,
+    neededMore: (correct, required, total) =>
+      `To pass, you need ${required} of ${total} right. You got ${correct}. Try the lesson again \u2014 it\u2019ll feel easier now.`,
   },
 };
 

@@ -17,11 +17,11 @@ export const streakRewardMy: StreakRewardCopy = {
   lead: "အရမ်းတော်ပါတယ်!",
   spaced: true,
   moreDays: (days) => `နောက်ထပ် ${days} ရက်`,
-  toReward: (amount) => `ဆက်လေ့လာရင် +${amount} Yeopjeon ရပါမယ်။`,
+  toReward: (amount) => `ဆက်လေ့လာရင် +${amount} ဒင်္ဂါး ရပါမယ်။`,
   goal: (days) => `${days} ရက် ပန်းတိုင်`,
-  goalSpoken: (days, amount) => `${days} ရက် ပန်းတိုင်၊ +${amount} Yeopjeon`,
+  goalSpoken: (days, amount) => `${days} ရက် ပန်းတိုင်၊ +${amount} ဒင်္ဂါး`,
   rewardTitle: (days) => `${days} ရက် ဆက်တိုက် ဆုလာဘ်`,
-  rewardSpoken: (days, amount) => `+${amount} Yeopjeon၊ ${days} ရက် ဆက်တိုက် ဆုလာဘ်`,
+  rewardSpoken: (days, amount) => `+${amount} ဒင်္ဂါး၊ ${days} ရက် ဆက်တိုက် ဆုလာဘ်`,
   collect: "ယူရန်",
 };
 
@@ -32,6 +32,7 @@ export const commonMy: CommonCopy = {
   back: "နောက်သို့",
   answerResult: { correct: "မှန်", incorrect: "မှား" },
   answerResultSuffix: { correct: "မှန်", incorrect: "မှား" },
+  correctAnswerSuffix: "အဖြေမှန်",
   resultAnnouncement: (result) => `ရလဒ်၊ ${result === "correct" ? "မှန်" : "မှား"}`,
   allQuestionsDone: "မေးခွန်းအားလုံး ပြီးပါပြီ",
   seeResults: "ရလဒ် ကြည့်ရန်",

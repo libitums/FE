@@ -66,7 +66,12 @@ async function bootSignedIn(options: {
     [learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue],
     ...(options.extra ?? []),
   ]);
-  const host = installGuestHost({ store, accountCreatedAt: isoHoursAgo(options.createdHoursAgo) });
+  // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
+  const host = installGuestHost({
+    store,
+    accountCreatedAt: isoHoursAgo(options.createdHoursAgo),
+    serverProfile: { name: "Mina", countryCode: "KR" },
+  });
   await options.before?.();
   store.set(
     authSessionStorageKey,

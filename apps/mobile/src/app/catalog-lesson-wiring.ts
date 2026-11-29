@@ -4,12 +4,11 @@
 import { rememberMapCleared } from "../screens/journey-map/journey-map-cleared-memory";
 import type { Dispatch, SetStateAction } from "@lynx-js/react";
 import type { LearningTrail } from "./learning-trail";
-
 import type { AnswerResult } from "../lib/answer-result";
 import type { CatalogProgress, CatalogUnitKey } from "../lib/catalog-progress";
 import { isCatalogUnitDone, markCatalogUnitDone } from "../lib/catalog-progress";
 import { initialListenPace, type ListenPace } from "../lib/listen-pace";
-import { clearLessonSpeakingSkip } from "../lib/lesson-speaking-skip";
+import { clearLessonMemory } from "../lib/lesson-memory";
 import { assessmentCompletesStep, judgeAssessment } from "../screens/assessment/assessment";
 import type { AssessmentVerdict } from "../screens/assessment/assessment";
 import type { EpisodeIntroEventSink } from "../screens/episode-intro/episode-intro.contract";
@@ -24,8 +23,7 @@ import {
   catalogLessonPlanFor,
   catalogPassCriterion,
 } from "./catalog-lesson-plan";
-import { catalogLessonFinish } from "./catalog-lesson-finish";
-import type { CatalogLessonFinish } from "./catalog-lesson-finish";
+import { catalogLessonFinish, type CatalogLessonFinish } from "./catalog-lesson-finish";
 import type { CatalogReviewItem, CatalogReviewSummary } from "./catalog-review";
 import type { CatalogFinishGuard } from "./catalog-finish-guard";
 import type { NavAction } from "./nav-state";
@@ -110,13 +108,13 @@ export function catalogLessonWiring(args: CatalogLessonWiringArgs): CatalogLesso
     finishGuard.current = null;
   };
 
-  // 세션이 드는 것을 한 자리에서 비웁니다(「이 레슨의 말하기 건너뜀」 ADR-0206 포함) — 한쪽만 리셋하는 자리가 생기지 않게.
+  // 세션이 드는 것을 한 자리에서 비웁니다(「이 레슨의 말하기 건너뜀」 ADR-0206 · 정답 보기 수 포함) — 한쪽만 리셋하는 자리가 생기지 않게.
   const clearSession = (): void => {
     setPendingResults([]);
     setPendingSkippedCount(0);
     setPendingMistakes([]);
     setListenPace(initialListenPace);
-    clearLessonSpeakingSkip();
+    clearLessonMemory();
   };
 
   // 처음 끝내는가는 이 렌더의 진행(끝내기 전)으로 봅니다 — 결과 화면의 엽전 보상과 엽전 기록이 같은 답을 씁니다.
@@ -139,7 +137,7 @@ export function catalogLessonWiring(args: CatalogLessonWiringArgs): CatalogLesso
     results: readonly AnswerResult[],
     skippedCount: number,
     questionCount: number,
-    review?: CatalogReviewSummary,
+    extra: { readonly review?: CatalogReviewSummary; readonly revealedCount?: number } = {},
   ): void => {
     dispatch({
       type: action,
@@ -151,7 +149,7 @@ export function catalogLessonWiring(args: CatalogLessonWiringArgs): CatalogLesso
         skippedCount,
         questionCount,
         firstClear: firstClearOf(episodeId, unitKey),
-        ...(review === undefined ? {} : { review }),
+        ...extra,
       },
     });
   };
@@ -257,8 +255,8 @@ export function catalogLessonWiring(args: CatalogLessonWiringArgs): CatalogLesso
       claimFinish,
       clearSession,
       markDone,
-      showComplete: (episodeId, unitKey, results, skippedCount, questionCount, review) =>
-        showComplete("replace", episodeId, unitKey, results, skippedCount, questionCount, review),
+      showComplete: (episodeId, unitKey, results, skippedCount, questionCount, extra) =>
+        showComplete("replace", episodeId, unitKey, results, skippedCount, questionCount, extra),
     }),
     onFinishCatalogFinal: (episodeId, results) => {
       const plan = finalPlanOf(episodeId);

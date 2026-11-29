@@ -5,7 +5,7 @@ import type { CatalogProgress, CatalogUnitKey } from "../lib/catalog-progress";
 import { coinBalanceOf } from "../lib/coins";
 import { fullTicketLedger } from "../lib/learning-tickets";
 import type { TicketLedger } from "../lib/learning-tickets";
-import { useEffect, useRef, useState } from "@lynx-js/react";
+import { useEffect, useLynxGlobalEventListener, useRef, useState } from "@lynx-js/react";
 
 import { localDayFrom } from "../lib/progress-api";
 import { clearStatBump, noStatBumps, recordStatBump } from "../lib/stat-bump";
@@ -31,6 +31,9 @@ import type { LearningDayHandle, ProgressSyncHandle } from "./guest-progress-sto
 import { progressUserId } from "./pending-learning-progress";
 import { journeyMapProgressLoadOf } from "./progress-load";
 import { useProgressLoad } from "./use-progress-load";
+
+/** 호스트의 「앞으로 옴 · 연결 돌아옴」 신호(ADR-0071) — 받기 결선 모듈을 값으로 가져오지 않게 이름만 둡니다. */
+const contentSyncEventName = "contentSyncOpportunity";
 
 export function useJourneyProgress(
   seed: AppProgressSeed,
@@ -153,6 +156,15 @@ export function useJourneyProgress(
     }
     await Promise.all([sync.current.flush(), days.current?.flush()]);
   };
+
+  // 켜 둔 앱이 앞으로 오면(호스트 신호) 다른 기기가 바꾼 진행 · 연속을 다시 읽습니다(QA I2-1). 합치는 규칙은 부팅과 같습니다.
+  // 비회원 객체는 `reload`가 없어 RPC 0건입니다.
+  useLynxGlobalEventListener(contentSyncEventName, () => {
+    "background only";
+    const current = sync.current;
+    if (current?.reload === undefined || !current.isCurrent()) return;
+    void Promise.all([current.reload(), days.current?.flush()]).catch(() => undefined);
+  });
 
   /** 비회원 진입 · 재실행 때 기기 전용 객체를 세웁니다(ADR-0111). RPC 0건. 이미 비회원 객체면 아무것도 안 합니다. */
   const startGuestProgress = (): void => {

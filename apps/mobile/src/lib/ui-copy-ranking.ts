@@ -1,5 +1,5 @@
 // 주간 순위 · 채팅 단어 문구(ADR-0170)입니다 — 다섯 언어를 한 파일에 둡니다(각 언어 표가 자기 몫을 꽂습니다).
-// 엽전은 화면에서 「Yeopjeon」으로 적습니다(ADR-0116). 태국어 · 미얀마어는 `ui-copy-ranking-th-my.ts`가 집니다.
+// 엽전은 영어 표만 「Yeopjeon」, 번역 표의 수 · 단위는 코인 번역어(ADR-0116 2026-11-29 개정). 태국어 · 미얀마어는 `ui-copy-ranking-th-my.ts`가 집니다.
 
 import type { RankingCopy } from "../screens/ranking/ranking.contract";
 import { n } from "./ui-copy-en-plural";
@@ -66,7 +66,7 @@ export const rankingCopy: Readonly<
           ? "palabra"
           : "palabras",
     zoneTop: (reward) =>
-      reward === null ? "Top 3 de la semana" : `El top 3 gana ${reward} Yeopjeon extra`,
+      reward === null ? "Top 3 de la semana" : `El top 3 gana ${reward} monedas extra`,
     zoneClimb: (more) =>
       more === null ? "Sigue subiendo" : `Sigue subiendo · ${more} más para entrar al top 3`,
     you: "Tú",
@@ -110,7 +110,7 @@ export const rankingCopy: Readonly<
     selected: (label) => `${label}, dipilih`,
     unit: (board) => (board === "lessons" ? "pelajaran" : "kata"),
     zoneTop: (reward) =>
-      reward === null ? "3 teratas minggu ini" : `3 teratas dapat bonus ${reward} Yeopjeon`,
+      reward === null ? "3 teratas minggu ini" : `3 teratas dapat bonus ${reward} koin`,
     zoneClimb: (more) =>
       more === null ? "Terus naik" : `Terus naik · ${more} lagi untuk masuk 3 besar`,
     you: "Kamu",
@@ -157,7 +157,7 @@ export const rankingCopy: Readonly<
     selected: (label) => `${label}、選択中`,
     unit: (board) => (board === "lessons" ? "レッスン" : "語"),
     zoneTop: (reward) =>
-      reward === null ? "今週のトップ3" : `トップ3は${reward} Yeopjeonのボーナス`,
+      reward === null ? "今週のトップ3" : `トップ3はコイン${reward}枚のボーナス`,
     zoneClimb: (more) =>
       more === null ? "まだまだ上を目指そう" : `まだまだ上を目指そう · あと${more}でトップ3`,
     you: "あなた",
@@ -203,8 +203,7 @@ export const rankingCopy: Readonly<
     boards: { lessons: "Bài học", "chat-words": "Từ trò chuyện" },
     selected: (label) => `${label}, đang chọn`,
     unit: (board) => (board === "lessons" ? "bài" : "từ"),
-    zoneTop: (reward) =>
-      reward === null ? "Top 3 tuần này" : `Top 3 được thưởng ${reward} Yeopjeon`,
+    zoneTop: (reward) => (reward === null ? "Top 3 tuần này" : `Top 3 được thưởng ${reward} xu`),
     zoneClimb: (more) =>
       more === null ? "Tiếp tục leo hạng" : `Tiếp tục leo hạng · Thêm ${more} để vào top 3`,
     you: "Bạn",

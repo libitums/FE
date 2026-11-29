@@ -5,6 +5,7 @@ import { color } from "@libitums/design-tokens";
 
 import { ticketIcon } from "../../components/ticket-icon";
 import { useLayerBack } from "../../lib/use-back-handler";
+import { useLargeText } from "../../lib/use-large-text";
 import { useUiCopy } from "../../lib/ui-copy";
 import { playSound } from "../../lib/sound-effects";
 import { StepSheetPercent } from "./StepSheetPercent";
@@ -71,6 +72,8 @@ export function StepSheet({
   entrance = "none",
 }: StepSheetProps): ReactNode {
   const copy = useUiCopy();
+  // 큰 글자에서는 판이 고정 폭(250) 대신 화면 폭을 받습니다(QA I5-1 — 제목이 서너 줄로 접혀 진행 줄과 겹치고 넘쳤다).
+  const large = useLargeText();
   // 시스템 뒤로가기 = 가림막 탭(`onClose`)과 같은 함수입니다. 말풍선이 서 있는 동안만 등록됩니다.
   useLayerBack(onClose);
   // 셀 수 없는 유닛(전체 0)은 진행 줄을 그리지 않습니다 — 카탈로그 유닛에서 문항을 지을 수 없을 때입니다.
@@ -197,7 +200,10 @@ export function StepSheet({
             data-caretOffset={String(caretOffset)}
             style={{ left: `${String(caretOffset)}px` }}
           />
-          <view className="step-sheet-panel" data-testid="step-sheet-panel">
+          <view
+            className={large ? "step-sheet-panel step-sheet-panel-wide" : "step-sheet-panel"}
+            data-testid="step-sheet-panel"
+          >
             <text
               className="step-sheet-title"
               data-testid="step-sheet-title"

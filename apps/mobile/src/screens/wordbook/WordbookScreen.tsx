@@ -3,13 +3,14 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { color } from "@libitums/design-tokens";
 import arrowRight from "@libitums/icons/lynx/arrow-right";
-import volume from "@libitums/icons/lynx/volume";
 
 import type { WordbookEntry } from "../../app/wordbook-entries";
-import { WordStarButton } from "../../components/WordStarButton";
 import { playSound } from "../../lib/sound-effects";
+import { useLargeText } from "../../lib/use-large-text";
 import { useUiCopy } from "../../lib/ui-copy";
-import { entriesForFilter, wordbookFilters } from "./wordbook-filter";
+import { entriesForFilter, entriesMatching, wordbookFilters } from "./wordbook-filter";
+import { WordbookRow } from "./WordbookRow";
+import { WordbookSearch } from "./WordbookSearch";
 import {
   wordbookTestIds as ids,
   type WordbookFilter,
@@ -36,7 +37,11 @@ export function WordbookScreen({
   const [filter, setFilter] = useState<WordbookFilter>("all");
   // Starred에서 방금 별을 뗀 줄 — 칩을 바꿀 때까지 꺼진 별로 남깁니다(낭독 초점 유지, 접근성 점검 M1).
   const [kept, setKept] = useState<readonly string[]>([]);
-  const shown = entriesForFilter(entries, filter, kept);
+  // 큰 글자에서는 줄이 옆으로 늘어선 것을 아래로 쌓습니다(QA I5-4 — 칩 · 단추에 폭을 뺏겨 한국어가 한 자씩 접혔다).
+  const large = useLargeText();
+  const [query, setQuery] = useState("");
+  // 검색은 걸러보기 칩 위에 겹칩니다(ADR-0214 D4).
+  const shown = entriesMatching(entriesForFilter(entries, filter, kept), query);
   const toggleStar = (entry: WordbookEntry, starred: boolean) => {
     "background only";
     if (filter === "starred" && !starred) setKept((prev) => [...prev, entry.key]);
@@ -86,6 +91,9 @@ export function WordbookScreen({
           <svg className="wordbook-cta-arrow" content={arrowRight} current-color={color.white} />
         )}
       </view>
+      {entries.length === 0 ? null : (
+        <WordbookSearch query={query} copy={copy.search} onQuery={setQuery} />
+      )}
       <scroll-view
         className="wordbook-filters-scroll"
         scroll-orientation="horizontal"
@@ -120,6 +128,12 @@ export function WordbookScreen({
           <text className="wordbook-empty-title">{copy.empty}</text>
           <text className="wordbook-empty-body">{copy.emptyBody}</text>
         </view>
+      ) : query.trim() !== "" && shown.length === 0 ? (
+        <view className="wordbook-empty" data-testid={ids.searchEmpty}>
+          <text className="wordbook-empty-title" accessibility-traits="header">
+            {copy.search.noMatch}
+          </text>
+        </view>
       ) : filter === "starred" && shown.length === 0 ? (
         <view className="wordbook-empty" data-testid={ids.emptyStarred}>
           <text className="wordbook-empty-title" accessibility-traits="header">
@@ -139,6 +153,7 @@ export function WordbookScreen({
                 key={entry.key}
                 index={entries.indexOf(entry)}
                 entry={entry}
+                large={large}
                 sound={sound}
                 onOpen={onOpenWord}
                 onToggleStar={toggleStar}
@@ -147,79 +162,6 @@ export function WordbookScreen({
           </view>
         </scroll-view>
       )}
-    </view>
-  );
-}
-
-function WordbookRow({
-  index,
-  entry,
-  sound,
-  onOpen,
-  onToggleStar,
-}: {
-  readonly index: number;
-  readonly entry: WordbookEntry;
-  readonly sound: WordbookScreenProps["sound"];
-  readonly onOpen: (entry: WordbookEntry) => void;
-  readonly onToggleStar: WordbookScreenProps["onToggleStar"];
-}): ReactNode {
-  const copy = useUiCopy().more.wordbook;
-  const source = sound.sourceOf(entry);
-  const episode = copy.episodeShort(entry.episodeOrder);
-  // 재생 단추는 줄 단추 밖 형제입니다 — 단추 안 단추는 iOS에서 묶이고 Android에서 닿지 않습니다(접근성 감사 C2).
-  return (
-    <view className="wordbook-row">
-      <view
-        className={source === null ? "wordbook-play wordbook-play-off" : "wordbook-play"}
-        data-testid={ids.rowPlay(index)}
-        accessibility-element={true}
-        accessibility-label={`${copy.play}, ${entry.ko}`}
-        accessibility-traits={source === null ? "disabled" : "button"}
-        flatten={false}
-        bindtap={() => {
-          "background only";
-          if (source !== null) sound.play(source, false);
-        }}
-      >
-        <svg
-          className="wordbook-play-icon"
-          content={volume}
-          current-color={source === null ? color.fg.disabled : color.brand.strong}
-        />
-      </view>
-      <view
-        className="wordbook-row-body"
-        data-testid={ids.row(index)}
-        accessibility-element={true}
-        accessibility-label={`${entry.ko}, ${entry.roman}, ${entry.meaning}, ${episode}, ${copy.status[entry.status]}`}
-        accessibility-traits="button"
-        flatten={false}
-        bindtap={() => {
-          "background only";
-          onOpen(entry);
-        }}
-      >
-        <view className="wordbook-row-text">
-          <view className="wordbook-row-top">
-            <text className="wordbook-row-ko">{entry.ko}</text>
-            <text className="wordbook-row-roman">{entry.roman}</text>
-          </view>
-          <text className="wordbook-row-meaning">{`${entry.meaning} · ${episode}`}</text>
-        </view>
-        <view className={`wordbook-chip wordbook-chip-${entry.status}`}>
-          <text className="wordbook-chip-label">{copy.status[entry.status]}</text>
-        </view>
-      </view>
-      {/* 별은 재생 단추처럼 줄 단추 밖 형제입니다(접근성 감사 C2). 누르는 자리 44의 안쪽 여백만큼 줄 여백 · 간격에 겹칩니다. */}
-      <view className="wordbook-row-star">
-        <WordStarButton
-          word={entry.ko}
-          starred={entry.record.starred === true}
-          onToggle={(starred) => onToggleStar(entry, starred)}
-          testId={ids.rowStar(index)}
-        />
-      </view>
     </view>
   );
 }

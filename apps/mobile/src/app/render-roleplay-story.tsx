@@ -3,7 +3,7 @@
 
 import { judgeAssessment } from "../screens/assessment/assessment";
 import { LessonCompleteScreen } from "../screens/lesson-complete/LessonCompleteScreen";
-import { lessonRewardPlaceholder } from "../screens/lesson-complete/lesson-complete";
+import { lessonGradeOf, lessonPassMarkOf } from "../screens/lesson-complete/lesson-complete";
 import { catalogPassCriterion } from "./catalog-lesson-plan";
 import type { Screen } from "./nav-state";
 import { choiceRomanizationOf } from "../lib/session-options";
@@ -22,10 +22,15 @@ export function renderRoleplayStory(screen: RoleplayStoryScreen, wiring: ScreenW
         key={`${episodeId}:roleplay-complete`}
         results={screen.results}
         skippedCount={screen.skippedCount}
+        revealedCount={screen.revealedCount ?? 0}
         verdict={judgeAssessment(screen.results, catalogPassCriterion(questionCount))}
         streakDays={wiring.streakDays}
         trophyCount={wiring.trophyCount}
-        reward={lessonRewardPlaceholder}
+        reward={{
+          coinAmount: 0,
+          grade: lessonGradeOf({ results: screen.results, revealedCount: screen.revealedCount }),
+        }}
+        passMark={lessonPassMarkOf(screen.results, questionCount)}
         exitTo="roleplay"
         onExit={wiring.onExitRoleplayStory}
         onRetry={() => wiring.onRetryRoleplayStory(episodeId)}
@@ -47,8 +52,8 @@ export function renderRoleplayStory(screen: RoleplayStoryScreen, wiring: ScreenW
       key={episodeId}
       insets={wiring.safeAreaInsets}
       model={model}
-      onFinish={(results, skippedCount) =>
-        wiring.onFinishRoleplayStory(episodeId, results, skippedCount)
+      onFinish={(results, skippedCount, revealedCount) =>
+        wiring.onFinishRoleplayStory(episodeId, results, skippedCount, revealedCount)
       }
       onExit={wiring.onExitRoleplayStory}
       onTurnAnswered={(report) => wiring.onRoleplayTurnAnswered(episodeId, report)}

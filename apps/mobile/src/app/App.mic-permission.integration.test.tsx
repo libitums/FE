@@ -112,3 +112,31 @@ test("IMP3. 거부면 거부 시트 — Open Settings → 설정 열기 이벤�
     },
   ]);
 });
+
+test("IMP4. iOS 음성 인식만 거부면 거부 시트가 마이크가 아니라 음성 인식을 이름한다(QA I4-1)", async () => {
+  const { plan, activity } = speakWordOfS6();
+  const permission = { microphone: "granted", speechRecognition: "denied" };
+  await boot({ [u01]: beforeS6 }, { speech: { granted: true, heard: () => null, permission } });
+  openSpeakWord(plan, plan.activities.indexOf(activity));
+
+  const sheet = screen.getByTestId("mic-permission-sheet");
+  expect(sheet).toHaveAttribute("data-denied", "speech");
+  expect(sheet).toHaveTextContent("Speech recognition is off");
+});
+
+test("IMP5. 처음 말하기에서 마이크를 거부하면 음성 인식 창 없이 마이크 거부 시트가 선다(QA I4-1)", async () => {
+  const { plan, activity } = speakWordOfS6();
+  const permission = {
+    microphone: "not-determined",
+    speechRecognition: "not-determined",
+    onAsk: "denied",
+  };
+  await boot({ [u01]: beforeS6 }, { speech: { granted: true, heard: () => null, permission } });
+  openSpeakWord(plan, plan.activities.indexOf(activity));
+
+  tapSheet("allow");
+  expect(permission.speechRecognition).toBe("not-determined");
+  const sheet = screen.getByTestId("mic-permission-sheet");
+  expect(sheet).toHaveAttribute("data-denied", "microphone");
+  expect(sheet).toHaveTextContent("Microphone is off");
+});

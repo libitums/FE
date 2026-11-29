@@ -142,3 +142,53 @@
   line-height: var(--libitum-typography-display-line-height);
   letter-spacing: var(--libitum-typography-display-letter-spacing);
 }
+
+/* 큰 글자(배율 1.5 이상, `*-grow`): 앞 카드가 고정 높이(영역 - 48)의 절대 배치라 두 줄로 접힌 표현 · 로마자 · 재생
+   단추가 서로 덮였습니다(QA-U5, 배율 2 — Lynx flex 항목은 내용 높이 아래로도 줄어듭니다). 앞 카드를 흐름에 세워
+   내용만큼 자라게 하고(묶음 위 48은 뒤 카드 몫), 뒤 카드 둘은 높이 대신 위 · 아래 끝으로 앞 카드 뒤에서 24씩
+   드러납니다. 쌓임 순서 · 간격은 기본 배치와 같습니다. */
+.onboarding-screen-stack-grow {
+  /* 0 기준이면 카드 영역이 최소 높이에 머물고 앞 카드가 그 밖으로 넘칩니다 — 내용 높이로 영역을 키웁니다. */
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--libitum-spacing-48);
+}
+
+/* 위치는 카드마다 적습니다 — 공통 규칙에 절대 배치를 두고 앞 카드에서 덮어쓰면 선언 순서에 기댑니다. */
+.onboarding-screen-stack-card-grow {
+  display: flex;
+  flex-direction: column;
+}
+
+.onboarding-screen-stack-card-grow-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: var(--libitum-spacing-48);
+  z-index: var(--libitum-elevation-z-basement);
+}
+
+.onboarding-screen-stack-card-grow-middle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--libitum-spacing-24);
+  bottom: var(--libitum-spacing-24);
+  z-index: var(--libitum-elevation-z-default);
+}
+
+.onboarding-screen-stack-card-grow-front {
+  position: relative;
+  flex: 1 0 auto;
+  z-index: var(--libitum-elevation-z-sticky);
+}
+
+.onboarding-screen-stack-card-grow .ui-lynx-card,
+.onboarding-screen-stack-card-grow .ui-lynx-card-regions,
+.onboarding-screen-stack-card-grow .ui-lynx-card-content,
+.onboarding-screen-stack-card-grow .onboarding-screen-quiz,
+.onboarding-screen-stack-card-grow .onboarding-screen-quiz-prompt {
+  flex: 1 0 auto;
+}

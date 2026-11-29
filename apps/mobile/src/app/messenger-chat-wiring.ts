@@ -12,7 +12,11 @@ import { loadAuthSession } from "../lib/auth-session";
 import { authUserIdFrom } from "../lib/auth-user-id";
 import { chatUnlimited } from "../lib/unlimited-tickets";
 import { loadUiLanguage, onUiLanguageSaved } from "../lib/ui-language";
-import { companionL1Sync } from "../screens/messenger-chat/companion-l1-sync";
+import {
+  resyncCompanionL1,
+  startCompanionL1Sync,
+  stopCompanionL1Sync,
+} from "../screens/messenger-chat/companion-l1-sync";
 import type { ChatMediaHooks } from "../screens/messenger-chat/chat-media.contract";
 import type { ChatRemote } from "../screens/messenger-chat/chat-remote.contract";
 import { companionSeed } from "../screens/messenger-chat/companion-roster";
@@ -75,7 +79,6 @@ let singletonKey = ""; // 출처 모드 — fixture · guest-preview · server:<
 let mediaHooks: ChatMediaHooks | null = null;
 /** 서버 모드의 원격 포트입니다(ADR-0137). 앱 진입점이 끼우고, 테스트는 끼우지 않아 늘 가짜 출처입니다. */
 let remoteFactory: (() => ChatRemote) | null = null;
-let stopL1Sync: () => void = () => undefined; // 서버 방의 학습자 언어 맞추기(2026-11-17) — 출처와 같이 멈춥니다
 let latestImageUrlOf: ImageUrlOf | null = null;
 let walletSingleton: SyncedCoinWallet | null = null;
 let trialSingleton: TrialStore | null = null;
@@ -178,16 +181,17 @@ export function messengerChatSource(imageUrlOf: ImageUrlOf): ChatSource {
   if (singleton !== null && mode !== singletonKey) {
     singleton.dispose();
     singleton = null;
-    stopL1Sync();
+    stopCompanionL1Sync(); // 서버 방의 학습자 언어 맞추기(2026-11-17) — 출처와 같이 멈춥니다
     trialSingleton = null; // 체험 수는 계정마다 — 새 출처의 지갑 읽기가 다시 채웁니다
   }
   if (singleton === null) {
     singletonKey = mode;
     const remote = key === "fixture" || remoteFactory === null ? null : remoteFactory();
-    // 번역 · 교정 설명이 학습자 화면 언어로 오게 서버 프로필 l1을 맞춥니다(가짜 방은 할 일 없음).
-    stopL1Sync = companionL1Sync(remote?.profile, loadUiLanguage, onUiLanguageSaved);
+    // 번역 · 교정 설명이 학습자 화면 언어로 오게 서버 프로필 l1을 맞춥니다(가짜 방은 할 일 없음). 방에 들어갈 때 다시(QA R-1).
+    startCompanionL1Sync(remote?.profile, loadUiLanguage, onUiLanguageSaved);
     singleton = createFixtureChatSource({
       imageUrlOf: (relativePath) => latestImageUrlOf?.(relativePath) ?? null,
+      onRoomOpen: resyncCompanionL1,
       unlocked: [...messengerUnlockStore().read()],
       // 사진 속 내 모습(ADR-0150) — 계정마다 기기에 적습니다. 테스트는 메모리.
       selfStore: storeOverride === null ? deviceSnapshotSelfStore(key) : memorySnapshotSelfStore(),
@@ -224,7 +228,7 @@ export function messengerChatSource(imageUrlOf: ImageUrlOf): ChatSource {
 export function resetMessengerChatSourceForTests(seed?: ChatFixtureSeed): void {
   singleton?.dispose();
   singleton = null;
-  stopL1Sync();
+  stopCompanionL1Sync();
   singletonKey = "";
   latestImageUrlOf = null;
   walletSingleton = null;
@@ -255,9 +259,7 @@ export function messengerChatWiring(args: MessengerChatWiringArgs): {
       onOpenChatRoom: (roomId) => {
         args.dispatch({ type: "push", screen: { name: "messenger-chat", roomId } });
       },
-      onExitChatRoom: () => {
-        args.dispatch({ type: "back" });
-      },
+      onExitChatRoom: () => args.dispatch({ type: "back" }),
       onOpenChatRoomFromNewFriend: (roomId) => {
         for (const action of tabRootActions("messenger")) args.dispatch(action);
         args.dispatch({ type: "push", screen: { name: "messenger-chat", roomId } });
@@ -288,9 +290,7 @@ export function messengerChatWiring(args: MessengerChatWiringArgs): {
       onOpenMyProfile: () => {
         args.dispatch({ type: "push", screen: { name: "profile" } });
       },
-      onExitChatSettingsStack: () => {
-        args.dispatch({ type: "back" });
-      },
+      onExitChatSettingsStack: () => args.dispatch({ type: "back" }),
       onListNoticeShown: () => {
         args.dispatch({ type: "setListNotice", notice: null });
       },

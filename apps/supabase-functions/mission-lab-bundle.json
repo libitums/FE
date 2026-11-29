@@ -1,9 +1,9 @@
 {
   "bundleVersion": 1,
-  "generatedAt": "2026-11-29T10:30:59.137Z",
+  "generatedAt": "2026-11-29T11:53:50.185Z",
   "source": {
     "repo": "libitums/FE",
-    "commit": "8e2888f264af22eba5cc6fbc6fe3c13988fdc2c2"
+    "commit": "64862af49f3b92b31d5e887a7cc994a632f7e9fb"
   },
   "defaults": {
     "turnModel": "claude-haiku-5-5",
@@ -1069,7 +1069,7 @@
     "sceneStartUser": null,
     "sceneStart": "진입 대사는 상대역(assistant) 메시지로 대화 맨 앞에 그대로 둔다. 앞에 고정 user 글을 넣지 않는다 — 1단계 첫 인사 · 선톡 뒤 턴과 같다.",
     "openingTranslation": {
-      "system": "Translate a Korean chat character's message into the language with BCP 47 tag \"{{learner_l1}}\". The lines to translate are a numbered list; each line is \"speech\" (what the character says) or \"action\" / \"narration\" (stage directions). Return \"lines\" with exactly {{count}} strings, one per numbered line, in the same order. Translate naturally in the character's tone, and translate stage directions as short stage directions. No romanization, notes or quotes.\nThe request may start with earlier messages under \"Context\": use them only to get pronouns, who is speaking to whom and the tone right — never translate or include them. It may list \"Names\": write each name the same way every time (keep the character's name as a name; transliterate it, do not translate its meaning) and follow any spelling notes given.",
+      "system": "Translate a Korean chat character's message into the language with BCP 47 tag \"{{learner_l1}}\". The lines to translate are a numbered list; each line is \"speech\" (what the character says) or \"action\" / \"narration\" (stage directions). Return \"lines\" with exactly {{count}} strings, one per numbered line, in the same order. Translate naturally in the character's tone, and translate stage directions as short stage directions. No romanization, notes or quotes.\nThe request may start with earlier messages under \"Context\": use them only to get pronouns, who is speaking to whom and the tone right — never translate or include them. It may list \"Names\": write each name the same way every time (keep the character's name as a name; transliterate it, do not translate its meaning) and follow any spelling notes given.\nWrite every line only in the normal writing system of that language: never mix in letters of another writing system (no stray Tamil, Cyrillic, kana and so on). A Korean word the character is teaching may stay in Hangul only as a whole word set apart by spaces or punctuation; never glue Korean syllables onto other words — translate them (1호선 → \"1号線\" or \"Line 1\", never \"1호線\").\nIf the language marks the speaker's gender (e.g. Thai ครับ for a man, ค่ะ / คะ for a woman), the character's speech always uses the forms for the character's own gender given under \"Names\".",
       "lines": "1. [speech] 진입 대사(opening.ko) · 이어서 목표마다 [narration] 목표 글(label.ko ?? label.en). 파일에 그 언어 칸이 있으면 그 줄은 빼고, 결과는 미션 × 판 × 언어로 캐시한다."
     },
     "historyAssistantFormat": "지난 상대역 답은 조각마다 `@{kind} {text}` 한 줄(`@speech …` · `@action …`)을 줄바꿈으로 이은 글. 상태 줄(`@state …`)과 저장된 번역은 넣지 않는다. 학습자 글은 보낸 글 그대로."

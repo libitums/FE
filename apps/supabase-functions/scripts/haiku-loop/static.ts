@@ -4,6 +4,9 @@
 //   node --experimental-strip-types --no-warnings scripts/haiku-loop/static.ts --model haiku@low --split train --out <폴더>
 //
 // --cases <json>(실데이터 세트 — `runs/real/cases.json`) · --split train | holdout | all · --sets 세트 id 쉼표(생략하면 전부) · --concurrency 6 · --batch 12(채점 묶음 크기)
+// 스냅샷(ADR-0215): --photos drop(케이스의 `photos`를 빼고 — 지금 운영처럼 사진을 모르는 답) ·
+// --inject off | on(사진이 없는 보통 답장 케이스에 지난 캐릭터 말을 두고(없으면 운영 첫 인사), on이면 그 말에 운영 계획 모델로 만든 사진 한 장을
+// 붙인다 — 같은 케이스를 사진 덩이만 다르게 돌려 다른 규칙이 깨지지 않는지 본다. 스토리 반응 케이스는 뺀다).
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,6 +24,7 @@ import {
 import { companionEvalSets } from "../../supabase/functions/_shared/companion-eval-sets.ts";
 
 import { argValue, costOf, personas, replyLlm, splitOf } from "./lib.ts";
+import { photoPlan } from "./photo-plan.ts";
 
 const spec = argValue("model");
 const split = argValue("split", "train");
@@ -46,6 +50,50 @@ const cases = (
 ).filter(({ item }) => split === "all" || splitOf(item.id) === split);
 
 const cards = personas();
+const photosMode = argValue("photos", "keep");
+const inject = argValue("inject", "");
+if (photosMode === "drop")
+  for (const entry of cases) delete (entry.item as { photos?: unknown }).photos;
+if (inject !== "") {
+  const kept = cases.filter(
+    ({ item }) => item.storyReaction === undefined && item.photos === undefined && item.characterId,
+  );
+  cases.length = 0;
+  for (const entry of kept) {
+    const item = entry.item as ReplyEvalCase & { id: string };
+    const persona = cards.get(item.characterId!)!;
+    const history = [...(item.history ?? [])];
+    if (!history.some((turn) => turn.role === "assistant")) {
+      const lines = (persona as { greetingLines?: Record<string, string> }).greetingLines ?? {};
+      history.unshift({
+        role: "assistant",
+        text:
+          lines[item.speechLevel ?? "polite"] ??
+          lines["polite"] ??
+          Object.values(lines)[0] ??
+          "안녕하세요!",
+      });
+    }
+    let photos: ReplyEvalCase["photos"];
+    if (inject === "on") {
+      const at = history.map((turn) => turn.role).lastIndexOf("assistant");
+      const line = history[at]!.text;
+      const plan = await photoPlan({
+        characterId: item.characterId!,
+        characterName: persona.name,
+        segments: [{ kind: "speech", text: line }],
+        context: history.slice(Math.max(0, at - 4), at).map((turn) => ({
+          role: turn.role,
+          text: turn.text,
+          segments: null,
+        })),
+        ageBand: item.ageBand ?? "adult",
+      });
+      if (plan !== null) photos = [{ line, prompt: plan }];
+    }
+    cases.push({ set: entry.set, item: { ...item, history, ...(photos ? { photos } : {}) } });
+  }
+}
 type Row = {
   set: string;
   id: string;

@@ -114,6 +114,18 @@ type Shown = {
   links: boolean;
 };
 
+/** 오른쪽→왼쪽 문자(히브리 · 아랍 · 시리아 · 타나 · 은코 등 U+0590–U+08FF, 표현형 U+FB1D–U+FDFF · U+FE70–U+FEFF)입니다. */
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+/**
+ * RTL 글자가 든 값은 FSI(U+2068) … PDI(U+2069)로 격리합니다(QA I8-2) — 이름이 문장 머리에 오면 문단 방향이 RTL로 잡혀 한국어 어순이
+ * 뒤집혀 보였습니다. 격리 안 글자는 문단 방향을 정할 때 빠지므로 둘레 글(한국어 · 영어)이 방향을 정합니다. 채점 정규화는 한글 · 라틴 ·
+ * 숫자 밖을 걷으므로 두 제어 문자는 판정에 닿지 않습니다.
+ */
+function isolated(value: string): string {
+  return RTL_LETTER.test(value) ? `\u2068${value}\u2069` : value;
+}
+
 /** 스크립트에 맞는 표시값입니다. 값이 없으면 스크립트별 기본 문구입니다. */
 function shownOf(
   field: "name" | "country",
@@ -128,9 +140,9 @@ function shownOf(
     };
   }
   if (typeof entered === "object") {
-    return { display: entered[script].trim(), links: script === "roman" };
+    return { display: isolated(entered[script].trim()), links: script === "roman" };
   }
-  return { display: koValue, links: false };
+  return { display: isolated(koValue), links: false };
 }
 
 /** 토큰마다 쪼개 붙은 조사 표기를 고른 형태로 바꿉니다. */

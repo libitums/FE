@@ -2,6 +2,9 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { OptionSelector } from "@libitums/ui-lynx/option-selector";
 
+import { keepsKoreanWords } from "../lib/korean-line-break";
+import { useLearningInputGate } from "../screens/learning/learning-input-gate";
+
 import {
   questionOptionIndexOf,
   questionOptionSelectorPropsOf,
@@ -31,10 +34,12 @@ function ignoreChange(): void {}
  */
 export function QuestionOptions({ testId, onSelect, ...input }: QuestionOptionsProps): ReactNode {
   const open = input.state.kind === "open";
+  // 새 문항이 아직 서지 않았으면(셸의 자물쇠) 탭을 판정으로 잇지 않습니다(QA I8-1).
+  const gate = useLearningInputGate();
 
   function handleCommit(id: string): void {
     "background only";
-    if (!open) return;
+    if (!open || !gate.open()) return;
     const index = questionOptionIndexOf(id);
     if (index !== null) onSelect(index);
   }
@@ -48,7 +53,14 @@ export function QuestionOptions({ testId, onSelect, ...input }: QuestionOptionsP
   );
 
   return (
-    <view className={`question-options question-options-${input.density}`} data-testid={testId}>
+    <view
+      className={`question-options question-options-${input.density}${
+        keepsKoreanWords(input.options.map((option) => option.text))
+          ? " question-options-keep-words"
+          : ""
+      }`}
+      data-testid={testId}
+    >
       {input.state.kind === "waiting" ? (
         <view className="question-options-waiting" data-testid="question-options-waiting">
           {selector}

@@ -94,6 +94,14 @@ describe("키보드 열기 · 닫기 (사용자 결정: 방은 키보드가 닫�
     expect(run(typed, { type: "sent" }).slot).toEqual({ kind: "closed" });
     expect(run(learning(), ...keys("ㅇ"), { type: "sent" }).slot).toEqual({ kind: "keyboard" });
   });
+
+  test("IG-U4(QA I2-7). 저절로 연 판(open-ideas auto)은 slot에 auto를 싣고, 직접 연 판은 싣지 않는다", () => {
+    expect(run(learning(), { type: "open-ideas", auto: true }).slot).toEqual({
+      kind: "ideas",
+      auto: true,
+    });
+    expect(run(learning(), { type: "open-ideas" }).slot).toEqual({ kind: "ideas" });
+  });
 });
 
 describe("학습 키 (MC-U6)", () => {

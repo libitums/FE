@@ -623,7 +623,7 @@ chat-send 판정 11  reserve_credits(user, client_message_id, amount)   → hold
 | `expression_units` | M0 | PK(`expression_id`, `episode_id`, `unit_key`) | [제안] 위키 초안의 `episodes[]`를 대신한다(PRD §3.7) |
 | `profiles` | M0 | `user_id` PK · `birth_year` · `age_source` · `l1` · `feedback_mode` · `updated_at` | 연령대는 읽을 때 계산. 생년은 개인정보 |
 | `characters` | M1 | `id` text PK · `bible_version` · `persona` jsonb · `active` · `sort_order` | `bible.yaml` `companion:` 빌드 결과 |
-| `relationships` | M1(말투 고정) · M3(친밀도) | PK(`user_id`, `character_id`) · `intimacy`(숨김) · `speech_level` · `updated_at` | |
+| `relationships` | M1(말투 고정) · M3(친밀도) | PK(`user_id`, `character_id`) · `intimacy`(숨김) · `speech_level` · `speech_pref`(학습자가 청한 말 단계, null · polite · casual — ADR-0218) · `updated_at` | |
 | `conversations` | M1 | `id` · `user_id` · `character_id` · `kind`(`companion`만, 2단계에 `mission`) · `topic_state` jsonb · `rolling_summary` · `summarized_until` · `last_message_at` · 고유(`user_id`, `character_id`) where `kind = 'companion'` | [제안] 캐릭터당 하나(O14) |
 | `messages` | M1 | `id` · `conversation_id` · `user_id` · `role` · `origin` · `status` · `client_message_id`(고유: `user_id`와 함께) · `text` · `input_mode` · `segments` jsonb · `hidden` · `credits_spent` · `meta` jsonb(모델 · 토큰 · 지연 · 넣은 학습 표현) · `created_at` | `meta`는 앱에 돌려주지 않는다 |
 | `corrections` | M2 | `message_id` PK(유저 메시지) · `status` · `kind` · `items` jsonb · `better` jsonb · `l1_to_ko` jsonb · `created_at` | |

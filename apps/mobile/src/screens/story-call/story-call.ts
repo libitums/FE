@@ -10,10 +10,9 @@ import type { StoryCallLineView, StoryCallText, StoryCallView } from "./story-ca
 /** 전화를 받은 뒤 첫 대사까지 「Connecting…」이 머무는 시간입니다. */
 export const STORY_CALL_CONNECT_MS = 1200;
 
-/** 소리가 끝난 뒤 다음 줄까지의 틈 · 소리 줄의 가장 짧은 시간입니다. */
+/** 소리가 끝난 뒤 다음 줄까지의 틈입니다. */
 const AFTER_VOICE_MS = 900;
-const MIN_VOICED_MS = 2400;
-/** 소리가 없을 때 — 한국어와 번역을 둘 다 읽을 시간입니다. */
+/** 한국어와 번역을 둘 다 읽을 시간입니다 — 소리가 있어도 이보다 짧게 머물지 않습니다. */
 const READ_BASE_MS = 1600;
 const READ_KO_MS_PER_CHAR = 90;
 const READ_EN_MS_PER_CHAR = 30;
@@ -67,18 +66,19 @@ export function storyCallViewOf(call: EpisodeCall, port: StoryCallPort): StoryCa
 }
 
 /**
- * 대사 한 줄이 가운데 머무는 시간 — 소리 길이(`speech_end_ms`)를 알면 말이 다 들린 뒤 틈만큼 더 두고,
- * 모르면(녹음 전 · 음성 정보 없음) 한국어 · 번역 글 길이로 넉넉히 잡습니다.
+ * 대사 한 줄이 가운데 머무는 시간 — 소리 길이(`speech_end_ms`) + 틈과, 한국어 · 번역 글을 읽는 시간 중 긴 쪽입니다
+ * (QA I6-1: 짧은 소리 줄이 2~3초에 넘어가 글을 다 읽지 못했다). 소리가 없으면(녹음 전 · 음성 정보 없음) 읽는 시간입니다.
+ * 소리가 늦게 시작해도 화면은 그 줄의 소리가 끝나기를 함께 기다립니다(`story-call-player`).
  */
 export function storyCallHoldMs(input: {
   readonly koChars: number;
   readonly enChars: number;
   readonly voiceMs: number | null;
 }): number {
-  if (input.voiceMs !== null) return Math.max(MIN_VOICED_MS, input.voiceMs + AFTER_VOICE_MS);
   const read =
     READ_BASE_MS + READ_KO_MS_PER_CHAR * input.koChars + READ_EN_MS_PER_CHAR * input.enChars;
-  return Math.min(READ_MAX_MS, Math.max(READ_MIN_MS, read));
+  const readMs = Math.min(READ_MAX_MS, Math.max(READ_MIN_MS, read));
+  return input.voiceMs === null ? readMs : Math.max(readMs, input.voiceMs + AFTER_VOICE_MS);
 }
 
 /** 통화 시계 `mm:ss`. */

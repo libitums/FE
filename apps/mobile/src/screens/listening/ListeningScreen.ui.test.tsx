@@ -207,10 +207,10 @@ test("뼈대는 껍데기가 세우고 문항은 그 무대 안에 선다", () =
 });
 
 // 단언 2 — 1-based로 보입니다.
-test("진행 문구가 'Lesson 1 / 3'이다", () => {
+test("진행 문구가 'Question 1 / 3'이다", () => {
   renderOrdering();
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 });
 
 // 단언 3 (수용 기준 4)
@@ -369,10 +369,9 @@ test("정답 보기를 탭하면 넘김 층이 서고 아래 버튼은 서지 �
   expect(screen.queryByTestId("learning-shell-action")).not.toBeInTheDocument();
 });
 
-// 단언 8 — **정답을 알려 주지 않습니다.** 오답을 골라도 정답 보기는 판정을 지지
-// 않습니다. 두 채널로 함께 봅니다: 고르지 않은 정답 보기는 data-result가
-// "none"이고 라벨에도 접미사가 없습니다.
-test("오답 보기를 탭하면 그 보기만 incorrect이고 정답 보기는 여전히 none이다", () => {
+// 단언 8 — **오답이면 정답을 알려 줍니다(D1-C 2026-11-28).** 두 채널로 함께 봅니다: 정답 보기는 correct 꼴이고
+// 라벨 끝에 「correct answer」가 붙습니다.
+test("오답 보기를 탭하면 그 보기는 incorrect이고 정답 보기는 correct로 드러난다", () => {
   renderOrdering();
 
   const answerIndex = ORDERING_QUESTIONS[0].answerIndex;
@@ -386,11 +385,11 @@ test("오답 보기를 탭하면 그 보기만 incorrect이고 정답 보기는 
   );
   expectChoiceResult(
     screen.getByTestId(`ui-lynx-option-selector-item-choice-${answerIndex}`),
-    "none",
+    "correct",
   );
 });
 
-test("오답을 골라도 정답 보기의 라벨에 접미사가 붙지 않는다 — 정답 노출 없음", () => {
+test("오답을 고르면 정답 보기의 라벨 끝에 correct answer가 붙는다(D1-C)", () => {
   renderOrdering();
 
   const answerIndex = ORDERING_QUESTIONS[0].answerIndex;
@@ -401,7 +400,7 @@ test("오답을 골라도 정답 보기의 라벨에 접미사가 붙지 않는�
   const answerLabel = screen
     .getByTestId(`ui-lynx-option-selector-item-choice-${answerIndex}`)
     .getAttribute("accessibility-label");
-  expect(answerLabel).not.toContain(", correct");
+  expect(answerLabel).toMatch(/, correct answer$/);
   // 고른 보기에는 보이는 낱말이 없습니다 — 「오답」은 무대의 배지가 말합니다.
   expect(
     screen.getByTestId(`ui-lynx-option-selector-item-choice-${wrongIndex}`),
@@ -464,7 +463,7 @@ test("넘김 층을 탭하면 진행·문항이 갈리고 판정이 초기화되
   );
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
   expect(screen.getByTestId("listening-prompt-text")).toHaveTextContent(
     ORDERING_QUESTIONS[1].prompt,
   );
@@ -511,7 +510,7 @@ test("완료 상태에서 문항·보기가 사라지고 나가기와 진행은 
   completeAllThree();
 
   expect(screen.getByTestId("learning-shell-exit")).toBeInTheDocument();
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   expect(screen.queryByTestId("listening-prompt-text")).not.toBeInTheDocument();
   for (const testid of CHOICE_TESTIDS) {
     expect(screen.queryByTestId(testid)).not.toBeInTheDocument();
@@ -531,7 +530,7 @@ test("마지막 문항에 응답만 해서는 완료가 아니다", () => {
     {},
   );
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   // 아직 넘김 층입니다 — 완료였다면 아래 버튼(`결과 보기`)이 섰을 자리입니다.
   expect(screen.getByTestId("learning-shell-advance")).toBeInTheDocument();
   expect(screen.queryByTestId("learning-shell-action")).not.toBeInTheDocument();
@@ -586,8 +585,8 @@ test("전부 오답이어도 완료 상태로 넘어가고 onFinish가 결과 �
       screen.getByTestId(`ui-lynx-option-selector-item-choice-${(question.answerIndex + 1) % 4}`),
       {},
     );
-    // 문항 사이는 넘김 층입니다(2026-09-28).
-    fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
+    // 틀리면 넘김 층 없이 아래 Continue를 기다립니다(D1-C).
+    fireEvent.tap(screen.getByTestId("learning-shell-action"), {});
   }
   // 세션이 끝난 뒤에만 아래 버튼(`결과 보기`)이 섭니다.
   fireEvent.tap(screen.getByTestId("learning-shell-action"), {});
@@ -927,7 +926,7 @@ test("[X-B] 첫 렌더·응답·중간 다음까지 announce가 0건이다", () 
 
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3"); // 앵커
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3"); // 앵커
   expect(sourcesOf(audio)).toEqual(["ordering-1", STOP, "ordering-2"]); // 오디오는 그대로 돕니다
   expect(announce).toHaveLength(0);
 });
@@ -1029,7 +1028,7 @@ test("[U2] 대본은 무대 안, 문항 진행과 보기 넷은 무대 밖이다
   expect(within(stage).getByTestId("listening-prompt-text")).toBeInTheDocument();
   // 문항 진행은 세션 헤더로 갔습니다 — 카드 높이를 줄여 화면 예산에 맞추기 위해서입니다.
   expect(within(stage).queryByTestId("learning-shell-chapter")).not.toBeInTheDocument();
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 
   const workspace = screen.getByTestId("learning-shell-scroll");
   for (const testid of CHOICE_TESTIDS) {
@@ -1153,13 +1152,13 @@ test("관계없는 리렌더가 끼어도 기다림이 처음으로 되돌아가
       sessionOptions={transcriptOn}
     />,
   );
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 
   act(() => {
     vi.advanceTimersByTime(100);
   });
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
 
   vi.useRealTimers();
 });

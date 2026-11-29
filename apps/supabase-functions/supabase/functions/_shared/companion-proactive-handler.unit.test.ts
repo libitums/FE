@@ -176,7 +176,7 @@ test("PR4. 번역은 앞 대화 맥락과 캐릭터 이름을 받는다", async 
     { role: "user", text: "시험 공부 중이야" },
     { role: "assistant", text: "화이팅!" },
   ]);
-  expect(requests[0]?.glossary).toEqual({ characterName: "미나" });
+  expect(requests[0]?.glossary).toEqual({ characterName: "미나", characterGender: "female" });
 });
 
 test("PR5. 쉬는 대화의 기억 마저 뽑기 — 후보마다 묶음이 차지 않아도 뽑고, 꺼진 판정은 표시만 옮긴다", async () => {

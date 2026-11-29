@@ -21,7 +21,7 @@ export const messengerChatExtraZhTw: MessengerChatExtraCopy = {
     promptTitle: "登入後即可傳送訊息",
     promptBody: "建立免費帳號，就能和故事裡的人物聊天。你目前的進度都會保留。",
     promptLater: "稍後再說",
-    promptKeepBody: "建立免費帳號，保留你的 Yeopjeon 和票券。",
+    promptKeepBody: "建立免費帳號，保留你的錢幣和票券。",
   },
   pushNotice: { chatUnavailable: "這個聊天目前無法使用。" },
   newMessages: {

@@ -2,6 +2,7 @@
 // 태국어 · 미얀마어 덩어리는 `ui-copy-more-th-my.ts`에 있습니다.
 
 import type { MoreCopy } from "./ui-copy-more.contract";
+import { wordbookExtraCopy } from "./ui-copy-wordbook-search";
 
 export const moreCopyJa: MoreCopy = {
   menu: {
@@ -12,7 +13,7 @@ export const moreCopyJa: MoreCopy = {
     wordbook: "単語帳",
     wordbookDescription: (words, due) => `${words}語 · 復習 ${due}`,
     settings: "設定",
-    settingsDescription: "アカウント・言語・サウンド",
+    settingsDescription: "アカウント・言語",
     opened: "メニュー、3項目",
   },
   letters: {
@@ -73,6 +74,7 @@ export const moreCopyJa: MoreCopy = {
     star: (word) => `お気に入り ${word}`,
     emptyStarred: "お気に入りの単語はまだありません",
     emptyStarredBody: "単語の星をタップすると、ここに保存されます。",
+    ...wordbookExtraCopy.ja,
   },
   review: {
     badge: "単語の復習",
@@ -108,7 +110,7 @@ export const moreCopyVi: MoreCopy = {
     wordbook: "Từ của tôi",
     wordbookDescription: (words, due) => `${words} từ · ${due} cần ôn`,
     settings: "Cài đặt",
-    settingsDescription: "Tài khoản, ngôn ngữ, âm thanh",
+    settingsDescription: "Tài khoản, ngôn ngữ",
     opened: "Menu, 3 mục",
   },
   letters: {
@@ -169,6 +171,7 @@ export const moreCopyVi: MoreCopy = {
     star: (word) => `Gắn sao ${word}`,
     emptyStarred: "Chưa có từ nào được gắn sao",
     emptyStarredBody: "Chạm vào ngôi sao của một từ để lưu nó ở đây.",
+    ...wordbookExtraCopy.vi,
   },
   review: {
     badge: "Ôn từ",

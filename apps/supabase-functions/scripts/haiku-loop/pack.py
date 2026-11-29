@@ -25,7 +25,8 @@ for case_id, by_arm in rows.items():
     any_row = next(iter(by_arm.values()))
     if split != "all" and any_row["split"] != split:
         continue
-    content = next((r["judgeContent"] for r in by_arm.values() if r.get("judgeContent")), None)
+    # 가장 긴 머리(사진 정보가 붙은 설정이 있으면 그것 — ADR-0215, `--photos drop` 설정은 채점자 정보가 짧다)
+    content = max((r["judgeContent"] for r in by_arm.values() if r.get("judgeContent")), key=len, default=None)
     if content is None:
         continue
     head = content.split("# Character's reply")[0].rstrip()

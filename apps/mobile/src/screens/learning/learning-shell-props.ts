@@ -105,8 +105,11 @@ export type LearningShellProps = {
    * 시간제한이 생기므로(WCAG 2.2.1) 조작을 남깁니다 — 보이는 버튼은 없지만 화면
    * 전체가 이 이름의 조작 단위가 됩니다. 기다리는 것 말고 할 수 있는 일이 없는 화면이
    * 되지 않게 하는 자리입니다.
+   *
+   * `delayMs`가 `null`이면 저절로 넘기지 않습니다(D1-C 2026-11-28 — 오답 뒤 정답을 보는 동안). 넘김 층 대신 아래 주 버튼
+   * (`label`)이 서고, 그 버튼이 같은 걸음을 한 번만 밟습니다. 스크린리더 초점은 그 버튼으로 갑니다.
    */
-  advance?: { readonly label: string; readonly run: () => void; readonly delayMs: number };
+  advance?: { readonly label: string; readonly run: () => void; readonly delayMs: number | null };
   /** 학습 문항 안내가 위를 덮는 동안 true입니다. 루트를 낭독에서 가립니다(닫히면 false). */
   obscured?: boolean;
   /** 주면 세션 헤더 대신 가벼운 헤더(`×` · 칸 막대)가 섭니다 — 단어 카드 구간(ADR-0073). */

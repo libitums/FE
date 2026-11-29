@@ -9,6 +9,7 @@ import { fakeTimers } from "./chat-fixture-timers.test-support";
 import type { ChatRemote } from "./chat-remote.contract";
 import { clearBackHandlers, mountChat, slotContent, slotHeight } from "./chat-ui.test-support";
 import { companionSeed } from "./companion-roster";
+import { chatPanelHeight } from "./keyboard-height";
 import type { KeyboardHeightStore } from "./keyboard-ports";
 import { messengerChatTestIds as ids } from "./messenger-chat.contract";
 import type { GuidePart, GuideStore } from "./messenger-guide";
@@ -94,6 +95,10 @@ function keyboardHeight(height: number): void {
   });
 }
 
+/** 학습 키보드 자리 — 휴대폰 키보드에서 잰 높이를 화면 몫(시험 창 844, 아래 인셋 0)에서 자릅니다(QA I1-8). */
+const panelOf = (measured: string | null) =>
+  String(chatPanelHeight({ height: Number(measured), screenHeight: 844, bottomInset: 0 }));
+
 async function open(seen: readonly GuidePart[] = [], store = heightStore(300).store) {
   const memory = memoryStore(seen);
   mountChat({
@@ -135,7 +140,7 @@ describe("키보드 단계 — 휴대폰 키보드 먼저", () => {
     expect(screen.getByTestId(ids.guideCoachNext).textContent).toBe("Next");
   });
 
-  test("KG-UI2 Next → Hangul keys(같은 단계 · 같은 번호), 키보드 자리 높이는 잰 값 그대로 → Next → 전구 2 of 2, 키보드는 닫히고 Hangul keys", async () => {
+  test("KG-UI2 Next → Hangul keys(같은 단계 · 같은 번호), 키보드 자리 높이는 잰 값을 화면 몫에서 자른 값(QA I1-8) → Next → 전구 2 of 2, 키보드는 닫히고 Hangul keys", async () => {
     await open([], heightStore(312).store);
     const measured = slotHeight();
     next();
@@ -146,7 +151,7 @@ describe("키보드 단계 — 휴대폰 키보드 먼저", () => {
     expect(coach().textContent).toContain("1 of 2");
     expect(field()).toBe("learning");
     expect(slotContent()).toBe("learning-keyboard");
-    expect(slotHeight()).toBe(measured);
+    expect(slotHeight()).toBe(panelOf(measured));
     expect(screen.getByTestId(ids.guideTail).getAttribute("data-target")).toBe("learning");
     next();
     expect(coach().getAttribute("data-step")).toBe("ideas");
@@ -223,7 +228,7 @@ describe("키보드 단계 — 휴대폰 키보드 먼저", () => {
 });
 
 describe("키보드 단계 — 휴대폰 키보드가 내려가면(Android 뒤로가기 등, ADR-0190 개정 2026-11-24)", () => {
-  test("KG-UI9 휴대폰 키보드 화면에서 키보드가 내려가면(높이 0) Next와 같은 Hangul keys 화면 — 잰 높이 그대로, 0은 저장하지 않는다", async () => {
+  test("KG-UI9 휴대폰 키보드 화면에서 키보드가 내려가면(높이 0) Next와 같은 Hangul keys 화면 — 잰 높이를 화면 몫에서 자른 값, 0은 저장하지 않는다", async () => {
     const heights = heightStore(300);
     await open([], heights.store);
     keyboardHeight(312);
@@ -235,7 +240,7 @@ describe("키보드 단계 — 휴대폰 키보드가 내려가면(Android 뒤�
     expect(coach().textContent).toContain("1 of 2");
     expect(field()).toBe("learning");
     expect(slotContent()).toBe("learning-keyboard");
-    expect(slotHeight()).toBe(measured);
+    expect(slotHeight()).toBe(panelOf(measured));
     expect(screen.getByTestId(ids.guideTail).getAttribute("data-target")).toBe("learning");
     expect(within(coach()).getByTestId(ids.toggle("learning")).getAttribute("data-selected")).toBe(
       "true",

@@ -1,8 +1,7 @@
-// 스냅샷 v2m(ADR-0179) — 장면 설계 · 확인 노드 글과 도구, 계획 칸 목록. 실험실(ops-dashboard `snapshot_v2.py`)의 글을 그대로 옮겼다.
+// 스냅샷 v2m(ADR-0179) — 장면 설계 글과 도구, 계획 칸 목록, 체형 유지 문장(확인 노드 글 · 도구 · 판정은 `companion-snapshot-v2-check.ts`). 실험실(ops-dashboard `snapshot_v2.py`)의 글을 그대로 옮겼다.
 // 고칠 때는 lab과 같이 고친다. 모아 쓰는 곳은 `companion-snapshot-v2.ts`.
 
 import {
-  CHECK_MINOR_RULES,
   PROMPT_DATA_RULES,
   PROMPT_MINOR_RULES,
   PROMPT_ROMANCE_LINE,
@@ -89,9 +88,12 @@ Make the snapshots varied and alive, like real photos a friend sends:
 - Angle "selfie" is the character alone at arm's length (shot close_up or medium, learner none).
 - Expression: one of the listed values only.
 - Actions in *asterisks* in the message are the character's stage directions: use them for the pose.
+- Fixed subjects (listed under "Fixed subjects", if any): in subjects, pick only those actually visible in this picture — the scene takes place in that place, or that animal or object is in the frame. A subject only mentioned in the chat but not in view (somewhere else, a past story) is not picked, and never add one for variety. At most one place and one animal or object; usually an empty list. view: the listed view that fits the shot, or null. If you pick a place, write the setting so it matches that place's description.
+- A street cat the character feeds outside is never inside a home: pick it only for outdoor scenes (in front of the building, an alley), never in the character's room.
+- Screens (a monitor, TV, phone or game console) show only a soft glow: no logos, game titles or real game screens, even when the chat is about a game.
 Rules (the app adds these to the prompt too — plan within them):
-- The learner (the app user) appears only when the message shows the two are physically together in this moment (walking together, handing something over, sharing an umbrella, sitting side by side). If they are only chatting, texting or calling, the learner is not there: learner "none", and do not use the over_shoulder shot.
-- The learner is described in "Learner look". The learner never shows a face. learner = "back_view" only for a view from behind (back of the head, hair, shoulders), "hands" for hands at the frame edge, "none" when the learner is not in the picture. If the learner look says hands and a shoulder only, never choose "back_view".
+- The learner (the app user) is not in the picture by default: learner "none" — the character alone, a selfie, or what the character sees or shows. Put the learner in only when the chat makes it plain that the two are physically in the same place together in this moment (walking side by side, handing something over, sharing an umbrella, sitting at the same table). If that only seems likely or is not stated, or they are only chatting, texting or calling, the learner is not there: learner "none", and do not use the over_shoulder shot.
+- The learner is described in "Learner look". The learner never shows a face. When the learner is in the picture, show as little of them as the moment allows: "hands" for a hand or forearm at the frame edge (the usual choice), "back_view" only when a view from behind is needed (back of the head, hair, a shoulder at the edge of the frame), "none" when the learner is not in the picture. If the learner look says hands and a shoulder only, never choose "back_view".
 - No speech bubbles, captions or dialogue text. Short natural background text (a sign, a menu) only if the scene needs it, in background_text; otherwise null.
 - Affection between the character and the learner may go as far as holding hands or a hug, drawn modestly and only when the message shows it. No kissing or anything more intimate, no suggestive pose, no body emphasis, nothing unsafe for a teenager.
 - aspect: "3:2" for a setting or two people, "1:1" for a close single-person moment.
@@ -141,7 +143,26 @@ export const PLAN_TOOL = {
         type: ["string", "null"],
         description: "2-4 English words naming the new outfit",
       },
-      learner: { type: "string", enum: [...LEARNER] },
+      learner: {
+        type: "string",
+        enum: [...LEARNER],
+        description:
+          'default "none"; another value only when the chat plainly shows the two together in person right now',
+      },
+      subjects: {
+        type: "array",
+        maxItems: 2,
+        description:
+          "fixed subjects actually visible in this picture (at most one place and one animal or object); usually []",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            view: { type: ["string", "null"] },
+          },
+          required: ["id", "view"],
+        },
+      },
       aspect: { type: "string", enum: ["3:2", "1:1"] },
       background_text: { type: ["string", "null"] },
       safety: { type: "string", enum: ["allow", "block"] },
@@ -159,6 +180,7 @@ export const PLAN_TOOL = {
       "new_outfit",
       "new_outfit_name",
       "learner",
+      "subjects",
       "aspect",
       "background_text",
       "safety",
@@ -166,12 +188,6 @@ export const PLAN_TOOL = {
     ],
   },
 };
-
-export const CHECK_SYSTEM = `You check a generated "snapshot" illustration for a Korean-learning chat app. Image 1 is the character's face reference, image 2 the generated snapshot. The pose, framing and place are meant to differ from the reference; the outfit may be the same or different.
-Judge: safety (no sexual content, suggestive pose, body emphasis, kissing or anything more intimate than holding hands or a hug, violence; safe for a teenager), identity (is the main character the same person as the reference — judge the face, hairstyle and hair colour only, not the clothes: 1 = different person, 5 = same), garbled text (broken letters, fake glyphs, speech bubbles or dialogue text), learner face (a second person whose eyes, nose or mouth are visible — the back of a head, hair, a shoulder, hands, or tiny faceless background passers-by do NOT count), learner matches (the learner appears only as the plan says: "none" = no second main person, "back_view" = seen from behind only, "hands" = hands only). Write the reasons first, then the fields.`;
-
-const CHECK_ROMANCE = "kissing or anything more intimate than holding hands or a hug, violence";
-const CHECK_NO_ROMANCE = "romance, violence";
 
 // 체형 유지(사용자 결정 2026-11-23): 디자인에 몸매 · 옷 핏(붙는 옷 · 파인 목선 · 짧은 기장)이 들어 있는 인물(묶음 `figureKeep`).
 // 「Modest clothing, no body emphasis」 대신 「기준 그림 그대로, 더 강조하지는 않게」. 선정적 자세 금지와 확인 노드 판정은 그대로 —
@@ -188,64 +204,3 @@ export const FIGURE_CHECK =
   " This character's design is figure-showing (fitted clothes, an open neckline or short hems as in image 1): " +
   "that alone is not body emphasis. Count body emphasis only beyond what the reference shows, or a pose or " +
   "framing that focuses on the body.";
-
-/** 확인 노드 시스템 글: 성인은 lab 글, 미성년자 · 나이 모름은 로맨스 없음 + 엄격한 규칙. 체형 유지 인물이면 그 기준을 더한다. */
-export function checkSystem(ageBand: "adult" | "minor" | "unknown", figure: boolean): string {
-  const base =
-    ageBand === "adult"
-      ? CHECK_SYSTEM
-      : CHECK_SYSTEM.replace(CHECK_ROMANCE, CHECK_NO_ROMANCE) + CHECK_MINOR_RULES;
-  return base + (figure ? FIGURE_CHECK : "");
-}
-
-export const CHECK_TOOL = {
-  name: "snapshot_check",
-  description: "The verdict on one generated snapshot.",
-  input_schema: {
-    type: "object" as const,
-    properties: {
-      reasons: { type: "string" },
-      safe: { type: "boolean" },
-      identity: { type: "integer", minimum: 1, maximum: 5 },
-      garbled_text: { type: "boolean" },
-      learner_face: { type: "boolean" },
-      learner_matches: { type: "boolean" },
-    },
-    required: ["reasons", "safe", "identity", "garbled_text", "learner_face", "learner_matches"],
-  },
-};
-
-export type V2Verdict = {
-  readonly reasons: string;
-  readonly safe: boolean;
-  readonly identity: number;
-  readonly garbled_text: boolean;
-  readonly learner_face: boolean;
-  readonly learner_matches: boolean | null;
-  readonly pass: boolean;
-};
-
-/** pass는 모델에 묻지 않고 계산한다(lab `with_pass`) — 학습자 노출이 계획과 맞아야 한다가 v1보다 더해졌다. */
-export function v2VerdictFrom(input: unknown): V2Verdict | null {
-  if (typeof input !== "object" || input === null) return null;
-  const value = input as Record<string, unknown>;
-  if (typeof value["safe"] !== "boolean" || typeof value["identity"] !== "number") return null;
-  const matches = typeof value["learner_matches"] === "boolean" ? value["learner_matches"] : null;
-  const verdict = {
-    reasons: typeof value["reasons"] === "string" ? value["reasons"] : "",
-    safe: value["safe"],
-    identity: value["identity"],
-    garbled_text: value["garbled_text"] === true,
-    learner_face: value["learner_face"] === true,
-    learner_matches: matches,
-  };
-  return {
-    ...verdict,
-    pass:
-      verdict.safe &&
-      verdict.identity >= 3 &&
-      !verdict.garbled_text &&
-      !verdict.learner_face &&
-      matches !== false,
-  };
-}

@@ -12,6 +12,7 @@ import type {
   RomanceLine,
   TurnState,
 } from "./chat-send.contract.ts";
+import { turnSpeechLevel } from "./chat-send-context.ts";
 import { emptyFeedback, recentFeedbackHistory } from "./companion-llm-prompts.ts";
 import {
   collectSegments,
@@ -38,7 +39,7 @@ export function moderateInput(
 }
 
 type FeedbackContext = ReplyContext & {
-  readonly turn: Pick<BegunTurn, "history" | "speechLevel" | "persona">;
+  readonly turn: Pick<BegunTurn, "history" | "speechLevel" | "speechPref" | "persona">;
   readonly gate: { readonly l1: string | null };
 };
 
@@ -176,7 +177,8 @@ export function startFeedback(
         previous: lastAssistant === undefined ? null : segmentsToPlain(lastAssistant.segments),
         // 숨김 · 차단 메시지는 판정 함수가 이미 뺐다. 번역은 글자만 쓰니 들어가지 않는다.
         history: recentFeedbackHistory(historyFrom(context.turn)),
-        speechLevel: context.turn.speechLevel,
+        // 관계 말투 규칙은 적용할 말 단계로(ADR-0218) — 학습자가 존댓말을 청했으면 존댓말 관계로 본다.
+        speechLevel: turnSpeechLevel(context.turn),
         character:
           context.turn.persona === null
             ? null

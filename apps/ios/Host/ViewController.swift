@@ -124,6 +124,33 @@ final class ViewController: UIViewController {
     observeReduceMotion()
     startContentSyncSignal()
     startChatStreamEvents()
+    installEdgeSwipeBack()
+  }
+
+  /// 왼쪽 가장자리에서 오른쪽으로 끌면 JS에 「뒤로」를 알린다(QA I4-3 · ADR-0043 개정). 판정은 `EdgeSwipeBack`,
+  /// 무엇을 닫을지는 JS의 뒤로가기 핸들러 스택이 정한다. Lynx의 스크롤 · 터치와 함께 인식되게 둔다(아래 delegate) —
+  /// 세로 스크롤 화면에서 가장자리 끌기가 스크롤에 먹히지 않게.
+  ///
+  /// `UIScreenEdgePanGestureRecognizer`가 아니라 보통 끌기 인식기에 시작 자리(가장자리 띠) · 방향(가로) 조건을 건다 —
+  /// 가장자리 인식기는 시뮬레이터 자동 조작(idb)의 터치에 서지 않아 확인할 길이 없었다. 기기 동작은 같다.
+  private func installEdgeSwipeBack() {
+    let recognizer = UIPanGestureRecognizer(
+      target: self, action: #selector(edgeSwipeBackChanged(_:)))
+    recognizer.delegate = self
+    recognizer.cancelsTouchesInView = true
+    view.addGestureRecognizer(recognizer)
+    edgeSwipeRecognizer = recognizer
+  }
+
+  private weak var edgeSwipeRecognizer: UIPanGestureRecognizer?
+
+  @objc private func edgeSwipeBackChanged(_ recognizer: UIPanGestureRecognizer) {
+    guard recognizer.state == .ended else { return }
+    let goesBack = EdgeSwipeBack.shouldGoBack(
+      translationX: recognizer.translation(in: view).x,
+      velocityX: recognizer.velocity(in: view).x)
+    guard goesBack else { return }
+    lynxView?.sendGlobalEvent(EdgeSwipeBack.eventName, withParams: [])
   }
 
   /// `ChatStreamModule`이 올리는 `chatStreamOpen` · `chatStreamEvent` · `chatStreamEnd`를 JS로 보낸다(메인 큐).
@@ -343,5 +370,32 @@ final class ViewController: UIViewController {
 
   @objc private func deeplinkOpened() {
     lynxView?.sendGlobalEvent("airbridgeDeeplinkOpened", withParams: [])
+  }
+}
+
+extension ViewController: UIGestureRecognizerDelegate {
+  /// 가장자리 띠에서 시작한 터치만 받는다 — 화면 가운데의 끌기(카드 넘기기 · 손글씨)는 건드리지 않는다.
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch)
+    -> Bool
+  {
+    guard gestureRecognizer === edgeSwipeRecognizer else { return true }
+    return EdgeSwipeBack.startsAtEdge(x: touch.location(in: view).x)
+  }
+
+  /// 오른쪽으로 끄는 가로 움직임일 때만 선다 — 가장자리 근처의 세로 스크롤은 그대로 스크롤이다.
+  func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard gestureRecognizer === edgeSwipeRecognizer,
+      let pan = gestureRecognizer as? UIPanGestureRecognizer
+    else { return true }
+    let velocity = pan.velocity(in: view)
+    return EdgeSwipeBack.beginsRightward(velocityX: velocity.x, velocityY: velocity.y)
+  }
+
+  /// 가장자리 끌기는 Lynx 안의 스크롤 · 끌기 인식기와 함께 선다.
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    gestureRecognizer === edgeSwipeRecognizer || otherGestureRecognizer === edgeSwipeRecognizer
   }
 }

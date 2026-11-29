@@ -30,6 +30,7 @@ export function wordbookEntry(
     status,
     example: null,
     audioId: `u01-water/${roman}`,
+    exampleAudioId: null,
     ...extra,
   };
 }

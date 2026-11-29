@@ -1,6 +1,6 @@
 // 요금제 문구(ADR-0144) — 설정 → Plans 화면 · 티켓 대화상자 카드 · 메신저 판 카드. 다섯 언어를 한 파일에 둡니다.
 // 요금제 이름(Unlimited Tickets · Chat Plus · Premium)은 스토어 상품명과 같게 모든 언어에서 영어로 둡니다.
-// 엽전은 「Yeopjeon」(ADR-0116 — 화면 문구에 한글을 쓰지 않음). 혜택 숫자는 서버 표에서 오므로 문구는 함수입니다.
+// 엽전은 영어 표만 「Yeopjeon」, 번역 표의 수 · 단위는 코인 번역어(ADR-0116 2026-11-29 개정). 혜택 숫자는 서버 표에서 오므로 문구는 함수입니다.
 
 import { n } from "./ui-copy-en-plural";
 import { planTermsCopy, type PlanTermsCopy } from "./ui-copy-plans-terms";
@@ -98,7 +98,7 @@ export const plansCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", PlansC
         perDay === 1 ? "1 mensaje gratis al día" : `${perDay} mensajes gratis al día`,
       unlimitedChat: (fairUse) =>
         fairUse === null ? "Chat ilimitado" : `Chat ilimitado (uso justo: ${fairUse} al día)`,
-      monthlyCoins: (coins) => `+${coins} Yeopjeon cada mes`,
+      monthlyCoins: (coins) => `+${coins} monedas cada mes`,
       allCharacters: "Chatea con todos los personajes",
     },
     continueWith: (name) => `Continuar con ${name}`,
@@ -133,7 +133,7 @@ export const plansCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", PlansC
         fairUse === null
           ? "Chat tanpa batas"
           : `Chat tanpa batas (pemakaian wajar ${fairUse} per hari)`,
-      monthlyCoins: (coins) => `+${coins} Yeopjeon setiap bulan`,
+      monthlyCoins: (coins) => `+${coins} koin setiap bulan`,
       allCharacters: "Chat dengan semua karakter",
     },
     continueWith: (name) => `Lanjut dengan ${name}`,
@@ -166,7 +166,7 @@ export const plansCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", PlansC
       freeMessages: (perDay) => `1日${perDay}通まで無料`,
       unlimitedChat: (fairUse) =>
         fairUse === null ? "チャット無制限" : `チャット無制限（1日${fairUse}通まで）`,
-      monthlyCoins: (coins) => `毎月+${coins} Yeopjeon`,
+      monthlyCoins: (coins) => `毎月コイン+${coins}枚`,
       allCharacters: "すべてのキャラクターとチャット",
     },
     continueWith: (name) => `${name}で続ける`,
@@ -201,7 +201,7 @@ export const plansCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", PlansC
         fairUse === null
           ? "Trò chuyện không giới hạn"
           : `Trò chuyện không giới hạn (dùng hợp lý ${fairUse} tin/ngày)`,
-      monthlyCoins: (coins) => `+${coins} Yeopjeon mỗi tháng`,
+      monthlyCoins: (coins) => `+${coins} xu mỗi tháng`,
       allCharacters: "Trò chuyện với mọi nhân vật",
     },
     continueWith: (name) => `Tiếp tục với ${name}`,

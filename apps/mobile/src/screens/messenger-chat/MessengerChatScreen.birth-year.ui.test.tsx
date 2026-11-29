@@ -107,6 +107,19 @@ test("SU-UI18 옛 앱에서 건너뛴 기록(skipped)이 기기에 있어도 방
   expect(screen.getByTestId(ids.field)).toBeTruthy();
 });
 
+// QA I1-10(2026-11-29): 다른 기기에서 답한 생년이 서버에서 늦게 오면(방을 연 뒤 `companion_load_profile` 응답) 이미 뜬 시트가
+// 남아 다시 물었습니다 — 고르기 전에 출처의 생년이 정해지면 방을 열자마자 뜬 시트를 접고 방에 남습니다.
+test("SU-UI20 방을 연 뒤 출처의 생년이 정해지면(서버 값 도착) 고르기 전의 생년 시트가 접히고 방에 남는다", () => {
+  const { source, onExit } = mountChat({ seed: unasked(seedOf(fixtureRoom("mina"))) });
+  expect(screen.getByTestId(ids.birthYearSheet)).toBeTruthy();
+  act(() => {
+    source.setBirthYear(1990);
+  });
+  expect(screen.queryByTestId(ids.birthYearSheet)).toBeNull();
+  expect(screen.getByTestId(ids.field)).toBeTruthy();
+  expect(onExit).not.toHaveBeenCalled();
+});
+
 test("SU-UI19 사이드바에서 연 생년 시트는 닫으면 사이드바로 돌아가고 방을 나가지 않는다", () => {
   const { onExit } = mountChat({ seed: seedOf(fixtureRoom("mina")) });
   act(() => {

@@ -294,3 +294,27 @@ test("[IR7] 묻고 나서도 거부하면 안내가 뜬다", async () => {
   tapButton("ui-lynx-bottom-sheet-action-allow");
   expect(id("roleplay-preview-speech-notice")).toHaveAttribute("data-notice", "blocked");
 });
+
+// QA F1-13: 한국어 보기로 대사를 보고 맞힌 턴이 있으면 세 턴을 모두 맞혀도 결과 제목이 PERFECT가 아니다.
+test("[IR-H1] 한국어 보기 뒤 맞힌 턴이 있으면 모두 맞혀도 결과 제목은 LESSON COMPLETE!, 없으면 PERFECT LESSON!", async () => {
+  const play = (reveal: boolean) => {
+    fireEvent.tap(id("roleplay-list-item-story-u01-water"), {});
+    tapButton("roleplay-preview-start");
+    passCuts();
+    env.heard = ["아니요 괜찮아요", "카드로 할게요", "아니요 영수증은 괜찮아요"];
+    for (let turn = 0; turn < 3; turn += 1) {
+      if (turn === 0 && reveal) {
+        fireEvent.tap(id("roleplay-talk-show-hint"), {});
+        tapButton("roleplay-talk-show-korean");
+      }
+      fireEvent.tap(id("roleplay-mic-button"), {});
+      tapButton("roleplay-talk-next");
+    }
+  };
+  await boot({ "u01-water": u01Complete });
+  play(true);
+  expect(id("lesson-complete-screen-title")).toHaveTextContent("LESSON COMPLETE!");
+  tapButton("lesson-complete-screen-exit");
+  play(false);
+  expect(id("lesson-complete-screen-title")).toHaveTextContent("PERFECT LESSON!");
+});

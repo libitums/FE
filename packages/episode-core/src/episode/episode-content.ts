@@ -13,7 +13,7 @@ import type {
   EpisodeStory,
 } from "./episode-content.model";
 import { interludePlanOf } from "./episode-content.interlude";
-import { translationsOf } from "./episode-content.translations";
+import { namesOf, translationsOf } from "./episode-content.translations";
 import {
   withoutUnknownItems,
   formatPath,
@@ -257,13 +257,18 @@ function decode(input: unknown): DecodeResult {
   }
 
   const translated = translationsOf(parsed.data.translations);
+  const names = namesOf(parsed.data.names_en);
   return {
     ok: true,
-    episode: toEpisode(interludes.wire, rpIndex, interludes.stories, translated.translations),
+    episode: {
+      ...toEpisode(interludes.wire, rpIndex, interludes.stories, translated.translations),
+      ...maybe("namesEn", names.names),
+    },
     warnings: [
       ...known.warnings,
       ...interludes.warnings,
       ...translated.warnings,
+      ...names.warnings,
       ...collectWarnings(interludes.wire),
     ],
   };

@@ -11,6 +11,7 @@ import { Card } from "@libitums/ui-lynx/card";
 import { RoundButton } from "@libitums/ui-lynx/round-button";
 
 import { useUiCopy } from "../../lib/ui-copy";
+import { useLargeText } from "../../lib/use-large-text";
 
 import "./onboarding-quiz-cards.css";
 
@@ -32,6 +33,10 @@ export function OnboardingQuizCards(): ReactNode {
   const [playing, setPlaying] = useState(false);
   const [filled, setFilled] = useState(0);
   const [run, setRun] = useState(0);
+  // 큰 글자에서는 앞 카드가 흐름에 서서 내용만큼 자랍니다 — 고정 높이 안에서 표현 · 로마자 · 재생 단추가 서로 덮였습니다
+  // (QA-U5, 배율 2). 뒤 카드 둘은 앞 카드 높이를 따라 위 끝만 드러냅니다.
+  const large = useLargeText();
+  const cardBase = large ? "onboarding-screen-stack-card-grow" : "onboarding-screen-stack-card";
 
   useEffect(() => {
     if (!playing) return;
@@ -57,12 +62,14 @@ export function OnboardingQuizCards(): ReactNode {
   }
 
   return (
-    <view className="onboarding-screen-stack" data-testid="onboarding-screen-stack">
+    <view
+      className={
+        large ? "onboarding-screen-stack onboarding-screen-stack-grow" : "onboarding-screen-stack"
+      }
+      data-testid="onboarding-screen-stack"
+    >
       {(["back", "middle", "front"] as const).map((layer) => (
-        <view
-          key={layer}
-          className={`onboarding-screen-stack-card onboarding-screen-stack-card-${layer}`}
-        >
+        <view key={layer} className={`${cardBase} ${cardBase}-${layer}`}>
           <Card>
             <Card.Content>
               {layer === "front" ? (

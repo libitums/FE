@@ -130,4 +130,17 @@ describe("서버 지갑 (CP-U7 ~ U9)", () => {
     expect(none.balances).toEqual([]);
     expect(none.trials).toEqual([]);
   });
+
+  test("CP-U10 앱이 앞으로 오면(refreshWallet) 지갑을 다시 읽어 다른 기기가 쓴 엽전 · 체험을 알린다(QA I2-1)", async () => {
+    const env = setup([
+      { balance: 120, trialRemaining: 18 },
+      { balance: 90, trialRemaining: 12 },
+    ]);
+    await flush();
+    env.source.server?.refreshWallet?.();
+    await flush();
+    expect(env.wallet).toHaveBeenCalledTimes(2);
+    expect(env.balances).toEqual([120, 90]);
+    expect(env.trials).toEqual([18, 12]);
+  });
 });

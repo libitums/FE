@@ -15,3 +15,9 @@
 .question-options-compact .ui-lynx-option-selector-text {
   row-gap: 0;
 }
+
+/* 보기가 모두 한국어일 때만(`question-options-keep-words`) 보기 글을 어절 단위로 접습니다 — 「안녕하세/요」처럼 낱말 중간에서
+   끊기지 않게(QA F2-6 · I2-8). 한자 · 가나 · 태국어 · 미얀마어 보기에는 붙지 않습니다(`lib/korean-line-break.ts`). */
+.question-options-keep-words .ui-lynx-option-selector-label {
+  word-break: keep-all;
+}

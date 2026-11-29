@@ -16,7 +16,7 @@ function renderSettings(summary: string, onSelect: (target: string) => void = ()
     onSelectNavTarget: onSelect,
     onOpenChatSettings: () => undefined,
     learnerProfileSummary: summary,
-    languageSummary: "Intermediate English",
+    languageSummary: "English",
     appVersion: null,
     sessionOptions: initialSessionOptions,
     onToggleSessionOption: () => undefined,
@@ -67,7 +67,7 @@ test("[US-1b] 요약이 바뀌면 설명이 따라 바뀐다(기기에만 저장
       onSelectNavTarget={() => undefined}
       onOpenChatSettings={() => undefined}
       learnerProfileSummary={pending}
-      languageSummary="Intermediate English"
+      languageSummary="English"
       appVersion={null}
       sessionOptions={initialSessionOptions}
       onToggleSessionOption={() => undefined}

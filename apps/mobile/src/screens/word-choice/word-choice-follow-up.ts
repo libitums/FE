@@ -3,12 +3,12 @@
 import type { AnswerResult } from "../../lib/answer-result";
 import { questionDensityOf, type LearningDensity } from "../../lib/learning-density";
 import type { UiCopy } from "../../lib/ui-copy.contract";
-import type { QuestionOptionsState } from "../../components/question-options";
+import { judgedOptionsState, type QuestionOptionsState } from "../../components/question-options";
 import type {
   LearningShellFeedback,
   LearningShellFeedbackLine,
 } from "../learning/learning-shell-props";
-import { hasAnswered, judgeWordChoice } from "./word-choice";
+import { hasAnswered } from "./word-choice";
 import type { WordChoiceSessionState } from "./word-choice";
 import type { WordChoicePictureState } from "./word-choice-picture";
 import type { WordChoiceQuestion } from "./word-choice-questions";
@@ -50,7 +50,7 @@ export function cultureFeedbackAnnouncement(feedback: LearningShellFeedback): st
   return english === undefined ? feedback.title : `${feedback.title}. ${english.text}`;
 }
 
-/** 그림을 기다리는 동안은 waiting, 답한 뒤는 judged(해설 판이 서면 나머지를 접음), 그 밖은 open입니다. */
+/** 그림을 기다리는 동안은 waiting, 답한 뒤는 judged(해설 판이 서면 나머지를 접음, 아니면 오답 때 정답을 드러냄), 그 밖은 open입니다. */
 export function wordChoiceOptionsStateOf(
   question: WordChoiceQuestion,
   state: WordChoiceSessionState,
@@ -59,12 +59,11 @@ export function wordChoiceOptionsStateOf(
   if (question.picture !== undefined && picture === "loading") return { kind: "waiting" };
   const selected = state.selectedChoiceIndex;
   if (!hasAnswered(state) || selected === null) return { kind: "open" };
-  return {
-    kind: "judged",
-    index: selected,
-    result: judgeWordChoice(question, selected),
-    rest: wordChoiceAfterAnswerOf(question) === "explain" ? "collapsed" : "disabled",
-  };
+  return judgedOptionsState(
+    selected,
+    question.answerIndex,
+    wordChoiceAfterAnswerOf(question) === "explain" ? "collapsed" : "disabled",
+  );
 }
 
 /** 장면 대사가 긴 문항(25자 이상)은 기기와 무관하게 compact로 내립니다. */

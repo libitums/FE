@@ -15,6 +15,7 @@ import {
 import { SentenceOrderResultMark } from "./SentenceOrderResultMark";
 import type { AnswerResult } from "../../lib/answer-result";
 import { playSound } from "../../lib/sound-effects";
+import { useLearningInputGate } from "../learning/learning-input-gate";
 import type { SurfaceTone } from "../../lib/surface-tone";
 
 import "./sentence-order-chip.css";
@@ -54,8 +55,10 @@ export function SentenceOrderChip({
 }: SentenceOrderChipProps): ReactNode {
   const copy = useUiCopy();
   const motion = useMotion();
+  const gate = useLearningInputGate();
   const handleTap = () => {
     "background only";
+    if (!gate.open()) return;
     playSound("button");
     onTap(index);
   };
@@ -80,6 +83,7 @@ export function SentenceOrderChip({
       data-surface={surface}
       data-placed={placedOrdinal ?? "none"}
       {...(judged === null ? {} : { "data-result": judged })}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={chipAccessibilityLabel(text, placedOrdinal, copy, judged)}
       accessibility-traits={disabled ? "disabled" : "button"}

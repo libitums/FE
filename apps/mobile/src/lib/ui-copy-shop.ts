@@ -194,7 +194,7 @@ export const shopCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", ShopCop
     planShort: { free: "Gratis", ...planShort },
     yourPlanLabel: (plan) => `Tu plan: ${plan}`,
     promo: {
-      premium: (coins) => `Recibe ${coins} Yeopjeon cada mes con Premium`,
+      premium: (coins) => `Recibe ${coins} monedas cada mes con Premium`,
       chatPlus: (perDay) => `Sigue chateando: ${perDay} gratis al día con Chat Plus`,
       action: "Planes ›",
     },
@@ -208,8 +208,8 @@ export const shopCopy: Readonly<Record<"en" | "es" | "id" | "ja" | "vi", ShopCop
     detail: {
       everyUnit: "Todas las unidades, sin límite de tickets",
       allFriends: "Todos los amigos",
-      coinsShort: (coins) => `+${coins} Yeopjeon/mes`,
-      coinsLong: (coins) => `+${coins} Yeopjeon cada mes`,
+      coinsShort: (coins) => `+${coins} monedas/mes`,
+      coinsLong: (coins) => `+${coins} monedas cada mes`,
     },
     perMonthShort: "/ mes",
     perYearShort: "/ año",

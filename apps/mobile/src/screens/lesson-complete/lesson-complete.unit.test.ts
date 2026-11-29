@@ -124,3 +124,13 @@ test("[U-P4] 실수 수는 건너뛴 문항을 세지 않는다 — 만점 판�
   expect(isPerfectLesson(lessonMistakeCount(skippedAllThree), 3)).toBe(false);
   expect(isPerfectLesson(lessonMistakeCount(skippedAllThree), 0)).toBe(true);
 });
+
+// QA F1-13: 힌트 「정답 보기」로 정답을 본 뒤 맞힌 문항은 실수는 아니지만(통과 계산 · 부제는 그대로) 흠 없이 푼 것도
+// 아닙니다 — 건너뛴 문항과 같은 자리입니다. 그 수가 0이 아니면 `PERFECT LESSON!`이 서지 않습니다.
+test("[LC-H1] 정답을 보고 맞힌 문항이 있으면 실수가 없어도 만점이 아니다", () => {
+  expect(isPerfectLesson(0, 0, 1)).toBe(false);
+  expect(isPerfectLesson(0, 0, 0)).toBe(true);
+  expect(lessonCompleteTitle(0, "passed", 0, uiCopyEn, 1)).toBe("LESSON COMPLETE!");
+  expect(lessonCompleteTitle(0, "passed", 0, uiCopyEn, 0)).toBe("PERFECT LESSON!");
+  expect(lessonCompleteTitle(0, "failed", 0, uiCopyEn, 1)).toBe("LESSON FAILED");
+});

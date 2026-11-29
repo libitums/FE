@@ -36,7 +36,15 @@ const water = entry("u01-water", 1, [
       card("s1-04", "expr:hi"),
     ],
   },
-  { id: "S2", items: [card("s2-01", "voca:c3"), card("s2-02", "voca:a1")] },
+  {
+    id: "S2",
+    items: [
+      card("s2-01", "voca:c3"),
+      card("s2-02", "voca:a1"),
+      { id: "s2-03", type: "CLOZE", ref: "voca:e5" },
+      { id: "s2-04", type: "CLOZE", ref: "patt:p1" },
+    ],
+  },
   { id: "S3", items: [card("s3-01", "voca:d4")] },
 ]);
 const cafe = entry("u02-cafe", 2, [{ id: "S1", items: [card("s1-01", "voca:a1")] }]);
@@ -45,7 +53,7 @@ const loading = { status: "loading", id: "u03-bus", order: 3 } as unknown as Cat
 const today = "2026-11-25";
 
 describe("채울 단어", () => {
-  test("WB1. 끝낸 유닛의 단어 카드 voca ref만 — 카탈로그 · 유닛 · 문항 순서, 같은 에피소드 안 중복 없음", () => {
+  test("WB1. 끝낸 유닛 문항의 voca ref(카드 · 카드 없는 문항, ADR-0214 B) — 카탈로그 · 유닛 · 문항 순서, 같은 에피소드 안 중복 없음", () => {
     const words = completedLessonWordsOf([water, cafe, loading], {
       "u01-water": ["intro", "S1", "S2"],
       "u02-cafe": ["S1"],
@@ -55,6 +63,7 @@ describe("채울 단어", () => {
       { episodeId: "u01-water", ref: "voca:a1" },
       { episodeId: "u01-water", ref: "voca:b2" },
       { episodeId: "u01-water", ref: "voca:c3" },
+      { episodeId: "u01-water", ref: "voca:e5" },
       { episodeId: "u02-cafe", ref: "voca:a1" },
     ]);
   });
