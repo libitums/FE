@@ -128,6 +128,7 @@ export function SentenceOrderDialogue({
             data-speaker={speaker}
             data-filled={filled ? "true" : "false"}
             data-fixed={row.kind === "fixed" ? "true" : "false"}
+            flatten={false}
             accessibility-element={true}
             accessibility-label={withResultSuffix(
               filled
