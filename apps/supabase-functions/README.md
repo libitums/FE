@@ -158,6 +158,7 @@ Firebase 프로젝트에 Android 앱을 등록하고 FCM HTTP v1 API 권한이 �
 (실험 기록의 a = 하루 1번, b = 하루 2번, control = 대조군), `story_step` = 간 문구.
 규칙은 `_shared/push-campaign-config.ts`, 문구는 `_shared/push-campaign-copy-*.ts`, 판정은 `_shared/push-campaign-plan.ts`.
 튜토리얼 문구는 하위 단계(표지 · 레슨 1 · 레슨 2 · 나머지)마다 점심 7 · 저녁 6 · 복귀 2이고, 복귀 문구는 몇 번째 복귀인지로 돌린다(ADR-0208 개정 ⟨2026-11-29 문구⟩). 묶음 이름은 「빈도 · tutorial」 그대로다.
+에피소드 중간 문구는 점심 9 · 저녁 8 · 복귀 2(기존 넷은 0 · 1번 자리 그대로, ADR-0208 개정 ⟨2026-11-29 문구 검토 · 에피소드 중간 풀⟩).
 
 배포 순서: ① 마이그레이션 `20261210120000_push_campaigns.sql` ② `supabase functions deploy push-campaigns`
 ③ 미리보기 — 서버 키로 `{"dryRun": true}` POST(기록 · 발송 없음) ④ `supabase/cron/push-campaigns.sql`을 SQL 편집기에서 한 번.

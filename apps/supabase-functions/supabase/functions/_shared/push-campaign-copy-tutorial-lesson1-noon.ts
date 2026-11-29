@@ -13,7 +13,7 @@ export const tutorialLesson1Noon: Copy[] = [
     ],
     [
       "Tiếp viên đang chờ bạn ✈️",
-      "{name}, cô ấy hỏi đây có phải lần đầu bạn đến Hàn Quốc. Học cách chào lại nhé.",
+      "{name}, cô ấy hỏi có phải lần đầu bạn đến Hàn Quốc không. Học cách chào lại nhé.",
     ],
     [
       "Pramugarinya sedang menunggu ✈️",
@@ -31,7 +31,7 @@ export const tutorialLesson1Noon: Copy[] = [
       "客室乗務員が待っています ✈️",
       "{name}さん、「韓国は初めてですか？」と聞かれました。あいさつの返し方を覚えましょう。",
     ],
-    ["空服員在等你 ✈️", "{name}，她問你是不是第一次來韓國。來學怎麼回她一聲你好。"],
+    ["空服員在等你 ✈️", "{name}，她問你是不是第一次來韓國。來學怎麼跟她打招呼。"],
   ),
   // B1
   copyOf(
@@ -52,7 +52,7 @@ export const tutorialLesson1Noon: Copy[] = [
       "{name}, 안녕하세요 dan 감사합니다, lima soalan pantas, dan anda tahu kedua-duanya.",
     ],
     [
-      "Dos palabras. Eso es la lección 1 ✌️",
+      "Dos palabras. Esa es la lección 1 ✌️",
       "{name}, 안녕하세요 y 감사합니다: cinco preguntas rápidas y te sabes las dos.",
     ],
     [
@@ -76,7 +76,7 @@ export const tutorialLesson1Noon: Copy[] = [
       "{name}, pramugari bilang 안녕하세요. Mau belajar membalasnya?",
     ],
     [
-      "Duru tidak boleh jawab untuk anda 🥺",
+      "Duru tidak dapat menjawab untuk anda 🥺",
       "{name}, pramugari berkata 안녕하세요. Mahu belajar membalasnya?",
     ],
     [
@@ -132,7 +132,7 @@ export const tutorialLesson1Noon: Copy[] = [
       "{name}, hanya lima soal singkat. Kata Korea pertamamu ada di soal pertama.",
     ],
     [
-      "Pelajaran 1 muat dalam rehat tengah hari 🥪",
+      "Pelajaran 1 cukup untuk waktu rehat 🥪",
       "{name}, hanya lima soalan pendek. Perkataan Korea pertama anda ada dalam soalan pertama.",
     ],
     [

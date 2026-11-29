@@ -20,7 +20,7 @@ export const tutorialCommonNoonCopy: Copy = copyOf(
     "{name}, it's a story trip with real Korean lines. The tutorial is free and short.",
   ],
   [
-    "Một tuần ở Hàn Quốc bắt đầu trên máy bay ✈️",
+    "Tuần lễ ở Hàn Quốc bắt đầu trên máy bay ✈️",
     "{name}, một chuyến đi qua câu chuyện với câu tiếng Hàn thật. Phần hướng dẫn miễn phí và ngắn.",
   ],
   [
@@ -28,7 +28,7 @@ export const tutorialCommonNoonCopy: Copy = copyOf(
     "{name}, perjalanan lewat cerita dengan kalimat Korea sungguhan. Tutorialnya gratis dan singkat.",
   ],
   [
-    "Seminggu di Korea bermula di dalam pesawat ✈️",
+    "Seminggu di Korea bermula dalam pesawat ✈️",
     "{name}, perjalanan melalui cerita dengan ayat Korea sebenar. Tutorial ini percuma dan pendek.",
   ],
   [
@@ -89,7 +89,7 @@ export const tutorialSeatSavedCopy: Copy = copyOf(
     "{name}, ceritamu masih menunggu di pesawat menuju Incheon. Gratis untuk memulai.",
   ],
   [
-    "Tempat duduk anda ke Korea masih disimpan ✈️",
+    "Tempat duduk anda masih disimpan ✈️",
     "{name}, cerita anda masih menunggu di dalam pesawat ke Incheon. Percuma untuk bermula.",
   ],
   [
@@ -106,12 +106,12 @@ export const tutorialSeatSavedCopy: Copy = copyOf(
 /** 복귀 — 레슨 1 · 레슨 2 · 나머지에서 멈춘 사람(승무원의 「한국은 처음이세요?」). */
 export const tutorialAttendantQuestionCopy: Copy = copyOf(
   [
-    "The flight attendant still has a question 🛫",
+    "The flight attendant is still asking 🛫",
     '{name}, "Is this your first time in Korea?" Your answer is two words away.',
   ],
   [
     "Tiếp viên vẫn còn một câu hỏi 🛫",
-    '{name}, "Đây là lần đầu bạn đến Hàn Quốc?" Chỉ cần hai từ là bạn trả lời được.',
+    '{name}, "Lần đầu bạn đến Hàn Quốc à?" Chỉ cần hai từ là bạn trả lời được.',
   ],
   [
     "Pramugari masih punya pertanyaan 🛫",

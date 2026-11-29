@@ -20,11 +20,11 @@ export const tutorialLesson1Evening: Copy[] = [
       "{name}, pelajari di pesawat malam ini dan pakai selama seminggu di Seoul.",
     ],
     [
-      "Perkataan Korea pertama anda: 안녕하세요 👋",
+      "Perkataan pertama anda: 안녕하세요 👋",
       "{name}, belajar di dalam pesawat malam ini dan gunakannya sepanjang minggu di Seoul.",
     ],
     [
-      "Tu primera palabra en coreano: 안녕하세요 👋",
+      "Tu primera palabra: 안녕하세요 👋",
       "{name}, apréndela esta noche en el avión y úsala toda la semana en Seúl.",
     ],
     [
@@ -128,19 +128,19 @@ export const tutorialLesson1Evening: Copy[] = [
       "{name}, hai từ bạn sẽ dùng suốt ở Hàn Quốc. Học cả hai trong một bài ngắn.",
     ],
     [
-      "Halo dan terima kasih, dalam bahasa Korea 👋",
-      "{name}, dua kata yang akan sering kamu pakai di Korea. Pelajari keduanya dalam satu pelajaran singkat.",
+      "Halo dan terima kasih versi Korea 👋",
+      "{name}, dua kata yang akan sering kamu pakai di Korea. Pelajari keduanya dalam satu pelajaran.",
     ],
     [
-      "Helo dan terima kasih dalam bahasa Korea 👋",
-      "{name}, dua perkataan yang akan kerap anda guna di Korea. Belajar kedua-duanya dalam satu pelajaran pendek.",
+      "Helo dan terima kasih versi Korea 👋",
+      "{name}, dua perkataan yang kerap anda guna di Korea. Pelajari kedua-duanya dalam satu pelajaran.",
     ],
     [
       "Hola y gracias, en coreano 👋",
       "{name}, dos palabras que usarás todo el tiempo en Corea. Apréndelas en una lección corta.",
     ],
     [
-      "「こんにちは」と「ありがとう」を韓国語で 👋",
+      "「こんにちは」「ありがとう」を韓国語で 👋",
       "{name}さん、韓国でしょっちゅう使う2つの言葉。短いレッスン1つで両方覚えられます。",
     ],
     ["用韓語說你好和謝謝 👋", "{name}，在韓國天天用得到的兩個詞。一堂短課就能都學會。"],

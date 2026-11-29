@@ -1,6 +1,10 @@
 // 빈도 실험 문구(ADR-0208) — 에피소드 중간에서 멈춘 사람. 점심 · 저녁 · 복귀 문구를 날마다 돌려 씁니다.
 // 말투는 듀오링고처럼 「기다리다 풀이 죽은 Duru」(사용자 결정 2026-11-27).
+// 개정 ⟨2026-11-29 문구 검토 · 에피소드 중간 풀⟩: 점심 9 · 저녁 8 — 쉰 지 7일 안에 같은 말이 다시 가지 않습니다.
+// 여기 문구(점심 · 저녁 0 · 1번)는 성과가 있던 기존 문구라 자리째 그대로 두고, 새 문구는 2번부터 붙입니다(`story_step` 기록이 이어집니다).
 
+import { midEveningMore } from "./push-campaign-copy-mid-evening.ts";
+import { midNoonMore } from "./push-campaign-copy-mid-noon.ts";
 import type { StageCopy } from "./push-campaign-types.ts";
 
 export const midCopy: StageCopy = {
@@ -65,6 +69,7 @@ export const midCopy: StageCopy = {
         body: "{name}，Duru 數了兩遍。今天完成一步好嗎？",
       },
     },
+    ...midNoonMore,
   ],
   evening: [
     {
@@ -127,6 +132,7 @@ export const midCopy: StageCopy = {
         body: "{name}，Duru 正努力幫你留住。今晚花幾分鐘學「{episode}」？",
       },
     },
+    ...midEveningMore,
   ],
   winback: [
     {
