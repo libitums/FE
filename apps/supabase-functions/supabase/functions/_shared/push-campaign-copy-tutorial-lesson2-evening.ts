@@ -12,7 +12,7 @@ export const tutorialLesson2Evening: Copy[] = [
       "{name}, that's what the flight attendant asked. Build the sentence in Korean tonight.",
     ],
     [
-      '"Đây là lần đầu bạn đến Hàn Quốc?" ✈️',
+      '"Lần đầu bạn đến Hàn Quốc à?" ✈️',
       "{name}, đó là câu tiếp viên đã hỏi. Tối nay ghép câu ấy bằng tiếng Hàn nhé.",
     ],
     [
@@ -45,7 +45,7 @@ export const tutorialLesson2Evening: Copy[] = [
     ],
     [
       "Pelajaran berikutnya hanya 2 soal ⏱️",
-      "{name}, satu titik-titik dan satu kalimat. Selesaikan sebelum hari berakhir?",
+      "{name}, satu bagian kosong dan satu kalimat. Selesaikan sebelum hari berakhir?",
     ],
     [
       "Pelajaran seterusnya hanya 2 soalan ⏱️",
@@ -93,7 +93,7 @@ export const tutorialLesson2Evening: Copy[] = [
       "{name}, the conversation on the plane isn't finished yet. Pick it up where you left off.",
     ],
     [
-      "Cuộc trò chuyện đầu tiên vẫn ở trên không 🛫",
+      "Cuộc trò chuyện đầu tiên vẫn lơ lửng 🛫",
       "{name}, cuộc trò chuyện trên máy bay chưa xong. Tiếp tục từ chỗ bạn dừng nhé.",
     ],
     [
@@ -125,7 +125,7 @@ export const tutorialLesson2Evening: Copy[] = [
       "{name}, hai câu hỏi, một câu tiếng Hàn thật. Vừa vặn cho tối nay.",
     ],
     [
-      "Satu pelajaran lagi menuju setengah jalan 🌙",
+      "Satu pelajaran lagi, setengah jalan 🌙",
       "{name}, dua soal, satu kalimat Korea sungguhan. Pas untuk malam ini.",
     ],
     [
@@ -154,7 +154,7 @@ export const tutorialLesson2Evening: Copy[] = [
     ],
     [
       "Duru kangen 안녕하세요 darimu 🥺",
-      "{name}, satu titik-titik, satu kalimat, dan percakapannya berlanjut.",
+      "{name}, satu bagian kosong, satu kalimat, dan percakapannya berlanjut.",
     ],
     [
       "Duru rindu 안녕하세요 daripada anda 🥺",

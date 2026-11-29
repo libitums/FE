@@ -79,11 +79,11 @@ export const tutorialCoverEvening: Copy[] = [
       "{name}, ceritamu dimulai di pesawat ke Incheon. Naik bersama Duru malam ini?",
     ],
     [
-      "Duru menunggu di pintu berlepas sepanjang hari 🥺",
+      "Duru tunggu di pintu berlepas seharian 🥺",
       "{name}, cerita anda bermula di dalam pesawat ke Incheon. Naik bersama Duru malam ini?",
     ],
     [
-      "Duru esperó en la puerta de embarque todo el día 🥺",
+      "Duru esperó en la puerta todo el día 🥺",
       "{name}, tu historia empieza en el avión a Incheon. ¿Embarcas con Duru esta noche?",
     ],
     [

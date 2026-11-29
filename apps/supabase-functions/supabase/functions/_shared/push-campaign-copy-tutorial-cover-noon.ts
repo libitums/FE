@@ -17,10 +17,10 @@ export const tutorialCoverNoon: Copy[] = [
     ],
     [
       "Kursimu ke Korea sudah menunggu ✈️",
-      "{name}, cerita Korea-mu dimulai di pesawat menuju Incheon. Ayo duduk di kursimu.",
+      "{name}, cerita Koreamu dimulai di pesawat menuju Incheon. Ayo duduk di kursimu.",
     ],
     [
-      "Tempat duduk anda ke Korea sedang menunggu ✈️",
+      "Tempat duduk ke Korea menanti anda ✈️",
       "{name}, cerita Korea anda bermula di dalam pesawat ke Incheon. Mari ambil tempat duduk anda.",
     ],
     [
@@ -72,11 +72,11 @@ export const tutorialCoverNoon: Copy[] = [
       "{name}, chuyến bay đến Hàn Quốc đang chờ. Duru không muốn bay một mình.",
     ],
     [
-      "Duru menyimpan kursi dekat jendela untukmu 🥺",
+      "Duru menyisakan kursi jendela untukmu 🥺",
       "{name}, pesawat ke Korea sudah menunggu. Duru tidak mau terbang sendirian.",
     ],
     [
-      "Duru simpan tempat duduk tepi tingkap untuk anda 🥺",
+      "Duru tempah tempat tepi tingkap 🥺",
       "{name}, pesawat ke Korea sedang menunggu. Duru tidak mahu terbang seorang diri.",
     ],
     [

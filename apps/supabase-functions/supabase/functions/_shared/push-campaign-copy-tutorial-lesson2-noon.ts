@@ -45,10 +45,10 @@ export const tutorialLesson2Noon: Copy[] = [
     ],
     [
       "Pelajaran 2 cuma 2 soal ✌️",
-      "{name}, isi satu titik-titik, susun satu kalimat. Lalu kamu sudah setengah jalan tutorial.",
+      "{name}, isi satu bagian kosong, susun satu kalimat. Lalu kamu sudah setengah jalan tutorial.",
     ],
     [
-      "Pelajaran 2 cuma 2 soalan ✌️",
+      "Pelajaran 2 hanya 2 soalan ✌️",
       "{name}, isi satu tempat kosong, susun satu ayat. Kemudian anda sudah separuh tutorial.",
     ],
     [
@@ -159,12 +159,12 @@ export const tutorialLesson2Noon: Copy[] = [
       "{name}, bài 2 chỉ có 2 câu hỏi. Xong là chuyến bay đã qua một nửa.",
     ],
     [
-      "Duru ingin sampai setengah jalan bersamamu 🥺",
+      "Duru mau capai setengah jalan denganmu 🥺",
       "{name}, pelajaran 2 cuma 2 soal. Setelah itu, penerbangan sudah separuh jalan.",
     ],
     [
-      "Duru mahu sampai separuh jalan bersama anda 🥺",
-      "{name}, pelajaran 2 cuma 2 soalan. Selepas itu, penerbangan sudah separuh jalan.",
+      "Duru mahu ke separuh jalan dengan anda 🥺",
+      "{name}, pelajaran 2 hanya 2 soalan. Selepas itu, penerbangan sudah separuh jalan.",
     ],
     [
       "Duru quiere llegar a la mitad contigo 🥺",

@@ -334,7 +334,7 @@ describe("PCA4 튜토리얼 7일 풀 · 복귀 순번(ADR-0208 개정 ⟨2026-11
     },
   );
 
-  test("튜토리얼 · 마지막 알림 문구 — 일곱 언어 모두 영어와 같은 자리표시, {name} · {steps}만, 점심 · 저녁 · 마지막은 영어 제목 ≤ 40 · 본문 ≤ 90", () => {
+  test("튜토리얼 · 마지막 알림 문구 — 일곱 언어 모두 영어와 같은 자리표시, {name} · {steps}만, 점심 · 저녁 · 복귀 · 마지막 모두 영어 제목 ≤ 40 · 본문 ≤ 90", () => {
     const vars = { name: "Alex", episode: "Tutorial", character: "승무원", steps: 2 };
     const marks = (text: string) => (text.match(/\{[a-z]+\}/g) ?? []).sort();
     const checked = allCampaignCopy(pushCampaignConfig).filter(
@@ -343,12 +343,9 @@ describe("PCA4 튜토리얼 7일 풀 · 복귀 순번(ADR-0208 개정 ⟨2026-11
     expect(checked).toHaveLength(1 + 4 * 13 + 2 * 4);
     for (const [id, copy] of checked) {
       const en = copy.en!;
-      // 복귀 대안은 시안 5절 문구 그대로라 길이 규칙(시안 1절, 매일 풀) 밖입니다 — 「The flight attendant still has a question 🛫」 43자.
-      const daily = !id.includes(":winback:");
-      if (daily) {
-        expect([...renderCopy(en.title, vars)].length, `${id} ${en.title}`).toBeLessThanOrEqual(40);
-        expect([...renderCopy(en.body, vars)].length, `${id} ${en.body}`).toBeLessThanOrEqual(90);
-      }
+      // 복귀 대안도 길이 규칙 안입니다 — 승무원 제목을 40자 안으로 다시 썼습니다(개정 ⟨2026-11-29 문구 검토 · 에피소드 중간 풀⟩).
+      expect([...renderCopy(en.title, vars)].length, `${id} ${en.title}`).toBeLessThanOrEqual(40);
+      expect([...renderCopy(en.body, vars)].length, `${id} ${en.body}`).toBeLessThanOrEqual(90);
       for (const [lang, entry] of Object.entries(copy)) {
         expect(entry.title.trim(), `${id} ${lang}`).not.toBe("");
         expect(entry.body, `${id} ${lang}`).toContain("{name}");

@@ -13,25 +13,25 @@ export const tutorialRestEvening: Copy[] = [
     ],
     [
       "Lần này hãy nói thành tiếng 🎙️",
-      "{name}, trả lời tiếp viên bằng tiếng Hàn, bằng giọng nói hoặc bằng thẻ từ.",
+      "{name}, trả lời tiếp viên bằng tiếng Hàn, bằng giọng nói hoặc bằng mảnh từ.",
     ],
     [
       "Kali ini, ucapkan dengan suaramu 🎙️",
-      "{name}, jawab pramugari dalam bahasa Korea, dengan suara atau dengan ubin kata.",
+      "{name}, jawab pramugari dalam bahasa Korea, dengan suara atau dengan potongan kata.",
     ],
     [
       "Kali ini, sebut dengan suara anda 🎙️",
-      "{name}, jawab pramugari dalam bahasa Korea, dengan suara atau dengan jubin perkataan.",
+      "{name}, jawab pramugari dalam bahasa Korea, dengan suara atau dengan kepingan perkataan.",
     ],
     [
       "Esta vez, dilo en voz alta 🎙️",
-      "{name}, respóndele a la azafata en coreano, con tu voz o con fichas de palabras.",
+      "{name}, respóndele a la azafata en coreano, con tu voz o con piezas de palabras.",
     ],
     [
       "今度は声に出して 🎙️",
-      "{name}さん、客室乗務員に韓国語で答えましょう。声でも、単語カードでも大丈夫です。",
+      "{name}さん、客室乗務員に韓国語で答えましょう。声でも、単語のピースでも大丈夫です。",
     ],
-    ["這次開口說說看 🎙️", "{name}，用韓語回答空服員，用說的或用字卡排都可以。"],
+    ["這次開口說說看 🎙️", "{name}，用韓語回答空服員，用說的或用詞塊排都可以。"],
   ),
   // B1
   copyOf(
@@ -122,7 +122,7 @@ export const tutorialRestEvening: Copy[] = [
     ],
     [
       "Hoàn thành phần hướng dẫn tối nay? 🌙",
-      "{name}, còn {steps} bước. Sau đó, Episode 1 đang chờ trên bản đồ.",
+      "{name}, còn {steps} bước. Sau đó, Tập 1 đang chờ trên bản đồ.",
     ],
     [
       "Selesaikan tutorial malam ini? 🌙",
@@ -130,17 +130,17 @@ export const tutorialRestEvening: Copy[] = [
     ],
     [
       "Habiskan tutorial malam ini? 🌙",
-      "{name}, langkah berbaki: {steps}. Selepas itu, Episode 1 menunggu di peta.",
+      "{name}, langkah berbaki: {steps}. Selepas itu, Episod 1 menunggu di peta.",
     ],
     [
       "¿Terminas el tutorial esta noche? 🌙",
-      "{name}, pasos que faltan: {steps}. Después, el Episode 1 te espera en el mapa.",
+      "{name}, pasos que faltan: {steps}. Después, el Episodio 1 te espera en el mapa.",
     ],
     [
       "今夜チュートリアルを終えませんか 🌙",
-      "{name}さん、残り{steps}ステップ。その後はEpisode 1がマップで待っています。",
+      "{name}さん、残り{steps}ステップ。その後はエピソード1がマップで待っています。",
     ],
-    ["今晚完成新手教學？🌙", "{name}，還剩 {steps} 步。接著 Episode 1 就在地圖上等你。"],
+    ["今晚完成新手教學？🌙", "{name}，還剩 {steps} 步。接著第 1 集就在地圖上等你。"],
   ),
   // C2
   copyOf(
