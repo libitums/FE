@@ -68,6 +68,8 @@ export type MoreCopy = {
     readonly emptyStarredBody: string;
     /** 검색 칸(ADR-0214 D4) — 칸 이름(빈 칸 글) · 지우기 단추 · 맞는 낱말 없음. */
     readonly search: WordbookSearchCopy;
+    /** 단어 자세히 예문 옆 스피커의 이름(ADR-0214 D4). */
+    readonly playExample: string;
   };
   readonly review: {
     readonly badge: string;

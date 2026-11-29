@@ -26,6 +26,8 @@ export type WordbookEntry = {
   readonly example: WordbookExample | null;
   /** 단어 카드의 낱말 음성 id. */
   readonly audioId: string | null;
+  /** 보이는 예문의 소리 id(ADR-0214 D4 「Play example」) — 음성 정보 파일에 있을 때만, 없으면 null. */
+  readonly exampleAudioId: string | null;
 };
 
 type ReadyEntry = Extract<CatalogEntry, { status: "ready" }>;
@@ -58,8 +60,14 @@ export function wordbookEntriesOf(
     const card = cardOf(entry, record.ref);
     // 카드가 있으면 카드 예문 · 소리가 이깁니다(지금 소리가 바뀌지 않게), 없으면 낱말 표(ADR-0214 B).
     const example = card?.example ?? word.example;
+    const sameExample = card?.example?.ko === word.example?.ko;
     const tableAudio =
       word.audioUrl !== undefined && hasAudio(word.audioUrl) ? word.audioUrl : null;
+    // 예문 소리는 보이는 예문과 짝입니다 — 카드 예문이면 카드 소리, 카드에 없고 글이 같으면 낱말 표 소리(ADR-0214 D4).
+    const exampleAudio =
+      card?.example === undefined || (card.exampleAudioUrl === undefined && sameExample)
+        ? word.exampleAudioUrl
+        : card.exampleAudioUrl;
     entries.push({
       key: wordbookKeyOf(record.episodeId, record.ref),
       record,
@@ -74,6 +82,10 @@ export function wordbookEntriesOf(
           ? null
           : { ko: example.ko, roman: example.roman ?? "", meaning: example.en ?? "" },
       audioId: card === null ? tableAudio : (card.audioUrl ?? null),
+      exampleAudioId:
+        example !== undefined && exampleAudio !== undefined && hasAudio(exampleAudio)
+          ? exampleAudio
+          : null,
     });
   }
   return entries;

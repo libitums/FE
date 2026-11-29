@@ -1,6 +1,8 @@
 import type { ReactNode } from "@lynx-js/react";
 
+import { color } from "@libitums/design-tokens";
 import arrowLeft from "@libitums/icons/lynx/arrow-left";
+import volume from "@libitums/icons/lynx/volume";
 import { Button } from "@libitums/ui-lynx/button";
 import { RoundButton } from "@libitums/ui-lynx/round-button";
 
@@ -10,10 +12,12 @@ import { wordbookTestIds as ids, type WordbookWordScreenProps } from "./wordbook
 
 import "./wordbook-screen.css";
 import "./wordbook-word.css";
+import "./wordbook-word-example.css";
 
 // 단어 자세히입니다(ADR-0169, 시안 WordbookDetail). 단어장 위에 쌓이는 화면이라 바텀 메뉴 없이 뒤로가 섭니다. 큰 단어 · 로마자 ·
 // Listen / Slow · 뜻, 「From your story」 예문(단어 카드의 예문)과 에피소드, 처음 본 날 · 맞힌 수, 「Practice this word」(그 단어
-// 하나의 복습). 카탈로그에서 사라진 단어면 뒤로만 남습니다.
+// 하나의 복습). 카탈로그에서 사라진 단어면 뒤로만 남습니다. 예문 옆 44 스피커 「Play example」은 예문 소리가 음성 정보 파일에
+// 있을 때만 둡니다(ADR-0214 D4 — 아이콘만인 단추라 회색으로 두면 무엇이 없는지 읽히지 않습니다).
 export function WordbookWordScreen({
   entry,
   sound,
@@ -23,6 +27,7 @@ export function WordbookWordScreen({
   const copy = useUiCopy().more.wordbook;
   useScreenBack(onBack);
   const source = entry === null ? null : sound.sourceOf(entry);
+  const exampleSource = entry === null ? null : sound.exampleSourceOf(entry);
   const [, month, day] = (entry?.record.firstSeen ?? "").split("-");
   const handlePractice = () => {
     "background only";
@@ -31,6 +36,10 @@ export function WordbookWordScreen({
   const listen = (slow: boolean) => () => {
     "background only";
     if (source !== null) sound.play(source, slow);
+  };
+  const playExample = () => {
+    "background only";
+    if (exampleSource !== null) sound.play(exampleSource, false);
   };
   return (
     <view className="wordbook-word" data-testid={ids.word}>
@@ -94,7 +103,26 @@ export function WordbookWordScreen({
             {entry.example === null ? null : (
               <view className="wordbook-word-story">
                 <text className="wordbook-word-story-label">{copy.fromStory}</text>
-                <text className="wordbook-word-story-ko">{entry.example.ko}</text>
+                <view className="wordbook-word-story-line">
+                  <text className="wordbook-word-story-ko">{entry.example.ko}</text>
+                  {exampleSource === null ? null : (
+                    <view
+                      className="wordbook-play"
+                      data-testid={ids.playExample}
+                      accessibility-element={true}
+                      flatten={false}
+                      accessibility-label={copy.playExample}
+                      accessibility-traits="button"
+                      bindtap={playExample}
+                    >
+                      <svg
+                        className="wordbook-play-icon"
+                        content={volume}
+                        current-color={color.brand.strong}
+                      />
+                    </view>
+                  )}
+                </view>
                 <text className="wordbook-word-story-sub">
                   {/* 낱말 표 예문은 영어가 빌 수 있어(ADR-0214 빈 칸) 빈 쪽은 뺍니다. */}
                   {[entry.example.roman, entry.example.meaning]
