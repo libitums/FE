@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@lynx-js/react/
 import { App } from "./App";
 import { catalogFinalPlanOf } from "./catalog-final-model";
 import type { CatalogRoleplayTurn } from "./catalog-final-model";
-import { catalogLessonPlanOf } from "./catalog-lesson-plan";
+import { catalogLessonPlanOf, catalogPassCriterion } from "./catalog-lesson-plan";
 import type { CatalogActivity, CatalogLessonPlan } from "./catalog-lesson-plan";
 import { resetPushWiringForTests } from "./push-wiring";
 import {
@@ -785,6 +785,12 @@ test("L6b. 최종 테스트를 전부 틀리면 통과 뒤 컷 없이 Try again�
   tapNode(u01, "RP");
   solveFinal(plan.turns, false);
   expect(screen.getByTestId("lesson-complete-screen-retry")).toBeInTheDocument();
+  // 기준 안내(QA F1-15) — 몇 턴 중 몇 개를 맞혀야 통과인지 실패 화면이 알립니다.
+  const turnCount = plan.turns.length;
+  const required = catalogPassCriterion(turnCount).minCorrectCount;
+  expect(screen.getByTestId("lesson-complete-pass-mark")).toHaveTextContent(
+    `To pass, you need ${required} of ${turnCount} right. You got 0.`,
+  );
   exitResult();
   await flush();
 

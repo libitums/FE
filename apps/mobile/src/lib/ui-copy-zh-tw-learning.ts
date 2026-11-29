@@ -71,7 +71,7 @@ export const assessmentZhTw: AssessmentCopy = {
 export const lessonCompleteZhTw: LessonCompleteCopy = {
   rewardCoins: (count) => `獎勵，${count}枚錢幣`,
   grade: (grade) => `等級 ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "太棒了" : grade),
+  gradeName: (grade) => ({ AMAZING: "太棒了", GREAT: "很棒", GOOD: "不錯", PASSED: "通過" })[grade],
   outcome: { passed: "課程完成", failed: "課程未通過" },
   mistakes: (count) => (count === 0 ? "沒有錯誤" : `錯了${count}題`),
   skippedSuffix: (count) => (count === 0 ? "" : `，略過${count}題`),
@@ -88,11 +88,14 @@ export const lessonCompleteZhTw: LessonCompleteCopy = {
   streakLabel: (days) => `連續${days}天`,
   rewardLabel: (count) => `+ ${count} 獎勵`,
   tryAgain: "再試一次",
+  passMark: (correct, required, total) =>
+    `要答對${total}題中的${required}題才能通過。你答對了${correct}題。`,
   review: {
     soClose: "就差一點！",
     fixedOf: (fixed, total) => `${total}題錯題中，你改對了${fixed}題`,
     dotsLabel: (fixed, total) => `已改對${fixed}題，共${total}題`,
-    neededMore: (count) => `還需要再答對${count}題。再上一次這一課吧——這次會覺得簡單多了。`,
+    neededMore: (correct, required, total) =>
+      `要答對${total}題中的${required}題才能通過。你答對了${correct}題。再上一次這一課吧——這次會覺得簡單多了。`,
   },
 };
 

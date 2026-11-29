@@ -76,7 +76,8 @@ export const assessmentEs: AssessmentCopy = {
 export const lessonCompleteEs: LessonCompleteCopy = {
   rewardCoins: (count) => `Recompensa, ${n(count, "moneda", "monedas")}`,
   grade: (grade) => `Nota ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "INCREÍBLE" : grade),
+  gradeName: (grade) =>
+    ({ AMAZING: "INCREÍBLE", GREAT: "MUY BIEN", GOOD: "BIEN", PASSED: "APROBADO" })[grade],
   outcome: { passed: "Lección completada", failed: "Lección no aprobada" },
   mistakes: (count) => (count === 0 ? "sin errores" : n(count, "error", "errores")),
   skippedSuffix: (count) =>
@@ -96,13 +97,15 @@ export const lessonCompleteEs: LessonCompleteCopy = {
   streakLabel: (days) => `Racha de ${days} ${days === 1 ? "día" : "días"}`,
   rewardLabel: (count) => `+ ${count} DE RECOMPENSA`,
   tryAgain: "Reintentar",
+  passMark: (correct, required, total) =>
+    `Para aprobar necesitas ${required} de ${total} respuestas correctas. Acertaste ${correct}.`,
   review: {
     soClose: "¡CASI LO LOGRAS!",
     fixedOf: (fixed, total) =>
       `CORREGISTE ${fixed} DE ${total} ${total === 1 ? "ERROR" : "ERRORES"}`,
     dotsLabel: (fixed, total) => `Corregiste ${fixed} de ${n(total, "error", "errores")}`,
-    neededMore: (count) =>
-      `Te ${count === 1 ? "faltó" : "faltaron"} ${n(count, "respuesta correcta", "respuestas correctas")}. Repite la lección — ahora te será más fácil.`,
+    neededMore: (correct, required, total) =>
+      `Para aprobar necesitas ${required} de ${total} respuestas correctas. Acertaste ${correct}. Repite la lección — ahora te será más fácil.`,
   },
 };
 

@@ -11,7 +11,11 @@
 import type { StreakRewardCopy } from "./ui-copy-streak-reward";
 import type { PurchaseWaitCopy } from "./ui-copy-purchase-wait.contract";
 import type { LearningActivityForm } from "./learning-form";
-import type { LearningReviewCopy, LessonCompleteReviewCopy } from "./ui-copy-review.contract";
+import type {
+  LearningReviewCopy,
+  LessonCompleteReviewCopy,
+  LessonGradeName,
+} from "./ui-copy-review.contract";
 import type { AnswerResult } from "./answer-result";
 import type { SpecialUnitEntrySource } from "./special-unit-entry-source";
 
@@ -167,7 +171,7 @@ export type LessonCompleteCopy = {
   readonly rewardCoins: (count: number) => string;
   readonly grade: (grade: string) => string;
   /** 등급 낱말의 보이는 글자 — 영어는 받은 값 그대로(`AMAZING`). */
-  readonly gradeName: (grade: string) => string;
+  readonly gradeName: (grade: LessonGradeName) => string;
   readonly outcome: Readonly<Record<"passed" | "failed", string>>;
   readonly mistakes: (count: number) => string;
   /** 0이면 빈 문자열 — 없는 수를 읽지 않습니다. 앞 쉼표를 포함합니다. */
@@ -187,6 +191,8 @@ export type LessonCompleteCopy = {
   readonly rewardLabel: (count: number) => string;
   /** 미통과에서 같은 유닛을 처음부터 다시 여는 버튼입니다. */
   readonly tryAgain: string;
+  /** 미통과 아래 통과 기준 한 줄(QA F1-15 · F4-3) — `To pass, you need 2 of 2 right. You got 1.` */
+  readonly passMark: (correct: number, required: number, total: number) => string;
   /** ⟨2026-10-30⟩ 틀린 문제를 다시 풀고 온 결과 화면입니다. */
   readonly review: LessonCompleteReviewCopy;
 };

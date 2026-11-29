@@ -3,7 +3,7 @@
 
 import { judgeAssessment } from "../screens/assessment/assessment";
 import { LessonCompleteScreen } from "../screens/lesson-complete/LessonCompleteScreen";
-import { lessonRewardPlaceholder } from "../screens/lesson-complete/lesson-complete";
+import { lessonGradeOf, lessonPassMarkOf } from "../screens/lesson-complete/lesson-complete";
 import { catalogPassCriterion } from "./catalog-lesson-plan";
 import type { Screen } from "./nav-state";
 import { choiceRomanizationOf } from "../lib/session-options";
@@ -26,7 +26,11 @@ export function renderRoleplayStory(screen: RoleplayStoryScreen, wiring: ScreenW
         verdict={judgeAssessment(screen.results, catalogPassCriterion(questionCount))}
         streakDays={wiring.streakDays}
         trophyCount={wiring.trophyCount}
-        reward={lessonRewardPlaceholder}
+        reward={{
+          coinAmount: 0,
+          grade: lessonGradeOf({ results: screen.results, revealedCount: screen.revealedCount }),
+        }}
+        passMark={lessonPassMarkOf(screen.results, questionCount)}
         exitTo="roleplay"
         onExit={wiring.onExitRoleplayStory}
         onRetry={() => wiring.onRetryRoleplayStory(episodeId)}

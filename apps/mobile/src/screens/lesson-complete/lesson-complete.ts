@@ -8,7 +8,9 @@
 // 옆의 평가 화면이라, 같은 순간의 두 결과가 **전혀 다른 화면**으로 보였습니다.
 
 import type { UiCopy } from "../../lib/ui-copy.contract";
+import type { LessonGradeName } from "../../lib/ui-copy-review.contract";
 import type { AnswerResult } from "../../lib/answer-result";
+import { catalogPassCriterion } from "../assessment/assessment";
 import type { AssessmentVerdict } from "../assessment/assessment";
 
 export function lessonMistakeCount(results: readonly AnswerResult[]): number {
@@ -94,15 +96,77 @@ export function isPerfectLesson(
   return mistakeCount === 0 && skippedCount === 0 && revealedCount === 0;
 }
 
+/** 트로피 카드의 등급 낱말입니다 — 보이는 글자는 문구표 `lessonComplete.gradeName`이 냅니다. */
+export type LessonGrade = LessonGradeName;
+
 export type LessonReward = {
   /** 이번 학습으로 얻은 엽전 수입니다(ADR-0116) — 처음 통과만 0보다 큽니다. 0이면 엽전 카드가 서지 않습니다. */
   readonly coinAmount: number;
-  /** 트로피 카드의 등급 문구입니다. */
-  readonly grade: string;
+  /** 트로피 카드의 등급입니다 — `lessonGradeOf`가 첫 시도 정답률로 냅니다(QA F5-4 · F2-3). */
+  readonly grade: LessonGrade;
+};
+
+/** 등급을 내는 데 쓰는 수입니다. */
+export type LessonGradeInput = {
+  /** 판정에 쓴 결과입니다 — 다시 풀기로 고친 문항은 이미 `correct`로 들어 있습니다. */
+  readonly results: readonly AnswerResult[];
+  /** 다시 풀기로 고친 수입니다 — 첫 시도에 맞힌 것이 아니므로 빼고 셉니다. */
+  readonly fixedCount?: number;
+  /** 정답 보기로 맞힌 수입니다(QA F1-13) — 스스로 맞힌 것이 아니므로 빼고 셉니다. */
+  readonly revealedCount?: number;
 };
 
 /**
- * 엽전을 주지 않는 결과 화면(롤플레이 이야기)의 보상입니다 — 엽전 카드가 서지 않습니다. 카탈로그 결과는 결선이
- * `lessonCoinReward`로 엽전 수를 채웁니다. 등급은 임시값입니다.
+ * 등급은 **첫 시도 정답률**입니다(QA F5-4 · F2-3) — 다시 풀기로 고친 수 · 정답 보기로 맞힌 수를 빼고 센 정답을 판정 문항 수로
+ * 나눕니다. 그전에는 상수 `AMAZING`이라 9문항을 틀리고 고쳐 통과해도 같은 등급이었습니다.
+ *
+ * | 첫 시도 정답률 | 등급 |
+ * | 90% 이상 | AMAZING |
+ * | 75% 이상 | GREAT |
+ * | 60% 이상(통과선) | GOOD |
+ * | 그 아래 — 다시 풀기로 통과 | PASSED |
+ *
+ * 소수 없이 정수로 비교합니다. 채점 문항이 없으면(만점 제목과 같이) AMAZING입니다.
+ */
+export function lessonGradeOf({
+  results,
+  fixedCount = 0,
+  revealedCount = 0,
+}: LessonGradeInput): LessonGrade {
+  const total = results.length;
+  if (total === 0) return "AMAZING";
+  const correct = results.filter((result) => result === "correct").length;
+  const earned = Math.max(0, correct - fixedCount - revealedCount);
+  if (earned * 10 >= total * 9) return "AMAZING";
+  if (earned * 4 >= total * 3) return "GREAT";
+  if (earned * 5 >= total * 3) return "GOOD";
+  return "PASSED";
+}
+
+/** 통과 기준 한 줄에 쓰는 세 수입니다 — 맞힌 수 · 통과에 필요한 수 · 판정한 문항 수. */
+export type LessonPassMark = {
+  readonly correct: number;
+  readonly required: number;
+  readonly total: number;
+};
+
+/**
+ * 통과 기준 한 줄의 세 수입니다(QA F4-3 · F1-15) — 판정과 같은 기준(`catalogPassCriterion`, 60% 올림)을 씁니다.
+ * `questionCount`는 판정의 분모(카탈로그는 판정 문항 수, 롤플레이는 건너뛴 턴을 포함한 턴 수)입니다.
+ */
+export function lessonPassMarkOf(
+  results: readonly AnswerResult[],
+  questionCount: number,
+): LessonPassMark {
+  return {
+    correct: results.filter((result) => result === "correct").length,
+    required: catalogPassCriterion(questionCount).minCorrectCount,
+    total: questionCount,
+  };
+}
+
+/**
+ * 엽전 · 성적이 없는 보상의 기본값입니다(엽전 카드가 서지 않습니다). 결과 화면을 그리는 결선은 이 값을 쓰지 않고
+ * `lessonGradeOf` · `lessonCoinReward`로 채웁니다 — 화면 단위 시험의 기본 보상입니다.
  */
 export const lessonRewardPlaceholder: LessonReward = { coinAmount: 0, grade: "AMAZING" };
