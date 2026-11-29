@@ -4,7 +4,7 @@
 
 import { copyLanguageFor, localHourOf, timeZoneFor } from "./push-campaign-locale.ts";
 import { classify, keysIn } from "./push-campaign-progress.ts";
-import { armOf, frequencySeriesOf, hash32, renderCopy } from "./push-campaign-text.ts";
+import { frequencySeriesOf, hash32, renderCopy } from "./push-campaign-text.ts";
 import type {
   CampaignConfig,
   CampaignLearner,
@@ -23,10 +23,10 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
 /**
- * 이번 회차의 배정입니다(빈도 실험, ADR-0208). 시험 계정은 호출하는 쪽이 미리 뺍니다.
- * - 칸은 사람마다 고정: 대조군 · 하루 1번(저녁) · 하루 2번(점심 + 저녁). 점심 회차는 「하루 2번」 칸만 줄이 생깁니다.
- * - 쉰 날수가 `dailyDays` 미만이면 매일, 그 뒤는 `winbackDays`인 날 저녁에만(보내는 두 칸 모두) 보냅니다.
- * - 대조군 줄은 저녁 회차에 남깁니다 — 보낸 쪽과 같은 날 · 같은 조건의 사람을 비교합니다.
+ * 이번 회차의 배정입니다(ADR-0208, 개정 2026-11-29). 시험 계정은 호출하는 쪽이 미리 뺍니다.
+ * - 빈도 실험은 끝났습니다 — 칸 없이 전원 하루 2번(점심 + 저녁). 대조군 줄은 더 남기지 않습니다.
+ * - 기록은 실험 때 「하루 2번」 칸 모양 그대로(group sent · variant b) — 이전 기록과 이어 봅니다.
+ * - 쉰 날수가 `dailyDays` 미만이면 매일, 그 뒤는 `winbackDays`인 날 저녁에만 보냅니다.
  */
 export function planCampaign(input: {
   learners: readonly CampaignLearner[];
@@ -41,7 +41,6 @@ export function planCampaign(input: {
     "local-hour": 0,
     idle: 0,
     gap: 0,
-    arm: 0,
     "no-copy": 0,
   };
   const dayIndex = Math.floor(nowMs / DAY_MS);
@@ -84,12 +83,6 @@ export function planCampaign(input: {
       skipped.gap! += 1;
       continue;
     }
-    const arm = armOf(learner.userId);
-    if (slot === "noon" && arm !== "twice") {
-      skipped.arm! += 1;
-      continue;
-    }
-
     // 문구 — 매일 단계의 마지막 날 저녁은 「멈춘다」 알림, 나머지는 자리의 문구를 날마다 돌려 씁니다.
     const last = daily && slot === "evening" && idleDays === config.dailyDays - 1;
     const pool = daily ? config.copy[stage][slot] : config.copy[stage].winback;
@@ -123,8 +116,8 @@ export function planCampaign(input: {
       series: frequencySeriesOf(stage),
       segment,
       userId: learner.userId,
-      group: arm === "control" ? "control" : "sent",
-      variant: arm === "control" ? null : arm === "once" ? "a" : "b",
+      group: "sent",
+      variant: "b",
       lang,
       storyStep: last ? "daily:last" : daily ? `daily:${slot}:${index}` : `winback:${index}`,
       title,
