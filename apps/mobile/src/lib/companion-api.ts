@@ -205,6 +205,9 @@ export function createCompanionRemote(deps: CompanionRemoteDeps): ChatRemote {
                 text: request.text,
                 input_mode: "text",
                 ...(request.storyId === undefined ? {} : { story_id: request.storyId }),
+                ...(request.replacesMessageId === undefined
+                  ? {}
+                  : { replaces_message_id: request.replacesMessageId }),
                 // 칩을 탭해 보냄(ADR-0210 D1) — 모르는 키는 서버가 버린다.
                 ...(request.suggestion === undefined
                   ? {}

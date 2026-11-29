@@ -3,14 +3,13 @@
 
 import { setRemoteIdeas, type RoomState } from "./chat-fixture-room";
 import type { ChatServerControls } from "./chat-delivery.contract";
-import type { ChatMediaHooks } from "./chat-media.contract";
 import { remoteMediaMethods } from "./chat-remote-media";
 import { remoteGreetingMethods } from "./chat-remote-greeting";
-import { remotePull, theirLines, type RemotePullDeps } from "./chat-remote-pull";
+import { remotePull, theirLines } from "./chat-remote-pull";
 import { remoteRoomSync } from "./chat-remote-sync";
 import { remoteWalletSync } from "./chat-remote-wallet";
 import { suggestionTagOf, type ChatSuggestionTag } from "./chat-suggestion-ref";
-import type { ChatRemote, RemoteHistory } from "./chat-remote.contract";
+import type { RemoteHistory } from "./chat-remote.contract";
 import type { ChatMessage, ChatSendOptions } from "./chat-source.contract";
 import {
   addFailedNotice,
@@ -24,23 +23,13 @@ import { turnOutcomeOf, type TurnOutcome } from "./companion-outcome";
 import { applyTurnEvent, initialTurnState, type TurnState } from "./companion-turn";
 import { quizAnswerPending } from "./story-quiz";
 import { noteSampleHead } from "./chat-sample-target";
+import { remoteResend } from "./chat-remote-resend";
+import type { RemoteRoomDeps } from "./chat-remote-room.contract";
 
 /** 끊긴 답 채우기 — 바로 한 번, 그 뒤 이 간격마다(누적 30초). 다 돌면 stalled. */
 const RECOVERY_RETRY_MS = [2_000, 3_000, 5_000, 20_000] as const;
 
-export type RemoteRoomDeps = {
-  readonly remote: ChatRemote;
-  readonly live: (roomId: string) => RoomState | null;
-  readonly changed: (room: RoomState) => void;
-  readonly now: () => number;
-  readonly openRoomId: () => string | null;
-  readonly schedule: (room: RoomState, ms: number, fn: () => void) => void;
-  readonly uuid: () => string;
-  readonly mediaHooks?: ChatMediaHooks; // 사진 · 음성(ADR-0146)
-  readonly preview?: readonly string[]; // 만들 때 기록을 미리 읽을 방(다시 켠 뒤 목록 미리보기)
-  readonly roomIds?: () => readonly string[]; // 목록 맞추기가 볼 방 — 없으면 미리 읽을 방
-  readonly seen?: RemotePullDeps["seen"]; // 본 마지막 인물 메시지(ADR-0213 개정) — 기록을 읽으면 그 뒤 인물 메시지 수로 안 읽음
-};
+export type { RemoteRoomDeps };
 export { uuidV4 } from "./chat-remote-notes";
 export function remoteRoomMethods(deps: RemoteRoomDeps) {
   const { remote, live, changed, now, schedule } = deps;
@@ -83,6 +72,8 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
 
   const greeting = remoteGreetingMethods({ remote, live, changed, isOpen });
   const wallet = remoteWalletSync(remote, deps.mediaHooks); // 엽전은 서버 지갑(ADR-0155)
+  const start = (room: RoomState, id: string, text: string) => startTurn(room, id, text);
+  const resend = remoteResend({ live, now, uuid: deps.uuid, busy, start, hooks: deps.mediaHooks });
 
   /** 방을 열 때 — 서버 기록을 읽고, 비어 있으면 첫 인사를 받습니다. 못 받으면 failed(다시 시도 안내). */
   const loadRoom = (roomId: string) => {
@@ -187,6 +178,7 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
         clientMessageId,
         ...(storyId ? { storyId } : {}),
         ...(tag === undefined ? {} : { suggestion: tag }),
+        ...resend.request(localId), // 고친 문장 다시 보내기(ADR-0129 개정 2026-11-30)
       },
       {
         onOpen: () => undefined,
@@ -197,6 +189,7 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
           const firstBubble = turn.bubbles.length === 0 && next.bubbles.length > 0;
           turn = next;
           myId = renderTurn(room, localId, turn, placed, now());
+          if (turn.userMessageId !== null) resend.started(room, localId);
           if (firstBubble && !isOpen(roomId)) room.unread += 1;
           changed(room);
         },
@@ -204,6 +197,8 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
           if (live(roomId) !== room) return;
           const outcome = turnOutcomeOf(turn, reason, detail, now());
           settle(room, myId, outcome, turn);
+          const accepted = turn.userMessageId !== null;
+          resend.ended(room, localId, myId, { outcome, accepted, reason, detail });
           wallet.afterTurn(characterOf(room), turn.wallet);
           changed(room);
           if (outcome.kind === "ok" && quiz) refresh(room);
@@ -275,6 +270,7 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
       );
       clientIds.delete(messageId);
       tags.delete(messageId);
+      resend.discarded(room, messageId);
       changed(room);
     },
     reload: (roomId) => {
@@ -292,6 +288,7 @@ export function remoteRoomMethods(deps: RemoteRoomDeps) {
     loadRoom,
     greetUnlocked: greeting.greetUnlocked,
     sendText,
+    resendCorrected: resend.resendCorrected,
     controls,
     requestMedia: media.request,
     remake: media.remake,

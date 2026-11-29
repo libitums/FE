@@ -16,7 +16,8 @@ import { AUTO_IDEAS_TAP_GUARD_MS } from "./idea-tap-guard";
 import { shouldAutoOpenIdeas } from "./use-auto-ideas";
 import { NO_NOTES } from "./chat-source.contract";
 
-// `ui` 계층(SS-UI2 ~ UI8): 서버 모드 방 — 추천 답변 판 저절로 열림 · 내 글 뜻(🌐) 없음 · 리뷰 W1 ~ W4 · W6(ADR-0137).
+// `ui` 계층(SS-UI2 ~ UI8): 서버 모드 방 — 추천 답변 판 저절로 열림 · 내 글 뜻(🌐) 없음 · 리뷰 W1 ~ W4(ADR-0137). W6(다시 보내기 없음)은
+// ADR-0129 개정(2026-11-30)으로 풀려 단추가 섭니다 — 동작은 `MessengerChatScreen.server-resend.ui.test.tsx`.
 
 const A0 = "00000000-0000-4000-8000-000000000000"; // 기록의 캐릭터 메시지
 const A1 = "22222222-2222-4222-8222-222222222222"; // 턴의 캐릭터 메시지
@@ -140,7 +141,7 @@ describe("서버 모드 방", () => {
     now.mockRestore();
   });
 
-  test("SS-UI3 내 글에는 뜻(🌐) · 다시 보내기 단추가 없다(리뷰 W6)", async () => {
+  test("SS-UI3 내 글에는 뜻(🌐)이 없고, 다시 보내기 단추는 선다(리뷰 W6 → ADR-0129 개정 2026-11-30 서버 연결)", async () => {
     const { source, reply, emit } = await openServerRoom();
     source.sendText("duksu", "안녕 하세요");
     await flush(); // 실제로는 네트워크 사이에 「기다리는 중」이 한 번 그려집니다.
@@ -162,7 +163,7 @@ describe("서버 모드 방", () => {
     fireEvent.tap(screen.getByTestId(mine.toolFix), { eventType: "catchEvent" });
     await new Promise((resolve) => setTimeout(resolve, CHAT_PLACEHOLDERS.timing.correctionMs + 50));
     expect(screen.getByTestId(fb.card)).toBeTruthy(); // 카드는 열렸는데
-    expect(screen.queryByTestId(fb.resend)).toBeNull(); // 다시 보내기는 없다
+    expect(screen.getByTestId(fb.resend)).toBeTruthy(); // 서버 방도 다시 보내기(replaces_message_id)
   });
 
   test("SS-UI4 방을 열며 읽은 기록의 추천 답변으로는 판을 열지 않는다(리뷰 W2)", async () => {

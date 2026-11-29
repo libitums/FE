@@ -2,6 +2,7 @@
 // 앱은 zod를 번들에 넣지 않아(번들 상한) 같은 모양을 손으로 봅니다(`companion-media-parse.ts`).
 
 import type { ChatSnapshotSelf } from "./chat-album.contract";
+import type { ChatResendSettled } from "./chat-feedback.contract";
 import type { ChatMediaKind, ChatText } from "./chat-source.contract";
 
 /** 회색 안내 줄의 까닭입니다 — 결과(blocked · failed)와 요청 거절 · 실패. */
@@ -126,6 +127,8 @@ export type ChatMediaHooks = {
   /** 체험 인물의 체험 남은 수(ADR-0155) — 서버 출처를 만들 때 · 체험 인물의 턴 뒤 지갑을 다시 읽어 알립니다. */
   readonly onTrialRemaining?: (remaining: number) => void;
   readonly onSettled?: (settled: ChatMediaSettled) => void;
+  /** 서버 방의 고친 문장 다시 보내기가 끝남(ADR-0129 개정 2026-11-30) — 턴마다 한 번. */
+  readonly onResendSettled?: (settled: ChatResendSettled) => void;
 };
 
 /** 알약의 상태 — ready만 누를 수 있습니다. */

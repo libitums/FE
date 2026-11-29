@@ -38,7 +38,8 @@ const UNSENT: Readonly<Record<string, Omit<TurnOutcome & { kind: "unsent" }, "ki
   not_latest_message: { notice: null, check: true },
 };
 
-const codeOf = (detail: string | null): string | null => {
+/** 사전 오류 본문의 서버 코드(`{ error }`) — 서버 모양이 아니면 null. */
+export const codeOf = (detail: string | null): string | null => {
   try {
     const raw = JSON.parse(detail ?? "") as unknown;
     const error =

@@ -90,10 +90,11 @@ describe("airbridgeEventFrom", () => {
   // ⟨ADR-0206⟩ 마이크 권한 안내 이벤트 셋이 더해져 101 · 93이다(PostHog만).
   // ⟨ADR-0201 D6 적용 2⟩ 롤플레이 턴 결과 `roleplay_story_turn_answered`가 더해져 102 · 94다(PostHog만).
   // ⟨ADR-0209⟩ 광고 보고 티켓 다섯이 더해져 107 · 99다(PostHog만).
-  test("AB3. 이름 107개는 표의 99개와 매핑되는 여덟로 나뉜다", () => {
+  // ⟨ADR-0129 개정 2026-11-30⟩ 고친 문장 다시 보내기 이벤트 둘이 더해져 109 · 101이다(PostHog만).
+  test("AB3. 이름 109개는 표의 101개와 매핑되는 여덟로 나뉜다", () => {
     const tableNames = new Set<string>(unmappedEvents.map((e) => e.name));
-    expect(tableNames.size).toBe(99);
-    expect(allEventNames).toHaveLength(107);
+    expect(tableNames.size).toBe(101);
+    expect(allEventNames).toHaveLength(109);
     expect([...tableNames, ...mappedNames].sort()).toEqual([...allEventNames].sort());
   });
 

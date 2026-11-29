@@ -95,3 +95,13 @@ export type ChatWordsResult = {
   readonly pending: readonly ChatWord[];
   readonly weekTotal: number;
 };
+
+/**
+ * 서버 방의 고친 문장 다시 보내기(`replaces_message_id`) 결과입니다(ADR-0129 개정 2026-11-30) — 제품 이벤트 값. sent = 서버가 받아 옛 턴을
+ * 숨김, not_latest = 409(그 글이 이미 마지막이 아님), no_coins = 엽전 · 체험 부족, not_sent = 받지 못함(Not sent로 남아 다시 보냄), failed = 그 밖.
+ */
+export type ChatResendOutcome = "sent" | "not_latest" | "no_coins" | "not_sent" | "failed";
+export type ChatResendSettled = {
+  readonly characterId: string;
+  readonly outcome: ChatResendOutcome;
+};
