@@ -470,6 +470,8 @@
   bottom: 0;
   left: 0;
   display: flex;
+  /* 세로 축으로 — 가로(기본)면 상자의 align-self: stretch가 높이로 늘어 상자가 화면 위아래로 길쭉해진다(기기 확인 2026-11-30). */
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 0 var(--libitum-layout-screen-padding-x);
