@@ -12,6 +12,7 @@ import {
   messengerGuideSeenStorageKey,
   messengerKeyboardGuideSeenStorageKey,
 } from "../screens/messenger-chat/messenger-guide";
+import { chatPanelHeight } from "../screens/messenger-chat/keyboard-height";
 import { App } from "./App";
 import {
   messengerChatSource,
@@ -108,6 +109,9 @@ afterEach(() => {
   for (const key of KEYS) removeItem(key);
 });
 
+const panelOf = (measured: number) =>
+  String(chatPanelHeight({ height: measured, screenHeight: 844, bottomInset: 0 }));
+
 test("KG-I1. 휴대폰 키보드 화면에서 잰 높이가 기기에 남고, 끝내면 키보드 기록은 새 키에 · 방 기록은 기존 키에 남는다", async () => {
   await openDuksu();
   const coach = () => screen.getByTestId(COACH);
@@ -117,7 +121,8 @@ test("KG-I1. 휴대폰 키보드 화면에서 잰 높이가 기기에 남고, �
   expect(getItem(KEYBOARD_HEIGHT_KEY)).toBe("336");
   next();
   expect(coach().getAttribute("data-stage")).toBe("hangul");
-  expect(screen.getByTestId("messenger-chat-slot").getAttribute("data-height")).toBe("336");
+  // 학습 키보드는 잰 높이를 화면 몫에서 자릅니다(QA I1-8, 시험 창 844 · 아래 인셋 0).
+  expect(screen.getByTestId("messenger-chat-slot").getAttribute("data-height")).toBe(panelOf(336));
   next();
   expect(coach().getAttribute("data-step")).toBe("ideas");
   next();
@@ -130,7 +135,7 @@ test("KG-I1. 휴대폰 키보드 화면에서 잰 높이가 기기에 남고, �
   expect(keyboard).toEqual(["phone:shown", "phone:next", "hangul:shown", "hangul:next"]);
 });
 
-test("KG-I3. 휴대폰 키보드 화면에서 키보드가 내려가면(높이 0) Hangul keys 화면으로 — 기기에는 잰 높이만 남고 자리는 그 높이", async () => {
+test("KG-I3. 휴대폰 키보드 화면에서 키보드가 내려가면(높이 0) Hangul keys 화면으로 — 기기에는 잰 높이만 남고 자리는 그 높이를 화면 몫에서 자른 값", async () => {
   await openDuksu();
   const coach = () => screen.getByTestId(COACH);
   // KG-I1의 336과 다른 값 — 기기 높이 저장소는 모듈 캐시라 같은 값을 다시 적지 않습니다.
@@ -139,7 +144,7 @@ test("KG-I3. 휴대폰 키보드 화면에서 키보드가 내려가면(높이 0
   expect(coach().getAttribute("data-step")).toBe("keyboard");
   expect(coach().getAttribute("data-stage")).toBe("hangul");
   expect(getItem(KEYBOARD_HEIGHT_KEY)).toBe("344");
-  expect(screen.getByTestId("messenger-chat-slot").getAttribute("data-height")).toBe("344");
+  expect(screen.getByTestId("messenger-chat-slot").getAttribute("data-height")).toBe(panelOf(344));
   expect(screen.getByTestId("messenger-chat-field").getAttribute("data-keyboard")).toBe("learning");
   next();
   expect(coach().getAttribute("data-step")).toBe("ideas");

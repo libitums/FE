@@ -207,10 +207,10 @@ test("뼈대는 껍데기가 세우고 문항은 그 무대 안에 선다", () =
 });
 
 // 단언 2 — 1-based로 보입니다.
-test("진행 문구가 'Lesson 1 / 3'이다", () => {
+test("진행 문구가 'Question 1 / 3'이다", () => {
   renderOrdering();
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 });
 
 // 단언 3 (수용 기준 4)
@@ -463,7 +463,7 @@ test("넘김 층을 탭하면 진행·문항이 갈리고 판정이 초기화되
   );
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
   expect(screen.getByTestId("listening-prompt-text")).toHaveTextContent(
     ORDERING_QUESTIONS[1].prompt,
   );
@@ -510,7 +510,7 @@ test("완료 상태에서 문항·보기가 사라지고 나가기와 진행은 
   completeAllThree();
 
   expect(screen.getByTestId("learning-shell-exit")).toBeInTheDocument();
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   expect(screen.queryByTestId("listening-prompt-text")).not.toBeInTheDocument();
   for (const testid of CHOICE_TESTIDS) {
     expect(screen.queryByTestId(testid)).not.toBeInTheDocument();
@@ -530,7 +530,7 @@ test("마지막 문항에 응답만 해서는 완료가 아니다", () => {
     {},
   );
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   // 아직 넘김 층입니다 — 완료였다면 아래 버튼(`결과 보기`)이 섰을 자리입니다.
   expect(screen.getByTestId("learning-shell-advance")).toBeInTheDocument();
   expect(screen.queryByTestId("learning-shell-action")).not.toBeInTheDocument();
@@ -926,7 +926,7 @@ test("[X-B] 첫 렌더·응답·중간 다음까지 announce가 0건이다", () 
 
   fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3"); // 앵커
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3"); // 앵커
   expect(sourcesOf(audio)).toEqual(["ordering-1", STOP, "ordering-2"]); // 오디오는 그대로 돕니다
   expect(announce).toHaveLength(0);
 });
@@ -1028,7 +1028,7 @@ test("[U2] 대본은 무대 안, 문항 진행과 보기 넷은 무대 밖이다
   expect(within(stage).getByTestId("listening-prompt-text")).toBeInTheDocument();
   // 문항 진행은 세션 헤더로 갔습니다 — 카드 높이를 줄여 화면 예산에 맞추기 위해서입니다.
   expect(within(stage).queryByTestId("learning-shell-chapter")).not.toBeInTheDocument();
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 
   const workspace = screen.getByTestId("learning-shell-scroll");
   for (const testid of CHOICE_TESTIDS) {
@@ -1152,13 +1152,13 @@ test("관계없는 리렌더가 끼어도 기다림이 처음으로 되돌아가
       sessionOptions={transcriptOn}
     />,
   );
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 3");
 
   act(() => {
     vi.advanceTimersByTime(100);
   });
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 3");
 
   vi.useRealTimers();
 });

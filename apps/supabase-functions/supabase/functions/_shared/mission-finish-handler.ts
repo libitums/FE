@@ -193,7 +193,8 @@ export function createMissionFinishHandler(
 
     const grade = normalizeGrade(mission, draft, {
       turnGoalsDone: progress.goalsDone,
-      hintsUsed: progress.hintsUsed,
+      // 감점은 만들기에 성공한 힌트만(SQL save_result와 같은 수).
+      hintsUsed: material.state.hintsCharged ?? progress.hintsUsed,
       scoring,
       correctionCount: fixes.length,
     });

@@ -189,6 +189,10 @@ export type Word = {
   role: "target" | "exposure" | "contrast" | "prereq";
   grade?: string;
   example?: Text;
+  /** 낱말 표의 낱말 소리 id(ADR-0214) — 카드가 없는 낱말의 단어장 소리. */
+  audioUrl?: string;
+  /** 낱말 표의 예문 소리 id(ADR-0214). */
+  exampleAudioUrl?: string;
 };
 export type Pattern = { id: string; ko: string; roman: string; glossEn: string };
 
@@ -224,6 +228,11 @@ export type Episode = {
   completion?: EpisodeCompletion;
   /** `translations` — 언어마다 「영어 원문 → 번역」 표입니다(ADR-0091 D1). 남은 항목이 없으면 키가 없습니다. */
   translations?: EpisodeTranslations;
+  /**
+   * `names_en` — 화자 이름(한국어 `speaker` · `counterpart` 값) → 영어 이름 표입니다(QA2-G). 영어 이름이 다시
+   * 번역표의 원문이 됩니다. 남은 항목이 없으면 키가 없습니다.
+   */
+  namesEn?: Readonly<Record<string, string>>;
 };
 
 /** 콘텐츠 번역표가 있는 언어입니다(ADR-0091 · ADR-0093 · ADR-0097 · ADR-0098). */

@@ -1,6 +1,7 @@
 // 끝낸 레슨의 단어 채움(ADR-0169 개정 2026-11-25) — 단어장은 레슨 중 단어 카드를 볼 때만 쌓여서, 단어장이 나오기 전에 끝낸 레슨과
 // 재설치 · 다른 기기 뒤의 끝낸 레슨 단어가 비어 있었습니다. 진행(회원이면 서버 동기화)의 끝낸 유닛에 있는 단어 카드 ref를 없는 것만
-// 새 단어로 더합니다 — 이미 있는 줄 · 별 · 복습 기록은 건드리지 않습니다(멱등). 순수 함수만 둡니다.
+// 새 단어로 더합니다 — 이미 있는 줄 · 별 · 복습 기록은 건드리지 않습니다(멱등). 순수 함수만 둡니다. ⟨ADR-0214 B⟩ 카드 없이 문항에서
+// 만난 `voca:` 낱말도 같은 규칙으로 채웁니다 — 이미 지난 과의 그런 낱말은 다음 실행 때 이 채움으로 들어옵니다.
 
 import { isCatalogUnitDone } from "./catalog-progress";
 import type { CatalogProgress } from "./catalog-progress";
@@ -17,7 +18,7 @@ export const BACKFILL_REVIEWS_PER_DAY = 15;
 
 export type CompletedLessonWord = { readonly episodeId: string; readonly ref: string };
 
-/** 끝낸 유닛의 단어 카드 ref — 카탈로그 순서 · 유닛 순서 · 문항 순서, 중복 없음. */
+/** 끝낸 유닛 문항의 `voca:` ref(카드 · 카드 없는 문항) — 카탈로그 순서 · 유닛 순서 · 문항 순서, 중복 없음. */
 export function completedLessonWordsOf(
   catalog: readonly CatalogEntry[],
   progress: CatalogProgress,
@@ -28,9 +29,9 @@ export function completedLessonWordsOf(
     const refs: string[] = [];
     for (const unit of entry.episode.units) {
       if (!isCatalogUnitDone(progress, entry.id, unit.id)) continue;
-      // 레슨이 `withCardsSeen`에 넘기는 것과 같은 규칙 — 단어 카드의 `voca:` ref(render-catalog-activity · learning-trail).
+      // 레슨이 적는 것과 같은 규칙 — 단어 카드와 카드 없이 문항에서 만난 낱말의 `voca:` ref(learning-trail, ADR-0214 B).
       for (const item of unit.items)
-        if (item.type === "VOCAB_CARD" && item.ref !== undefined && isWordbookRef(item.ref))
+        if (item.ref !== undefined && isWordbookRef(item.ref))
           if (refs.indexOf(item.ref) < 0) refs.push(item.ref);
     }
     for (const ref of refs) words.push({ episodeId: entry.id, ref });

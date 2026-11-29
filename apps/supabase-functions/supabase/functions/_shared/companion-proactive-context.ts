@@ -6,6 +6,8 @@ import type { ChoiceSet } from "./companion-suggest.contract.ts";
 export type ProactiveContext = {
   persona: PersonaCard;
   speechLevel: "polite" | "casual" | "slang";
+  /** 학습자가 청한 말 단계(20270129, ADR-0218). 옛 DB에는 없다 — 친밀도 단계 그대로. */
+  speechPref?: "polite" | "casual" | null;
   summary: string | null;
   l1: string | null;
   ageBand: "adult" | "minor" | "unknown";

@@ -60,6 +60,8 @@ describe("보기 로마자 compact 축소 (CSS)", () => {
     expect(selectors.some((selector) => selector.includes("question-options-regular"))).toBe(false);
     for (const selector of selectors) {
       if (!selector.includes("ui-lynx-option-selector")) continue;
+      // 예외 하나: 한국어 보기의 어절 줄바꿈(QA F2-6 · I2-8) — 밀도와 무관하고 보기 글(label)에만 겁니다.
+      if (selector === ".question-options-keep-words .ui-lynx-option-selector-label") continue;
       expect(selector.startsWith(".question-options-compact ")).toBe(true);
     }
   });

@@ -48,6 +48,21 @@ test("LV-U4. 결과 등급 「AMAZING」은 영어 밖 모든 언어에서 번�
   }
 });
 
+test("LV-U5. 결과 등급 네 낱말과 통과 기준 문장은 모든 언어에 있고 등급끼리 겹치지 않는다(QA F5-4 · F1-15)", () => {
+  const grades = ["AMAZING", "GREAT", "GOOD", "PASSED"] as const;
+  for (const language of EXPECTED) {
+    const copy = uiCopyFor(language).lessonComplete;
+    const names = grades.map((grade) => copy.gradeName(grade));
+    expect(new Set(names).size, language).toBe(grades.length);
+    if (language !== "en") {
+      grades.forEach((grade, index) => expect(names[index], language).not.toBe(grade));
+    }
+    for (const line of [copy.passMark(7, 11, 17), copy.review.neededMore(7, 11, 17)]) {
+      for (const count of ["7", "11", "17"]) expect(line, language).toContain(count);
+    }
+  }
+});
+
 test("LV-U3. 영어 표도 표본 인자에서 빈 글을 내지 않는다", () => {
   expect(placeholderProblems(uiCopyEn, uiCopyEn).empty).toEqual([]);
 });

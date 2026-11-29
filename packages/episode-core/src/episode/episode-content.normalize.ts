@@ -209,7 +209,11 @@ export function toDialogueLine(wire: DeliveryDialogueLine): DialogueLine {
 export function toWord(wire: DeliveryWord): Word {
   const example =
     wire.example_ko !== undefined && wire.example_roman !== undefined
-      ? { ko: wire.example_ko, roman: wire.example_roman }
+      ? {
+          ko: wire.example_ko,
+          roman: wire.example_roman,
+          ...maybe("en", nonEmpty(wire.example_en)),
+        }
       : undefined;
   return {
     id: wire.id,
@@ -219,6 +223,8 @@ export function toWord(wire: DeliveryWord): Word {
     role: wire.role,
     ...maybe("grade", wire.grade),
     ...maybe("example", example),
+    ...maybe("audioUrl", nonEmpty(wire.audio_url)),
+    ...maybe("exampleAudioUrl", nonEmpty(wire.example_audio_url)),
   };
 }
 

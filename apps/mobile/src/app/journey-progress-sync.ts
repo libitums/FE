@@ -145,6 +145,13 @@ export function createJourneyProgressSync(
     restoredLocal: (local === null ? "none" : "restored") as ProgressLocalSnapshot,
     isCurrent,
     flush,
+    /** 서버를 한 번 더 읽어 합칩니다 — 앱이 앞으로 옴(다른 기기의 진행, QA I2-1). */
+    // 불러오기 상태는 다시 열지 않습니다 — 이미 불러온 뒤의 실패 · 성공은 전이표(ADR-0062)가 `loaded`에 둡니다.
+    reload(): Promise<void> {
+      if (!isCurrent()) return Promise.resolve();
+      needsLoad = true;
+      return running === null ? flush() : running.then(flush);
+    },
     capture(next: JourneyProgressState): void {
       if (!isCurrent()) return;
       const json = jsonFrom(next);

@@ -26,3 +26,20 @@ export function entriesForFilter(
     return entries.filter((entry) => entry.record.starred === true || kept.indexOf(entry.key) >= 0);
   return entries.filter((entry) => entry.status === filter);
 }
+
+/**
+ * 검색(ADR-0214 D4) — 앞뒤 빈칸을 뗀 글이 한국어 · 로마자 · 뜻 가운데 하나에 들면 남깁니다(영문은 대소문자 무시). 빈 글이면 같은 배열.
+ */
+export function entriesMatching(
+  entries: readonly WordbookEntry[],
+  query: string,
+): readonly WordbookEntry[] {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") return entries;
+  return entries.filter(
+    (entry) =>
+      entry.ko.indexOf(needle) >= 0 ||
+      entry.roman.toLowerCase().indexOf(needle) >= 0 ||
+      entry.meaning.toLowerCase().indexOf(needle) >= 0,
+  );
+}

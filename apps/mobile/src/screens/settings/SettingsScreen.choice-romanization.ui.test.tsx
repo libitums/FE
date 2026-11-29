@@ -20,7 +20,7 @@ function mount(
       onSelectNavTarget={() => undefined}
       onOpenChatSettings={() => undefined}
       learnerProfileSummary="Not set"
-      languageSummary="Intermediate English"
+      languageSummary="English"
       appVersion={null}
       sessionOptions={options}
       onToggleSessionOption={onToggleSessionOption}
@@ -120,7 +120,7 @@ test("MA-UI5 메신저를 쓸 수 없는 계정(onOpenChatSettings = null)이면
       onSelectNavTarget={() => undefined}
       onOpenChatSettings={null}
       learnerProfileSummary="Not set"
-      languageSummary="Intermediate English"
+      languageSummary="English"
       appVersion={null}
       sessionOptions={initialSessionOptions}
       onToggleSessionOption={() => undefined}

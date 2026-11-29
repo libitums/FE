@@ -29,7 +29,7 @@ function renderShell(overrides: Partial<Parameters<typeof LearningShell>[0]> = {
 test("세션 헤더가 문항 순번과 학습형만 낸다", () => {
   renderShell();
 
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 2 / 4");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 2 / 4");
   expect(screen.getByTestId("learning-shell-form")).toHaveTextContent("Listening");
   expect(screen.queryByTestId("learning-shell-percent")).not.toBeInTheDocument();
   expect(screen.queryByTestId("learning-shell-meta")).not.toBeInTheDocument();
@@ -421,7 +421,7 @@ test("[LS1-M] 문구표를 주입하면 문항이 없는 진행 이름이 header
 
 test("완료 화면은 추가 문항 없이 100%를 유지하고 지시문을 숨긴다", () => {
   renderShell({ complete: true, questionIndex: 2, questionCount: 3 });
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 3 / 3");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 3 / 3");
   expect(screen.getByTestId("learning-shell-progress")).toHaveAttribute("data-progress", "100");
   expect(screen.queryByTestId("learning-shell-instruction")).not.toBeInTheDocument();
 });

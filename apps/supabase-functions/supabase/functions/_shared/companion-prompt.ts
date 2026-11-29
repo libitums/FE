@@ -16,19 +16,14 @@ import { romanceLine } from "./companion-safety.ts";
 import { commonRequests, warmthLine } from "./companion-prompt-requests.ts";
 import { examplesFor, examplesSection } from "./companion-persona-examples.ts";
 import { kitSection } from "./companion-persona-kits.ts";
+import { speechCheck, speechLine } from "./companion-prompt-speech.ts";
+import { appliedSpeech, type SpeechPref } from "./companion-speech-level.ts";
 
 export { joinDirectives, personaAnchor } from "./companion-prompt-anchor.ts";
 
 export { warmthBand, warmthBands } from "./companion-prompt-requests.ts";
 
-export const speechLevelRule: Record<SpeechLevel, string> = {
-  polite:
-    "Speak in polite 해요체 (존댓말) in every line, including short reactions and exclamations (좋겠어요 · 좋네요 · 힘들었군요 — never 좋겠다 · 좋다 · 힘들었구나). Never use 반말.",
-  casual:
-    "Speak in friendly 반말 (casual) in every line, the way close friends talk — no -요 endings (뭐 해?, not 뭐 해요?).",
-  slang:
-    "Speak in very casual 반말 with light, common slang a Korean friend would use in every line — no -요 endings, friendly informal speech, never swearing.",
-};
+export { speechLevelRule, speechLine } from "./companion-prompt-speech.ts";
 
 // 피드백 방식은 페르소나 답변만 바꾼다 — correction 이벤트는 세 방식 모두 따로 온다(PRD §3.6).
 export const feedbackModeRule: Record<FeedbackMode, string> = {
@@ -41,7 +36,7 @@ export const feedbackModeRule: Record<FeedbackMode, string> = {
 };
 
 /** 답 끝의 앱용 줄(PRD §3.2 · §3.8). 학습자에게는 보이지 않는다. */
-export const stateLine = `@state {"intimacy_delta": <integer from -2 to 3: how much warmer this exchange made the relationship — 2 or 3 when the learner shares something personal, remembers earlier talk with you, or you share a warm or fun moment; 1 for an ordinary friendly exchange; 0 for a very short or neutral one; -1 or -2 when they are rude, dismissive or keep pushing past your limits>, "topic": "<2-4 word Korean topic of this exchange>", "user_wants_switch": <true if the learner signals they want a new topic>, "learned": <the id (e.g. "e1") of the learned expression offered for this reply that you used, or null>, "learned_how": <"say" or "ask" when learned is set, otherwise null>, "heavy": <true if the learner seems sad, upset or in need of comfort>}`;
+export const stateLine = `@state {"intimacy_delta": <integer from -2 to 3: how much warmer this exchange made the relationship — 2 or 3 when the learner shares something personal, remembers earlier talk with you, or you share a warm or fun moment; 1 for an ordinary friendly exchange; 0 for a very short or neutral one; -1 or -2 when they are rude, dismissive or keep pushing past your limits>, "topic": "<2-4 word Korean topic of this exchange>", "user_wants_switch": <true if the learner signals they want a new topic>, "learned": <the id (e.g. "e1") of the learned expression offered for this reply that you used, or null>, "learned_how": <"say" or "ask" when learned is set, otherwise null>, "heavy": <true if the learner seems sad, upset or in need of comfort>, "speech_request": <"polite" or "casual" only when the learner's new message clearly asks you to speak to them in 존댓말 or in 반말 from now on (see "Common requests"), otherwise null>}`;
 
 /** 선톡(PRD §3.8)의 이번 답 지시와, 유저 말 자리에 넣는 앱 안내. */
 export const proactiveDirective =
@@ -112,7 +107,10 @@ export const greetingUserText =
 
 export type PromptInput = {
   readonly persona: PersonaCard;
+  /** 친밀도 단계(`relationships.speech_level`). 로맨스 선은 이것으로 정한다(ADR-0168). 말투는 `speechPref`와 합친 적용 단계(ADR-0218). */
   readonly speechLevel: SpeechLevel;
+  /** 학습자가 청한 말 단계(`relationships.speech_pref`, ADR-0218). 없으면 친밀도 단계 그대로. */
+  readonly speechPref?: SpeechPref | null;
   readonly ageBand: AgeBand;
   readonly l1: string | null;
   readonly expressions: readonly LearningExpression[];
@@ -273,10 +271,12 @@ Write nothing else: no markdown, no quotes around lines, no translations. Never 
 After the bubbles, write exactly one last line for the app (never shown to the learner):
 ${stateLine}`;
 
+  // 로맨스 선은 친밀도 단계로(존댓말을 청해도 선은 그대로), 말투는 적용할 말 단계로(ADR-0218).
   const line = romanceLine(input.ageBand, input.romanceTier, persona, input.speechLevel);
+  const speech = appliedSpeech(input.speechLevel, input.speechPref, persona.maxSpeechLevel);
   const dynamic = [
     `# This learner
-- Speech level: ${speechLevelRule[input.speechLevel]}
+- Speech level: ${speechLine(speech)}
 - Age: ${input.ageBand === "adult" ? "adult" : "may be a minor — keep everything safe for a young teenager (do not guess or mention their exact age)"}
 - Romance: ${romanceRule(line, persona)}
 ${warmthLine(line, persona, input.intimacy)}${input.l1 ? `- Their language: ${input.l1}\n` : ""}- Mistakes: ${feedbackModeRule[input.feedbackMode]}`,
@@ -291,7 +291,7 @@ ${warmthLine(line, persona, input.intimacy)}${input.l1 ? `- Their language: ${in
       : "# Korean they have learned in the app\n- (none yet — keep it very simple)",
     input.summary ? `# Earlier in this conversation\n${input.summary}` : "",
     input.directive ? `# For this reply\n${input.directive}` : "",
-    `# Before you send (check silently in your head — never write this check, a correction or a note about the rules)\n- Every spoken line keeps the speech level above (${input.speechLevel === "polite" ? "해요체 even in exclamations" : "반말, no -요"}).\n- At most one question, at the end — and not the question they just skipped.\n- Usually 1 or 2 bubbles; reacting to what they just said comes first.\n- It does not open or run like your last few replies (same first word, same sentence frame).\n- Short and easy enough for this learner.`,
+    `# Before you send (check silently in your head — never write this check, a correction or a note about the rules)\n${speechCheck(speech)}\n- At most one question, at the end — and not the question they just skipped.\n- Usually 1 or 2 bubbles; reacting to what they just said comes first.\n- It does not open or run like your last few replies (same first word, same sentence frame).\n- Short and easy enough for this learner.`,
   ]
     .filter((part) => part !== "")
     .join("\n\n");

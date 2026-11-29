@@ -205,3 +205,10 @@ test("#10. 출처가 한 번 바뀌면 줄은 한 번만 다시 그려지고, �
   });
   expect(screen.getByTestId(ids.rowPreview("mina")).textContent).toContain("안녕");
 });
+
+// QA F6-5: Android는 flatten된 노드를 접근성 트리에서 지워 TalkBack이 줄을 잡지 못했습니다 — 줄은 flatten false로 남습니다.
+test("MC-UI8. 대화 줄은 Android 접근성 트리에 남는다(flatten false)", () => {
+  mount();
+  expect(screen.getByTestId(ids.row("mina"))).toHaveAttribute("flatten", "false");
+  expect(screen.getByTestId(ids.row("boss"))).toHaveAttribute("flatten", "false");
+});

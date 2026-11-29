@@ -222,6 +222,10 @@ const wordSchema = z.object({
   grade: optionalString,
   example_ko: optionalString,
   example_roman: optionalString,
+  // 낱말 표의 소리 · 예문 영어(ADR-0214) — 카드 없이 문항에서 만난 낱말도 단어장에 소리 · 예문을 싣습니다.
+  example_en: optionalString,
+  audio_url: optionalString,
+  example_audio_url: optionalString,
 });
 
 const patternSchema = z.object({
@@ -251,6 +255,8 @@ export const deliveryEpisodeSchema = z.object({
   interlude: z.optional(z.unknown()),
   // 「영어 원문 → 번역」 표입니다(ADR-0091 D1). 틀려도 에피소드를 거부하지 않도록 모양 검사는 디코더가 합니다.
   translations: z.optional(z.unknown()),
+  // 「화자 이름(한국어) → 영어 이름」 표입니다(QA2-G). 모양 검사는 디코더(`namesOf`)가 합니다.
+  names_en: z.optional(z.unknown()),
   completion: z.optional(z.object({ requires: z.array(z.string()) })),
   words: z.array(wordSchema),
   patterns: z.array(patternSchema),

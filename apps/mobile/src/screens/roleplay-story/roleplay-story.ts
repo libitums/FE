@@ -22,13 +22,18 @@ export const initialRoleplayTalkState: RoleplayTalkState = {
   retrying: false,
   results: [],
   skippedCount: 0,
+  revealedCount: 0,
 };
 
+// 한국어 보기로 대사를 보고 맞힌 턴은 실수가 아니지만 만점에서 빠집니다(QA F1-13) — 넘길 때 셉니다.
 const nextTurn = (state: RoleplayTalkState, results: readonly AnswerResult[], skipped: number) => ({
   ...initialRoleplayTalkState,
   turnIndex: state.turnIndex + 1,
   results,
   skippedCount: state.skippedCount + skipped,
+  revealedCount:
+    state.revealedCount +
+    (skipped === 0 && state.hintUsed === "show" && state.verdict === "correct" ? 1 : 0),
 });
 
 // 변화가 없으면 같은 참조를 돌려줍니다 — 늦게 온 인식 결과 · 두 번 누른 버튼이 상태를 흔들지 않습니다.

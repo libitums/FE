@@ -8,7 +8,8 @@ import {
 } from "../../lib/handwriting-trace";
 import type { HandwritingTraceRequest } from "../../lib/handwriting-trace";
 import type { Stroke } from "../../lib/handwriting-recognition";
-import { storyTracePassed } from "./catalog-story-final";
+import type { StoryTraceVerdict } from "./catalog-story-final.contract";
+import { storyStrokeKept, storyTraceVerdict } from "./story-trace-judge";
 import { canonicalStrokes, storyTraceCanonicalSide, type StoryPadSize } from "./story-pad-size";
 
 // 이야기 파이널 따라 쓰기의 한 음절 — 호스트가 구운 안내 그림 · 획 · 견주기입니다. 안내 그림과 견주기가 **같은 요청**을
@@ -52,14 +53,23 @@ export type StoryTrace = {
   /** 호스트가 없으면 거짓 — 연습으로 두고 막지 않습니다. */
   readonly graded: boolean;
   readonly grading: boolean;
+  /** 획을 놓고, 채점할 수 있으면 그 획 하나를 바로 견줘 글자 밖이면 지웁니다(QA I7-2). */
   readonly addStroke: (stroke: Stroke) => void;
   readonly redo: () => void;
-  /** 지금 획을 견주어 통과 여부를 한 번 돌려줍니다. 견주는 동안 다시 불러도 무시합니다. */
-  readonly grade: (onGraded: (passed: boolean) => void) => void;
+  /** 지금 획을 견주어 판정을 한 번 돌려줍니다. 견주는 동안 다시 불러도 무시합니다. */
+  readonly grade: (onGraded: (verdict: StoryTraceVerdict) => void) => void;
 };
 
-/** `slot`은 음절 자리(턴 · 순번)입니다 — 같은 글자가 이어져도 자리가 바뀌면 칸을 비웁니다. */
-export function useStoryTrace(glyph: string, slot: string, size: StoryPadSize): StoryTrace {
+/**
+ * `slot`은 음절 자리(턴 · 순번)입니다 — 같은 글자가 이어져도 자리가 바뀌면 칸을 비웁니다. `onStrokeOff`는 글자 밖 획을
+ * 지웠을 때 한 번씩 부릅니다.
+ */
+export function useStoryTrace(
+  glyph: string,
+  slot: string,
+  size: StoryPadSize,
+  onStrokeOff: () => void,
+): StoryTrace {
   const [guideImage, setGuideImage] = useState<string | null>(null);
   const [strokes, setStrokes] = useState<readonly Stroke[]>([]);
   const [grading, setGrading] = useState(false);
@@ -83,7 +93,21 @@ export function useStoryTrace(glyph: string, slot: string, size: StoryPadSize): 
     // 칸 크기가 바뀌면 안내도 그 크기로 다시 굽고, 옛 크기로 그은 획은 비웁니다.
   }, [glyph, slot, size]);
 
-  const grade = (onGraded: (passed: boolean) => void) => {
+  const graded = isHandwritingTraceAvailable();
+
+  const addStroke = (stroke: Stroke) => {
+    setStrokes((current) => [...current, stroke]);
+    if (!graded) return;
+    const requestedAt = generation.current;
+    // 획 하나만 견줍니다 — 머무름이 모자라면 그 획(같은 참조)만 지웁니다. 음절이 바뀐 뒤 온 답은 버립니다.
+    compareHandwritingTrace(storyTraceRequestOf(glyph, [stroke], size), (outcome) => {
+      if (requestedAt !== generation.current || storyStrokeKept(outcome)) return;
+      setStrokes((current) => current.filter((drawn) => drawn !== stroke));
+      onStrokeOff();
+    });
+  };
+
+  const grade = (onGraded: (verdict: StoryTraceVerdict) => void) => {
     if (grading) return;
     const requestedAt = generation.current;
     setGrading(true);
@@ -92,21 +116,21 @@ export function useStoryTrace(glyph: string, slot: string, size: StoryPadSize): 
       (outcome) => {
         setGrading(false);
         if (requestedAt !== generation.current) return;
-        onGraded(storyTracePassed(outcome));
+        onGraded(storyTraceVerdict(outcome));
       },
     );
     if (requested === "unavailable") {
       setGrading(false);
-      onGraded(storyTracePassed({ status: "unavailable" }));
+      onGraded(storyTraceVerdict({ status: "unavailable" }));
     }
   };
 
   return {
     guideImage,
     strokes,
-    graded: isHandwritingTraceAvailable(),
+    graded,
     grading,
-    addStroke: (stroke) => setStrokes((current) => [...current, stroke]),
+    addStroke,
     redo: () => setStrokes([]),
     grade,
   };

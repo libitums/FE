@@ -213,7 +213,7 @@ test("URA6b. 레슨 중간 활동의 마지막 문항은 Next이고 완료 카�
   stubSpeechHost();
   const { onFinish } = mount([card], { offset: 4, total: 9, last: false });
 
-  expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 5 / 9");
+  expect(id("learning-shell-chapter")).toHaveTextContent("Question 5 / 9");
   tapSecondary("next", "Next");
 
   expect(onFinish).toHaveBeenCalledTimes(1);

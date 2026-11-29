@@ -38,16 +38,16 @@ export const messengerChatAlbumJa: ChatAlbumCopy = {
   redrawBody: (name) => `${name}がこの場面をもう一度描きます。アルバムには両方の写真が残ります。`,
   recordTitle: "録り直しますか？",
   recordBody: (name) => `${name}がこのセリフを新しく録り直します。`,
-  confirmRedraw: (price) => `${price} Yeopjeonで描き直す`,
-  confirmRecord: (price) => `${price} Yeopjeonで録り直す`,
-  balance: (coins) => `${coins} Yeopjeon持っています`,
-  getCoins: "Yeopjeonを手に入れる",
+  confirmRedraw: (price) => `コイン${price}枚で描き直す`,
+  confirmRecord: (price) => `コイン${price}枚で録り直す`,
+  balance: (coins) => `所持コイン：${coins}枚`,
+  getCoins: "コインを追加する",
   cancel: "キャンセル",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "Yeopjeonが足りません。";
+        return "コインが足りません。";
       case "busy":
         return photo
           ? `${name}は別の写真を描いています。`

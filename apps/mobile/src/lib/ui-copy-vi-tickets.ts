@@ -20,6 +20,8 @@ export const ticketsVi: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)}/${String(total)} ngày`,
     hoursLeft: (hours) => `Còn ${String(hours)} giờ`,
     hourProgress: (left, total) => `${String(left)}/${String(total)} giờ`,
+    minutesLeft: (minutes) => `Còn ${String(minutes)} phút`,
+    minuteProgress: (left, total) => `${String(left)}/${String(total)} phút`,
     activeMessage: "Bắt đầu mọi bài học mà không cần vé.",
     endingMessage: "Sau đó, bài học sẽ dùng vé trở lại.\nTiến độ của bạn vẫn được giữ nguyên.",
     manage: "Quản lý gói đăng ký",

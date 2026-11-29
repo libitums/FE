@@ -46,7 +46,7 @@ test("MM2. 줄마다 제목 · 설명, Letters에는 NEW, My words에는 단어 
     "Hear every consonant and vowel",
   );
   expect(screen.getByTestId(ids.row("wordbook")).textContent).toContain("13 words · 4 to review");
-  expect(screen.getByTestId(ids.row("settings")).textContent).toContain("Account, language, sound");
+  expect(screen.getByTestId(ids.row("settings")).textContent).toContain("Account, language");
   expect(screen.getByTestId(ids.row("wordbook")).textContent).not.toContain("NEW");
 });
 

@@ -83,6 +83,7 @@ export function SentenceOrderChip({
       data-surface={surface}
       data-placed={placedOrdinal ?? "none"}
       {...(judged === null ? {} : { "data-result": judged })}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={chipAccessibilityLabel(text, placedOrdinal, copy, judged)}
       accessibility-traits={disabled ? "disabled" : "button"}

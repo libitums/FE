@@ -32,9 +32,9 @@ export function learningTimingFlag(form: LearningActivityForm): string {
 
 export type LearningSessionHeader = {
   /**
-   * `Lesson 1 / 3` — 이 활동 안에서 지금 몇 번째 문항인가입니다.
+   * `Question 1 / 3` — 이 활동 안에서 지금 몇 번째 문항인가입니다.
    *
-   * **문항이 0개면 없습니다.** 셀 것이 없는데 `Lesson 1 / 0`을 적으면 화면이 거짓말을
+   * **문항이 0개면 없습니다.** 셀 것이 없는데 `Question 1 / 0`을 적으면 화면이 거짓말을
    * 합니다. 그 상태는 오류가 아니라 실재합니다 — 낱말 고르기는 오늘 다섯 스텝이 전부 빈
    * 배열이고, 그 화면은 마운트가 곧 완료입니다.
    */

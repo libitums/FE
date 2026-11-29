@@ -35,6 +35,8 @@ export const ticketsId: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)} dari ${String(total)} hari`,
     hoursLeft: (hours) => `${String(hours)} jam lagi`,
     hourProgress: (left, total) => `${String(left)} dari ${String(total)} jam`,
+    minutesLeft: (minutes) => `${String(minutes)} menit lagi`,
+    minuteProgress: (left, total) => `${String(left)} dari ${String(total)} menit`,
     activeMessage: "Mulai pelajaran apa pun tanpa tiket.",
     endingMessage: "Setelah itu, pelajaran memakai tiket lagi.\nSemua progresmu tetap tersimpan.",
     manage: "Kelola langganan",

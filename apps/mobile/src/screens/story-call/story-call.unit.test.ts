@@ -52,10 +52,13 @@ test("SC1. 그림을 해석하고 글을 채우며, 해석 못 한 그림 · 없
   expect(storyCallViewOf({ ...call, end: undefined }, port).end).toBeNull();
 });
 
-test("SC2. 대사 시간 — 소리 길이를 알면 말이 끝난 뒤 틈만큼, 모르면 한국어 · 영어 글로 넉넉히 잡는다", () => {
-  // 소리: 말 끝(2300) + 틈(900). 짧은 소리라도 2.4초 아래로 내리지 않습니다.
+test("SC2. 대사 시간 — 소리 길이와 글 읽는 시간 중 긴 쪽(QA I6-1: 짧은 소리 줄이 2~3초에 넘어가 읽지 못함)", () => {
+  // 소리: 말 끝 + 틈(900)이 읽는 시간보다 길면 소리 기준입니다.
   expect(storyCallHoldMs({ koChars: 8, enChars: 19, voiceMs: 2300 })).toBe(3200);
-  expect(storyCallHoldMs({ koChars: 2, enChars: 0, voiceMs: 600 })).toBe(2400);
+  expect(storyCallHoldMs({ koChars: 4, enChars: 10, voiceMs: 8000 })).toBe(8900);
+  // 짧은 소리라도 한국어 · 번역을 읽을 시간 아래로 내리지 않습니다.
+  expect(storyCallHoldMs({ koChars: 2, enChars: 0, voiceMs: 600 })).toBe(2800);
+  expect(storyCallHoldMs({ koChars: 18, enChars: 33, voiceMs: 1500 })).toBe(4210);
   // 글: 1600 + 90 · 한국어 + 30 · 영어, 2.8 ~ 7초.
   expect(storyCallHoldMs({ koChars: 4, enChars: 0, voiceMs: null })).toBe(2800);
   expect(storyCallHoldMs({ koChars: 18, enChars: 60, voiceMs: null })).toBe(5020);
@@ -67,7 +70,7 @@ test("SC4. 소리가 있는 줄은 소리 주소와 소리 길이 기반 시간�
   expect(first.audioSource).toBeNull();
   expect(first.holdMs).toBe(storyCallHoldMs({ koChars: 13, enChars: 20, voiceMs: null }));
   expect(voiced?.audioSource).not.toBeNull();
-  expect(voiced?.holdMs).toBe(3200);
+  expect(voiced?.holdMs).toBe(storyCallHoldMs({ koChars: 8, enChars: 19, voiceMs: 2300 }));
 });
 
 test("SC3. 통화 시계는 mm:ss", () => {

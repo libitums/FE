@@ -7,6 +7,7 @@ import { moreCopyJa as ja, moreCopyVi as vi } from "./ui-copy-more-asia";
 import { moreCopyMy as my, moreCopyTh as th } from "./ui-copy-more-th-my";
 import { moreCopyZhTw as zhTw } from "./ui-copy-more-zh-tw";
 import type { MoreCopy } from "./ui-copy-more.contract";
+import { wordbookExtraCopy } from "./ui-copy-wordbook-search";
 
 export type { MoreCopy };
 
@@ -23,7 +24,7 @@ const en: MoreCopy = {
     wordbook: "My words",
     wordbookDescription: (words, due) => `${n(words, "word", "words")} · ${due} to review`,
     settings: "Settings",
-    settingsDescription: "Account, language, sound",
+    settingsDescription: "Account, language",
     opened: "Menu, 3 items",
   },
   letters: {
@@ -78,6 +79,7 @@ const en: MoreCopy = {
     star: (word) => `Star ${word}`,
     emptyStarred: "No starred words yet",
     emptyStarredBody: "Tap the star on a word to keep it here.",
+    ...wordbookExtraCopy.en,
   },
   review: {
     badge: "Word review",
@@ -114,7 +116,7 @@ const es: MoreCopy = {
     wordbookDescription: (words, due) =>
       `${words} ${words === 1 ? "palabra" : "palabras"} · ${due} por repasar`,
     settings: "Ajustes",
-    settingsDescription: "Cuenta, idioma, sonido",
+    settingsDescription: "Cuenta, idioma",
     opened: "Menú, 3 opciones",
   },
   letters: {
@@ -175,6 +177,7 @@ const es: MoreCopy = {
     star: (word) => `Destacar ${word}`,
     emptyStarred: "Aún no hay palabras destacadas",
     emptyStarredBody: "Toca la estrella de una palabra para guardarla aquí.",
+    ...wordbookExtraCopy.es,
   },
   review: {
     badge: "Repaso de palabras",
@@ -210,7 +213,7 @@ const id: MoreCopy = {
     wordbook: "Kosakataku",
     wordbookDescription: (words, due) => `${words} kata · ${due} perlu diulang`,
     settings: "Pengaturan",
-    settingsDescription: "Akun, bahasa, suara",
+    settingsDescription: "Akun, bahasa",
     opened: "Menu, 3 item",
   },
   letters: {
@@ -265,6 +268,7 @@ const id: MoreCopy = {
     star: (word) => `Beri bintang ${word}`,
     emptyStarred: "Belum ada kata berbintang",
     emptyStarredBody: "Ketuk bintang pada sebuah kata untuk menyimpannya di sini.",
+    ...wordbookExtraCopy.id,
   },
   review: {
     badge: "Ulang kata",

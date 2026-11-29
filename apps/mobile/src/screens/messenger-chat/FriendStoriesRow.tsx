@@ -34,7 +34,9 @@ export function FriendStoriesRow({
   onWatchAll,
   onFindFriends,
 }: FriendStoriesRowProps): ReactNode {
-  const copy = useUiCopy().messengerChat.stories;
+  const chatCopy = useUiCopy().messengerChat;
+  const copy = chatCopy.stories;
+  const directory = chatCopy.suggested.directory;
   const friendFace = (entry: FriendStoryEntry) => {
     const { counterpart } = entry.room;
     const age = copy.age(storyAgeOf(entry.story.postedAt, now));
@@ -54,17 +56,24 @@ export function FriendStoriesRow({
   };
   const unmetFace = (entry: UnmetStoryEntry) => {
     const { counterpart } = entry.friend.room;
+    // 이야기에서 아직 못 만난(잠긴) 인물은 「New」가 아니라 만날 회차 — 채팅 새 기능 모달의 Ep N과 맞춥니다(QA I2-5 · F1-18).
+    const episode = entry.friend.status === "locked" ? entry.friend.character.unlockEpisode : null;
+    const name = entry.friend.character.name;
     return (
       <StoryFace
         key={entry.story.id}
         testId={ids.unmet(counterpart.id)}
         ring={entry.seen ? "seen" : "unseen"}
         unmet
-        name={entry.friend.character.name}
+        name={name}
         avatarUrl={counterpart.avatarUrl}
-        caption={copy.newBadge}
-        captionTone="brand"
-        label={copy.unmetLabel(entry.friend.character.name)}
+        caption={episode === null ? copy.newBadge : directory.locked(episode)}
+        captionTone={episode === null ? "brand" : "muted"}
+        label={
+          episode === null
+            ? copy.unmetLabel(name)
+            : `${copy.viewer.label(name)}${copy.listSeparator}${directory.meetIn(episode)}`
+        }
         onTap={() => onOpenUnmet(entry)}
       />
     );

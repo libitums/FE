@@ -29,6 +29,7 @@ import { LessonCompleteRewards } from "./LessonCompleteRewards";
 import { LessonCompleteBadge } from "./LessonCompleteBadge";
 import {
   LessonCompleteReviewSummary,
+  lessonPassMarkLine,
   lessonReviewAnnouncement,
   lessonReviewSubtitle,
   lessonReviewTitle,
@@ -59,6 +60,7 @@ export type { LessonCompleteScreenProps } from "./lesson-complete-screen-props";
 export function LessonCompleteScreen({
   results,
   skippedCount,
+  revealedCount = 0,
   verdict,
   streakDays,
   trophyCount,
@@ -74,6 +76,7 @@ export function LessonCompleteScreen({
   coinCount,
   next,
   review,
+  passMark,
 }: LessonCompleteScreenProps): ReactNode {
   const copy = useUiCopy();
   const lc = copy.lessonComplete;
@@ -106,13 +109,17 @@ export function LessonCompleteScreen({
   // 와서 `back`과 함께 죽습니다(`nav-state.ts`) — 사는 동안 갈리지 않으므로 파생값인
   // `mistakeCount`도 갈리지 않습니다. 듣기 화면이 `[complete]`를 dep으로 두고 같은
   // 근거를 적는 것과 같은 자리입니다. `copy`는 언어별로 한 번 지은 같은 객체라 화면이 사는 동안 갈리지 않습니다.
+  // 다시 풀지 않은 미통과의 기준 줄(QA F1-15)입니다 — 보이는 줄을 낭독 끝에도 읽습니다.
+  const passMarkLine =
+    review === undefined ? lessonPassMarkLine(verdict, passMark, false, copy) : null;
   useEffect(() => {
+    const base = lessonCompleteAnnouncement(mistakeCount, verdict, skippedCount, copy);
     announce(
       review === undefined
-        ? lessonCompleteAnnouncement(mistakeCount, verdict, skippedCount, copy)
-        : lessonReviewAnnouncement(review, verdict, copy),
+        ? [base, ...(passMarkLine === null ? [] : [passMarkLine])].join(". ")
+        : lessonReviewAnnouncement(review, verdict, copy, passMark),
     );
-  }, [mistakeCount, verdict, skippedCount, review, copy]);
+  }, [mistakeCount, verdict, skippedCount, review, copy, passMark, passMarkLine]);
 
   return (
     <view className="lesson-complete-screen" data-testid="lesson-complete-screen">
@@ -167,8 +174,8 @@ export function LessonCompleteScreen({
               accessibility-traits="header"
             >
               {review === undefined
-                ? lessonCompleteTitle(mistakeCount, verdict, skippedCount, copy)
-                : lessonReviewTitle(verdict, copy)}
+                ? lessonCompleteTitle(mistakeCount, verdict, skippedCount, copy, revealedCount)
+                : lessonReviewTitle(verdict, review, copy)}
             </text>
             {/* 연속이 없으면(0일) 알약을 세우지 않습니다 — 「0 Day Streak」은 축하가 아닙니다. */}
             {streakDays > 0 ? (
@@ -197,7 +204,15 @@ export function LessonCompleteScreen({
                 : lessonReviewSubtitle(review, copy)}
             </text>
             {review === undefined ? null : (
-              <LessonCompleteReviewSummary review={review} verdict={verdict} />
+              <LessonCompleteReviewSummary review={review} verdict={verdict} passMark={passMark} />
+            )}
+            {passMarkLine === null ? null : (
+              <text
+                className="lesson-complete-review-needed"
+                data-testid="lesson-complete-pass-mark"
+              >
+                {passMarkLine}
+              </text>
             )}
           </view>
 

@@ -14,6 +14,11 @@
   flex-shrink: 0;
 }
 
+/* 따라 쓰는 동안 바로 서는 말(QA I7-2) — 어두운 판 위에서 눈에 띄는 경고색입니다. */
+.catalog-story-final-note.catalog-story-final-trace-hint {
+  color: var(--libitum-color-feedback-warning);
+}
+
 .catalog-story-final-note.catalog-story-final-answer {
   color: var(--libitum-color-feedback-correct);
 }
@@ -146,6 +151,16 @@
 .catalog-story-final-cell-writing {
   background-color: var(--libitum-color-white);
   border: var(--libitum-stroke-width-thin) solid var(--libitum-color-brand-strong);
+}
+
+/* 두 번 틀려 넘어간 음절(QA I7-2) — 틀림 면 · 테두리 · 글자색입니다. */
+.catalog-story-final-cell-missed {
+  background-color: var(--libitum-color-feedback-incorrect-surface);
+  border: var(--libitum-stroke-width-thin) solid var(--libitum-color-feedback-incorrect);
+}
+
+.catalog-story-final-cell-missed .catalog-story-final-cell-text {
+  color: var(--libitum-color-feedback-incorrect-text);
 }
 
 .catalog-story-final-cell-text {

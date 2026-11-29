@@ -30,6 +30,7 @@ import type {
   ChatSource,
   ChatThread,
 } from "./chat-source.contract";
+import type { ChatKeyboardHeights } from "./keyboard-height";
 import { keyboardPlanFor, type KeyboardPlan } from "./keyboard-plan";
 import type { KeyboardHeightStore, KoreanKeyboardProbe } from "./keyboard-ports";
 import { originTestId } from "./chat-focus-origins";
@@ -59,7 +60,8 @@ export type ChatRoomApi = {
   readonly thread: ChatThread | null;
   readonly birthYear: ChatBirthYear;
   readonly preferences: ChatPreferences;
-  readonly keyboardHeight: number;
+  /** 휴대폰 키보드 자리 높이 · 학습 키보드와 보기 판 높이(QA I1-8)입니다. */
+  readonly keyboardHeights: ChatKeyboardHeights;
   /** 입력 칸이 잰 휴대폰 키보드 높이(pt/dp)를 받습니다(`usePhoneKeyboardHeight`). */
   readonly measureKeyboard: (height: number) => void;
   readonly dispatch: (action: ChatRoomAction) => void;
@@ -110,7 +112,7 @@ export function useChatRoom({
     return () => source.closeRoom(roomId);
   }, [source, roomId]);
 
-  useEntryBirthYear(source, roomId, guest, rawDispatch); // 생년 시트(ADR-0125) — 비회원은 묻지 않음
+  useEntryBirthYear(source, roomId, guest, rawDispatch, birthYear, state.overlay); // 생년 시트(ADR-0125) — 비회원은 묻지 않음
 
   // 휴대폰 입력 초점은 입력 칸이 켜진 상태(user-interaction-enabled)가 그려진 **뒤** 다음 프레임에 보냅니다(리뷰 #2 · #3).
   // 그리기 전에 부르면 아직 꺼진 입력 칸이라 무시되고, 다시 마운트 직전 칸에는 초점이 가 버립니다.
@@ -287,7 +289,7 @@ export function useChatRoom({
     thread,
     birthYear,
     preferences,
-    keyboardHeight: keyboard.height,
+    keyboardHeights: { height: keyboard.height, panel: keyboard.panel },
     measureKeyboard: keyboard.measure,
     dispatch,
     send,

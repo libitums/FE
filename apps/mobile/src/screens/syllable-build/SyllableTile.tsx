@@ -49,6 +49,7 @@ export function SyllableTile({
       {...motionProps}
       data-placed={placedOrdinal ?? "none"}
       data-interaction={interaction}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={syllableTileAccessibilityLabel(
         text,
@@ -87,6 +88,7 @@ export function SyllableTilePlaceholder({
           : "syllable-tile syllable-tile-placeholder syllable-tile-with-reading"
       }
       data-testid={`syllable-build-bank-slot-${index}`}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={copy.syllableBuild.usedTile(text)}
       accessibility-traits="disabled"

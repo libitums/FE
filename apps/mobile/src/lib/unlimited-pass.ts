@@ -43,12 +43,16 @@ export type UnlimitedPassView =
   | {
       readonly kind: "timed";
       readonly on: CalendarDate;
-      readonly hoursLeft: number;
-      readonly totalHours: number;
+      /** 한 시간 이하 이용권(첫날 무제한 1시간 — ADR-0186 개정 5)은 분, 그보다 길면 시간. */
+      readonly unit: "hours" | "minutes";
+      /** 남은 몫(올림)과 전체 — `unit` 단위. */
+      readonly left: number;
+      readonly total: number;
       readonly remaining: number;
     };
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
 /** 그 순간의 기기 지역 시간 달력 날짜입니다. 던지지 않습니다. */
@@ -66,11 +70,16 @@ export function unlimitedPassView(pass: UnlimitedPass, nowMs: number): Unlimited
   if (pass.kind === "timed") {
     const leftMs = Math.max(0, pass.endsAtMs - nowMs);
     const spanMs = pass.endsAtMs - pass.startedAtMs;
+    // 한 시간짜리를 시간으로 세면 내내 「1 hour left」 · 「1 of 1 hours」라 분으로 셉니다(올림 — 「0」이 보이지 않음).
+    // 시계를 되돌려 남은 몫이 전체보다 커 보여도 「61 of 60」이 되지 않게 전체에서 멈춥니다.
+    const unitMs = spanMs <= HOUR_MS ? MINUTE_MS : HOUR_MS;
+    const total = Math.max(1, Math.round(spanMs / unitMs));
     return {
       kind: "timed",
       on: calendarDateOf(pass.endsAtMs),
-      hoursLeft: Math.ceil(leftMs / HOUR_MS),
-      totalHours: Math.max(1, Math.round(spanMs / HOUR_MS)),
+      unit: unitMs === MINUTE_MS ? "minutes" : "hours",
+      left: Math.min(total, Math.ceil(leftMs / unitMs)),
+      total,
       remaining: spanMs > 0 ? Math.min(1, leftMs / spanMs) : 0,
     };
   }

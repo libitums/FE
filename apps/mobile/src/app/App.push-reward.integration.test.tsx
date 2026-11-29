@@ -228,19 +228,13 @@ test("PR-I5 엽전 출시 모달보다 푸시 보상이 먼저 — 닫은 뒤 �
   expect(present(launch.coins)).toBe(true);
 });
 
-test("PR-I7 새 계정의 가입 보상이 푸시 보상보다 먼저 — 가입 모달을 닫은 뒤 푸시 보상 모달", async () => {
+test("PR-I7 새 계정이 가입 보상을 받아도(서버 설정 100) 가입 모달 없이 푸시 보상 모달이 선다 — 묻는 차례는 가입 보상이 먼저", async () => {
   signup.granted = 100;
   stubOpenedPush({ kind: "journey-map", campaignId: "c1" });
   await renderMember();
-  expect(screen.getByTestId(ids.modal).textContent).toContain("You're signed up!");
-  vi.useFakeTimers();
-  tapGotIt();
-  act(() => {
-    vi.advanceTimersByTime(3_000);
-  });
-  vi.useRealTimers();
-  await flushRounds(4);
+  expect(calls.order[0]).toBe("signup");
   expect(screen.getByTestId(ids.modal).textContent).toContain("Your gift is here!");
+  expect(screen.getByTestId(ids.modal).textContent).not.toContain("You're signed up!");
 });
 
 test("PR-I6 손님으로 누르면 묻지 않고(받지 않음) 실패 이유 guest", async () => {

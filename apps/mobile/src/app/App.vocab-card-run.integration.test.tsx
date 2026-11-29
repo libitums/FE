@@ -19,7 +19,7 @@ import { solveActivity } from "./test-helpers/episode-format-solvers";
 
 // `integration` 계층: 새 형식 내장본(모킹 없음) u01 S1을 앱 전체에서 걷습니다 — 카드 구간 동안 세션 헤더
 // 대신 카드 진행 헤더(`Word i of n`)가 서고, 카드를 다 넘긴 뒤 첫 문제가 카드를 뺀 분모로
-// `Lesson 1 / N`에서 시작하는지, 그리고 결과 · 이벤트의 수(분석 `shownItemCount`는 카드를 셉니다)가
+// `Question 1 / N`에서 시작하는지, 그리고 결과 · 이벤트의 수(분석 `shownItemCount`는 카드를 셉니다)가
 // 그대로인지 봅니다(ADR-0073). 대역은 경계뿐입니다(공용 헬퍼 참고).
 
 afterEach(resetApp);
@@ -27,7 +27,7 @@ afterEach(resetApp);
 const chapter = () => screen.getByTestId("learning-shell-chapter");
 const caption = () => screen.getByTestId("learning-run-header-caption");
 
-test("VR1. u01 S1: 카드 7장 동안 Lesson 카운터가 없고 Word i of 7이 가며, 카드 뒤 첫 문제는 카드를 뺀 Lesson 1 / N이다", async () => {
+test("VR1. u01 S1: 카드 7장 동안 Question 카운터가 없고 Word i of 7이 가며, 카드 뒤 첫 문제는 카드를 뺀 Question 1 / N이다", async () => {
   const { events } = await boot({ [u01]: ["intro"] });
   const plan = lessonPlan(u01, "S1");
   const [cards, ...questions] = plan.activities;
@@ -49,11 +49,11 @@ test("VR1. u01 S1: 카드 7장 동안 Lesson 카운터가 없고 Word i of 7이 
   expect(screen.queryByTestId("lesson-complete-screen")).not.toBeInTheDocument();
   expect(screen.queryByTestId("learning-run-header")).not.toBeInTheDocument();
   expect(screen.getByTestId(contentIdOf[questions[0]?.form ?? "word-choice"])).toBeInTheDocument();
-  expect(chapter()).toHaveTextContent(`Lesson 1 / ${String(counted)}`);
+  expect(chapter()).toHaveTextContent(`Question 1 / ${String(counted)}`);
 
   let ordinal = 0;
   questions.forEach((activity, index) => {
-    expect(chapter()).toHaveTextContent(`Lesson ${String(ordinal + 1)} / ${String(counted)}`);
+    expect(chapter()).toHaveTextContent(`Question ${String(ordinal + 1)} / ${String(counted)}`);
     ordinal += activity.questions.length;
     solveActivity(activity, true, index === questions.length - 1);
   });

@@ -49,3 +49,8 @@
 - ui CP-UI1 ~ UI12(`MessengerChatScreen.turns.ui.test.tsx`) · CP-UI13(`ChatTurns.ui.test.tsx`) · CP-UI14(`OutOfFreePanel.ui.test.tsx`), M3 · M4 · M9 · CR-I1 기대값 변경
 - integration CP-I1 ~ I5(`App.messenger-turns.integration.test.tsx`), MC2-I9 요금 줄 기대값 변경
 - 지운 것: `turn-ledger.ts` · 기기 원장 저장(MC2-U24 원장 칸) · 하루 무료 · 자정 테스트(MC2-U1 ~ U7 · MC2-UI7 ~ UI9 · MC2-I5)
+
+## 적용 기록 ⟨2026-11-29 — 앱이 앞으로 오면 지갑을 다시 읽는다 (QA I2-1)⟩
+
+결정을 바꾸지 않는다 — 서버 · 요금 · 화면 변경 0. 호스트 신호 `contentSyncOpportunity`에 `app/foreground-wallet.ts`가 지갑을 한 번 다시 읽는다 — 서버 대화 출처가 서 있으면 그 출처의 `server.refreshWallet()`(`chat-remote-wallet.ts` `refresh` — 잔액 · 합산 체험 남은 수), 아직 없으면 `companion_get_wallet` 잔액만 머리 엽전 칩에 알린다(로그인이 없으면 요청 0건). 다른 기기에서 쓴 엽전 · 무료 메시지가 켜 둔 앱에 선다. 테스트: CP-U10 · FW-U1 · FW-U2 · FW-UI1.
+

@@ -82,6 +82,7 @@ test("LCR3. 다시 풀고도 모자라면 SO CLOSE! · 모자란 수 줄 · Try 
         verdict: "failed",
         results: ["correct", "incorrect", "incorrect", "incorrect"],
         review: { outcomes: ["missed", "missed", "missed"], remainingToPass: 1 },
+        passMark: { correct: 1, required: 2, total: 4 },
       })}
     />,
   );
@@ -90,7 +91,7 @@ test("LCR3. 다시 풀고도 모자라면 SO CLOSE! · 모자란 수 줄 · Try 
     "YOU FIXED 0 OF 3 MISTAKES",
   );
   expect(screen.getByTestId("lesson-complete-review-needed")).toHaveTextContent(
-    "You needed 1 more right.",
+    "To pass, you need 2 of 4 right. You got 1.",
   );
   expect(screen.getByTestId("lesson-complete-screen-retry")).toBeInTheDocument();
 });
@@ -136,10 +137,52 @@ test("LCR6. 다시 도전 결과의 낭독은 보이는 셋(판정 · 고친 수
         verdict: "failed",
         results: ["correct", "incorrect", "incorrect", "incorrect"],
         review: { outcomes: ["fixed", "missed", "missed"], remainingToPass: 1 },
+        passMark: { correct: 2, required: 3, total: 4 },
       })}
     />,
   );
   expect(announced).toEqual([
-    "Lesson not passed. Fixed 1 of 3 mistakes. You needed 1 more right. Try the lesson again \u2014 it\u2019ll feel easier now.",
+    "Lesson not passed. Fixed 1 of 3 mistakes. To pass, you need 3 of 4 right. You got 2. Try the lesson again \u2014 it\u2019ll feel easier now.",
   ]);
+});
+
+test("LCR7. 다시 풀고도 하나보다 더 모자라면 SO CLOSE!가 아니라 LESSON FAILED다(QA F8-2)", () => {
+  render(
+    <LessonCompleteScreen
+      {...fixture({
+        verdict: "failed",
+        results: ["correct", "incorrect", "incorrect", "incorrect", "incorrect"],
+        review: { outcomes: ["missed", "missed", "missed", "missed"], remainingToPass: 2 },
+        passMark: { correct: 1, required: 3, total: 5 },
+      })}
+    />,
+  );
+  expect(screen.getByTestId("lesson-complete-screen-title")).toHaveTextContent("LESSON FAILED");
+});
+
+test("LCR8. 고친 수 줄과 기준 줄의 수가 한 기준으로 맞는다 — 8개 중 1개 고침 · 17문항 중 11개 필요 · 10개 맞힘(QA F4-3)", () => {
+  const results = [
+    ...Array.from({ length: 10 }, () => "correct" as const),
+    ...Array.from({ length: 7 }, () => "incorrect" as const),
+  ];
+  render(
+    <LessonCompleteScreen
+      {...fixture({
+        verdict: "failed",
+        results,
+        review: {
+          outcomes: ["fixed", ...Array.from({ length: 7 }, () => "missed" as const)],
+          remainingToPass: 1,
+        },
+        passMark: { correct: 10, required: 11, total: 17 },
+      })}
+    />,
+  );
+  expect(screen.getByTestId("lesson-complete-screen-subtitle")).toHaveTextContent(
+    "YOU FIXED 1 OF 8 MISTAKES",
+  );
+  expect(screen.getByTestId("lesson-complete-review-needed")).toHaveTextContent(
+    "To pass, you need 11 of 17 right. You got 10.",
+  );
+  expect(screen.queryByText(/You needed 1 more right/)).not.toBeInTheDocument();
 });

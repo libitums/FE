@@ -31,4 +31,6 @@ export type ChatServerControls = {
    * 마지막 메시지 시각이 마지막으로 맞춘 값과 다른 방만 `pullRoom`처럼 다시 읽습니다(푸시 없이 온 선톡 · 스토리 반응). 폴링은 없습니다.
    */
   readonly syncRooms: () => void;
+  /** 서버 지갑(잔액 · 체험 남은 수)을 한 번 다시 읽습니다 — 앱이 앞으로 옴(다른 기기에서 쓴 엽전 · 체험, QA I2-1). 없으면 옛 대역. */
+  readonly refreshWallet?: () => void;
 };

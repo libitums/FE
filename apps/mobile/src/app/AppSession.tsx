@@ -27,6 +27,7 @@ import type { AppSessionContent } from "./episode-content";
 import { shellHeaderTop } from "./full-bleed-screens";
 import { appHeaderVisibleOn, shellInsetsOf } from "./shell-edges";
 import { renderAppContent } from "./render-app-content";
+import { withHeaderCoinCount } from "./header-coin-wiring"; // 화면 엽전 = 머리 칩(QA F2-2)
 import { screenWiring } from "./screen-wiring";
 import { useMessengerWalletSync } from "./use-messenger-wallet-sync";
 import { useSurfaceSessions } from "./use-surface-sessions";
@@ -243,7 +244,7 @@ export function AppSession({
         insets={shellInsets}
         paddingBottom={bottomLayout.shellPaddingBottom}
         contentHidden={shop.request !== null || moreOpen}
-        content={renderAppContent(screenNow, wiring)}
+        content={renderAppContent(screenNow, withHeaderCoinCount(wiring, notices.coinCount))}
         // 탭 루트에서는 전역 머리가 콘텐츠 위에 겹칩니다.
         header={
           showsNavigator && appHeaderVisibleOn(screenNow) ? (
