@@ -42,8 +42,10 @@ export const pushCampaignConfig: CampaignConfig = {
 /** 설정의 모든 문구 — 「문구 열쇠:자리:번호」 이름과 함께(언어 검증 테스트용). 열쇠는 세그먼트(튜토리얼) 또는 단계. */
 export function allCampaignCopy(config: CampaignConfig): [string, Copy][] {
   const out: [string, Copy][] = [["last", config.lastCopy]];
-  for (const [key, copy] of Object.entries(config.copy))
+  for (const [key, copy] of Object.entries(config.copy)) {
+    if (copy === undefined) continue;
     for (const kind of ["noon", "evening", "winback"] as const)
-      copy?.[kind].forEach((entry, index) => out.push([`${key}:${kind}:${index}`, entry]));
+      copy[kind].forEach((entry, index) => out.push([`${key}:${kind}:${index}`, entry]));
+  }
   return out;
 }
