@@ -12,6 +12,7 @@ import {
   id,
   insets,
   maybe,
+  never,
   sessionAfter,
   settle,
   startedActions,
@@ -64,6 +65,7 @@ test("MV-UI1 확신이 낮으면 받아 적은 글을 확인 상자에 보이고
     },
   });
   const { onSend } = mount(talking, voice);
+  await settle();
   await speakOnce();
   expect(onSend).not.toHaveBeenCalled();
   expect(id("roleplay-mission-heard-check")).toHaveTextContent("Did I hear that right?");
@@ -86,6 +88,7 @@ test("MV-UI2 한국어로 들리지 않으면 다른 안내 — Try again을 누
     },
   });
   mount(talking, voice);
+  await settle();
   await speakOnce();
   expect(id("roleplay-mission-heard-check")).toHaveTextContent(
     "That didn't sound like Korean. Try again?",
@@ -111,12 +114,14 @@ test("MV-UI3 실패 안내 — 0.4초 미만 · 빈 결과 · 서버 몰림 · �
   ];
   for (const { voice, note } of cases) {
     const { onSend } = mount(talking, voice);
+    await settle();
     await speakOnce();
     expect(id("roleplay-mission-composer-note")).toHaveTextContent(note);
     expect(onSend).not.toHaveBeenCalled();
     cleanup();
   }
   mount(talking, voicePorts({ device: { mic: "denied" } }));
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(id("roleplay-mission-composer-note")).toHaveTextContent(
@@ -130,6 +135,7 @@ test("MV-UI4 30초 상한에 닿으면 저절로 받아 적고 상한 안내가 
     source: { heard: [fakeHeard("네", false, "too_short")] },
   });
   mount(talking, voice);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   voice.device.hitLimit();
@@ -140,6 +146,7 @@ test("MV-UI4 30초 상한에 닿으면 저절로 받아 적고 상한 안내가 
     source: { heard: [{ kind: "failed", error: "speech_unavailable" }] },
   });
   mount(talking, failing);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   failing.device.hitLimit();
@@ -149,25 +156,34 @@ test("MV-UI4 30초 상한에 닿으면 저절로 받아 적고 상한 안내가 
   );
 });
 
-test("MV-UI5 진입 대사를 자동 재생하고, 다시 듣기 · 마이크를 누르면 재생을 멈춘다", async () => {
-  const voice = voicePorts();
+test("MV-UI5 진입 대사를 자동 재생하고, 재생 중에는 마이크가 잠긴다 — 다시 듣기를 누르면 멈추고(마이크 풀림) 다시 누르면 처음부터", async () => {
+  const voice = voicePorts({ device: { schedule: never } });
   mount(talking, voice);
   await settle();
   const opening = MISSION_FIXTURE_IDS.opening;
   expect(voice.device.played).toEqual([`fake://tts/${opening}`]);
   const replay = id("roleplay-mission-subtitle-replay");
-  expect(replay).toHaveAttribute("accessibility-label", "Play again");
   expect(replay).toHaveAttribute("data-play", "playing");
-  const stopsBefore = voice.device.stops();
+  expect(replay).toHaveAttribute("accessibility-label", "Stop");
+  // 상대가 말하는 동안 마이크는 잠깁니다(사용자 결정 2026-11-30 — 전에는 마이크가 재생을 끊었음).
+  expect(id("roleplay-mission-mic")).toHaveAttribute("data-enabled", "false");
   fireEvent.tap(id("roleplay-mission-mic"), {});
+  await settle();
+  expect(voice.device.recording()).toBe(false);
+  const stopsBefore = voice.device.stops();
+  fireEvent.tap(id("roleplay-mission-subtitle-replay"), {});
   expect(voice.device.stops()).toBeGreaterThan(stopsBefore);
   await settle();
   expect(id("roleplay-mission-subtitle-replay")).toHaveAttribute("data-play", "idle");
-  fireEvent.tap(id("roleplay-mission-mic"), {});
-  await settle();
+  expect(id("roleplay-mission-subtitle-replay")).toHaveAttribute(
+    "accessibility-label",
+    "Play again",
+  );
+  expect(id("roleplay-mission-mic")).toHaveAttribute("data-enabled", "true");
   fireEvent.tap(id("roleplay-mission-subtitle-replay"), {});
   await settle();
   expect(voice.device.played).toEqual([`fake://tts/${opening}`, `fake://tts/${opening}`]);
+  expect(id("roleplay-mission-mic")).toHaveAttribute("data-enabled", "false");
 });
 
 test("MV-UI6 상대역 답은 한 번만 자동 재생하고, 합성이 실패하면 글자만 남는다", async () => {
@@ -192,7 +208,7 @@ test("MV-UI6 상대역 답은 한 번만 자동 재생하고, 합성이 실패�
 });
 
 test("MV-UI7 힌트 예문 듣기 — 힌트 번호로 합성해 재생한다, 번호가 없으면 듣기 단추가 없다", async () => {
-  const voice = voicePorts();
+  const voice = voicePorts({ device: { schedule: never } });
   mount(
     sessionAfter([
       ...startedActions,
@@ -237,6 +253,7 @@ test("MV-UI7 힌트 예문 듣기 — 힌트 번호로 합성해 재생한다, �
 test("MV-UI8 그만두기 확인을 띄우면 녹음을 버린다(보내지 않음)", async () => {
   const voice = voicePorts();
   const { onSend } = mount(talking, voice);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(voice.device.recording()).toBe(true);

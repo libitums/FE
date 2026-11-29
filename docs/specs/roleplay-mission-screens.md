@@ -216,3 +216,18 @@ main의 대본형 화면 코드는 고치지 않았다 — 가져다 쓰기만 �
 - **목록 카드 안 L1**: 미션 카드에 주황 테 · 아래 띠 · 왼쪽 위 「MISSION」 배지(과녁), 둘째 줄 「n goals · Best n」(기록이 없으면 「n Yeopjeon」 · 오늘 무료면 「Free today」), Report ready는 초록 알약. 미션이 켜졌을 때만 대본형 둘째 줄이 「Script · n lines」(문서 아이콘) — 꺼진 release는 지금 「Roleplay · n lines」 그대로. 테스트 id `roleplay-list-item-decor-mission-<id>`.
 - **시안과 다른 점**: 남은 턴 알약은 성공 뒤에도 글이 「n turns」뿐(「· Mission success」는 낭독에만 — 390 폭에서 기록 단추를 밀어냄), Finish 알약은 둘째 줄 오른쪽, 자동 재생 토글은 시트 제목 줄이 아니라 그 아래 줄, 목표 시트의 「Turn n」 없음, 힌트 카드의 Close hint는 #705 그대로 짙은 면.
 - **확인**: unit `mission-scene` MS-U1 ~ U7 / ui `MissionTalkScene.ui` MSC-UI1 ~ UI8 · `RoleplayCard.mission.ui` RCM-UI1 ~ UI4 · `MissionTalkScreen.ui` · `MissionTalkVoice.ui` · `MissionTalkMic.ui`(개정) / integration `App.roleplay-mission` MI1 · MI2 · MI8(개정).
+
+## 14. v6 — 차례 띠 · 상대 차례의 마이크 잠금(사용자 결정 2026-11-30, 시안 XW61d8PfLpYhUaDQ4XnUeV 안 C, ADR-0193 D18)
+
+| 자리 | 구성 | 주요 test id |
+|---|---|---|
+| 차례 띠 | 단추 줄 바로 위 짙은 띠(높이 40). 왼쪽 상태 — 내 차례 주황 점 + 「Your turn」(남은 1이면 「Your last turn」), 상대 말 재생 중 주황 물결 막대 넷 + 「{name} is talking…」(낭독은 말줄임표 없이), 답 기다림 흰 점 셋 + 옅은 글 「{name} is thinking…」. 오른쪽 「{n} left」(낭독 「{n} turns left」) + 칸 막대(칸 = 턴 상한, 찬 칸 = 남은 턴, 상한 ≤ 10일 때만). 남은 1이면 테 · 칸 · 수가 경고 색. 판이 닫히면 띠 없음(끝 알약 그대로) | `-turn-band`(`data-speaker` mine/talking/thinking · `data-last` · `data-motion`) · `-turn-band-text` · `-turn-band-count` · `-turn-band-cells`(`data-total` · `data-filled`) · `-turn-band-wave` |
+| 마이크 | 내 차례면 고리가 진해지고 빛(번지는 고리 3회, 줄인 동작이면 없음). 상대 차례(말하는 중 · 생각하는 중)면 회색 면으로 잠김, Type도 잠김. Hint는 그대로. 낭독 「Speak, {n} turns left」 · 「Speak, last turn」 | `-mic`(`data-enabled` · `data-glow`) · `-mic-pulse` |
+| 자막 상자 | 상대 차례면 주황 테 + 옅은 빛. 다시 듣기는 재생 중이면 멈춤(낭독 「Stop」) — 멈추면 마이크가 풀림 | `-subtitle`(`data-speaking`) · `-subtitle-replay` |
+| HUD | 턴 알약을 걷었다(남은 턴은 띠, 성공 표시는 목표 점 · 성공 카드 · Finish) | `-turns-left` 없음 |
+
+- **잠금 규칙**: 상대 말(메시지 자리)을 합성 · 재생하는 중이거나 자동 재생을 걸기 직전 · 답 기다림 → 잠김. 재생 끝 · 사용자가 멈춤 · 자동 재생 끔(답이 도착한 순간) → 풀림. 힌트 · 목표 시트 · 다시 듣기 · 끝내기는 잠그지 않는다.
+- **낭독**: 내 차례로 바뀔 때 한 번(상대 말 낭독 뒤) — 「Your turn. {n} turns left.」 · 「Your turn. Last turn.」.
+- **문구**: `useMissionCopy().turn`(`ui-copy-roleplay-mission-turn.ts`, 8개 언어 — 영어 정본, 나머지 번역 초안). 「{n} turns left」 · 「Out of turns」는 기존 `turnsLeft` · `ended.turn_limit`.
+- **시안과 다른 점**: 경고 색은 시안 #FFB020이 아니라 토큰 `feedback-warning`(#FFC500). 답 기다리는 동안 Hint는 시안처럼 흐려지지 않고 열려 있다(사용자 결정). 남은 수는 보내는 순간이 아니라 서버가 턴을 센 뒤(`mission` 이벤트) 준다. 물결은 높이 대신 투명도로 움직인다(모션 토큰 · scale 리터럴 금지). 마이크 번지는 고리는 크기 대신 투명도로 3회.
+- **확인**: unit `mission-turn-band` MTB-U1 ~ U11 / ui `MissionTurnBand.ui` MTB-UI1 ~ UI10 · `MissionTalkVoice.ui` MV-UI5(개정 — 마이크가 재생을 끊지 않음) · `MissionTalkScreen.ui` · `MissionTalkScene.ui` · `MissionTalkMic.ui` · `RoleplayMissionFlow.end-hold.ui`(개정) / integration `App.roleplay-mission` MI2(개정) · MI10.

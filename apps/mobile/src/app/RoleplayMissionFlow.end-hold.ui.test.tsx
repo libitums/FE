@@ -14,7 +14,7 @@ import {
 import { MISSION_END_HOLD_MS } from "../screens/roleplay-mission/use-mission-session";
 import { RoleplayMissionFlow } from "./RoleplayMissionFlow";
 
-// `ui` 계층(MEH-UI1): 턴으로 닫힌 판의 마무리(QA 7) — 마지막 목표가 체크되고 상대역 마무리 대사 · 끝 줄(위 띠 · 로그)이 보인 채
+// `ui` 계층(MEH-UI1): 턴으로 닫힌 판의 마무리(QA 7) — 마지막 목표가 체크되고 상대역 마무리 대사 · 끝 줄(상태 알약 · 로그)이 보인 채
 // 잠깐 머문 뒤 채점 → 리포트로 넘어갑니다(전에는 곧장 넘어가 끝 줄이 보이지 않았습니다).
 
 afterEach(() => {
@@ -49,7 +49,7 @@ test("MEH-UI1 모든 목표로 닫히면 「Mission complete!」 · 마무리 �
     await settle();
   }
   expect(id("roleplay-mission-talk")).toHaveAttribute("data-phase", "ended");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("Mission complete!");
+  expect(maybe("roleplay-mission-turn-band")).not.toBeInTheDocument();
   expect(id("roleplay-mission-status")).toHaveTextContent("Mission complete!");
   expect(id("roleplay-mission-goal-dot-price")).toHaveAttribute("data-done", "true");
   expect(id("roleplay-mission-subtitle")).toHaveTextContent("나오면 불러 드릴게요");

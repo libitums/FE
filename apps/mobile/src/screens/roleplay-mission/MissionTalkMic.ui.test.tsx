@@ -59,6 +59,7 @@ test("MM-UI1 묻지 않은 권한이면 처음 마이크를 누를 때 사전 �
   const speech = host({ microphone: "not-determined", onAsk: "granted" });
   const voice = voicePorts();
   mount(voice);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(sheet()).toHaveAttribute("data-sheet", "prime");
@@ -79,6 +80,7 @@ test("MM-UI2 사전 안내의 Not now는 시트만 닫는다 — 글 입력은 �
   host({ microphone: "not-determined" });
   const voice = voicePorts();
   mount(voice);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   tapSheet("not-now");
@@ -95,6 +97,7 @@ test("MM-UI3 거부면 거부 시트(Open Settings) · 안내 — Continue witho
   const speech = host({ microphone: "denied" });
   const voice = voicePorts();
   mount(voice);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(sheet()).toHaveAttribute("data-sheet", "denied");
@@ -122,6 +125,7 @@ test("MM-UI3b 거부 시트가 거부한 권한을 가른다 — 마이크 · �
   for (const entry of cases) {
     host({ microphone: entry.microphone, speechRecognition: entry.speechRecognition });
     mount();
+    await settle();
     fireEvent.tap(id("roleplay-mission-mic"), {});
     await settle();
     expect(sheet()).toHaveAttribute("data-sheet", "denied");
@@ -133,6 +137,7 @@ test("MM-UI3b 거부 시트가 거부한 권한을 가른다 — 마이크 · �
 
 test("MM-UI4 녹음 장치가 권한 거부로 시작하지 못해도 같은 거부 시트가 선다", async () => {
   mount(voicePorts({ device: { mic: "denied" } }));
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(sheet()).toHaveAttribute("data-sheet", "denied");
@@ -146,6 +151,7 @@ test("MM-UI5 녹음 뒤 기기 쪽 실패는 ADR-0206 문구 · 마이크가 「
     device: { ...voice.device, stopRecording: () => Promise.resolve(null) },
   };
   mount(failing);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
@@ -156,13 +162,14 @@ test("MM-UI5 녹음 뒤 기기 쪽 실패는 ADR-0206 문구 · 마이크가 「
   expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Try again");
   cleanup();
   mount(voicePorts({ device: { mic: "unavailable" } }));
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(id("roleplay-mission-composer-note")).toHaveTextContent(
     "Speaking isn't available right now. You can type instead.",
   );
   expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-traits", "disabled");
-  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Speak");
+  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Speak, 10 turns left");
 });
 
 test("MM-UI6 한 번에 한 목소리 — 녹음 중에는 다시 듣기가 재생하지 않고, 앱이 뒤로 가면 녹음을 버리고 재생을 멈춘다", async () => {
@@ -184,5 +191,5 @@ test("MM-UI6 한 번에 한 목소리 — 녹음 중에는 다시 듣기가 재�
   expect(voice.device.recording()).toBe(false);
   expect(voice.device.stops()).toBeGreaterThan(stops);
   expect(id("roleplay-mission-mic")).toHaveAttribute("data-listening", "false");
-  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Speak");
+  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Speak, 10 turns left");
 });

@@ -5,6 +5,7 @@ import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { roleplayMissionEn, type RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
 import { missionExtraId, missionExtraVi } from "./ui-copy-roleplay-mission-extra-more";
 import { missionSceneId, missionSceneVi } from "./ui-copy-roleplay-mission-scene";
+import { missionTurnId, missionTurnVi } from "./ui-copy-roleplay-mission-turn";
 
 export const roleplayMissionId: RoleplayMissionCopy = {
   ...roleplayMissionEn,
@@ -79,6 +80,7 @@ export const roleplayMissionId: RoleplayMissionCopy = {
   loadFailed: missionLoadCopy.id,
   extra: missionExtraId,
   scene: missionSceneId,
+  turn: missionTurnId,
 };
 
 export const roleplayMissionVi: RoleplayMissionCopy = {
@@ -154,4 +156,5 @@ export const roleplayMissionVi: RoleplayMissionCopy = {
   loadFailed: missionLoadCopy.vi,
   extra: missionExtraVi,
   scene: missionSceneVi,
+  turn: missionTurnVi,
 };

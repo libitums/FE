@@ -6,6 +6,7 @@ import volume from "@libitums/icons/lynx/volume";
 import { color } from "@libitums/design-tokens";
 
 import { announce } from "../../lib/accessibility";
+import { useUiCopy } from "../../lib/ui-copy";
 import { useMissionCopy } from "../../lib/ui-copy-roleplay-mission-tables";
 import { sceneReplayLineOf } from "./mission-scene";
 import { missionTestIds as ids } from "./mission-test-ids";
@@ -13,6 +14,7 @@ import type { MissionPlayback } from "./mission-voice.contract";
 import type { MissionLine } from "./roleplay-mission.contract";
 
 import "./roleplay-mission-scene.css";
+import "./roleplay-mission-turn.css";
 
 export type MissionSubtitleProps = {
   readonly name: string;
@@ -27,6 +29,8 @@ export type MissionSubtitleProps = {
   readonly compact: boolean;
   /** 녹음 중 — 질문을 보며 답하도록 흐리게 남깁니다. */
   readonly dim: boolean;
+  /** 상대 차례(말하는 중 · 생각하는 중) — 상자 테를 주황으로 강조합니다(차례 띠, 시안 C). */
+  readonly speaking: boolean;
   readonly onReplay: (messageId: string) => void;
 };
 
@@ -42,12 +46,16 @@ export function MissionSubtitle({
   playback,
   compact,
   dim,
+  speaking,
   onReplay,
 }: MissionSubtitleProps): ReactNode {
   const copy = useMissionCopy();
+  const ui = useUiCopy();
   const replay = sceneReplayLineOf(theirs);
   const messageId = replay?.messageId ?? null;
   const playing = messageId !== null && playback.key === messageId && playback.status === "playing";
+  // 합성 중 · 재생 중이면 다시 듣기 단추가 멈춤을 맡습니다(멈추면 마이크가 풀림, 사용자 결정 2026-11-30).
+  const sounding = messageId !== null && playback.key === messageId && playback.status !== "idle";
   const shown =
     streaming.length > 0
       ? streaming.map((ko, index) => ({ id: `streaming-${String(index)}`, ko, translation: null }))
@@ -60,8 +68,9 @@ export function MissionSubtitle({
 
   return (
     <view
-      className={`mission-subtitle${dim ? " mission-subtitle-dim" : ""}`}
+      className={`mission-subtitle${dim ? " mission-subtitle-dim" : ""}${speaking ? " mission-subtitle-speaking" : ""}`}
       data-testid={ids.subtitle}
+      data-speaking={speaking ? "true" : "false"}
       data-compact={compact ? "true" : "false"}
     >
       <view className="mission-subtitle-name">
@@ -113,7 +122,7 @@ export function MissionSubtitle({
               data-play={playback.key === messageId ? playback.status : "idle"}
               accessibility-element={true}
               accessibility-traits="button"
-              accessibility-label={copy.extra.voice.replay}
+              accessibility-label={sounding ? ui.roleplayStory.stop : copy.extra.voice.replay}
               bindtap={() => onReplay(messageId)}
             >
               <svg

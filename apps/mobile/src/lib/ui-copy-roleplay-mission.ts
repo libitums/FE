@@ -10,6 +10,7 @@ import {
 import { n } from "./ui-copy-en-plural";
 import { missionExtraEn, type MissionExtraCopy } from "./ui-copy-roleplay-mission-extra";
 import { missionSceneEn, type MissionSceneCopy } from "./ui-copy-roleplay-mission-scene";
+import { missionTurnEn, type MissionTurnCopy } from "./ui-copy-roleplay-mission-turn";
 
 export type { MissionExtraCopy };
 
@@ -84,6 +85,8 @@ export type RoleplayMissionCopy = RoleplayMissionListCopy & {
   readonly extra: MissionExtraCopy;
   /** 2026-11-29 대화 화면 안 A(장면 몰입형 · 말하기 우선) — 마이크 중심 단추 줄 · HUD · 목표 토스트 · 대화 기록 시트. */
   readonly scene: MissionSceneCopy;
+  /** 2026-11-30 차례 띠(시안 C) — 내 차례 · 상대가 말하는/생각하는 중 · 남은 수 · 마지막 턴 · 낭독. */
+  readonly turn: MissionTurnCopy;
 };
 
 export const roleplayMissionEn: RoleplayMissionCopy = {
@@ -158,4 +161,5 @@ export const roleplayMissionEn: RoleplayMissionCopy = {
   loadFailed: missionLoadCopy.en,
   extra: missionExtraEn,
   scene: missionSceneEn,
+  turn: missionTurnEn,
 };

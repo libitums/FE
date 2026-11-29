@@ -8,7 +8,7 @@ import { useMissionCopy } from "../../lib/ui-copy-roleplay-mission-tables";
 import { useScreenBack } from "../../lib/use-back-handler";
 import { missionMicMode, missionMicUsable } from "./mission-mic";
 import { coverSceneArtOf, sceneLinesOf } from "./mission-scene";
-import { canAskHint, canFinishMission, canSendMission } from "./mission-session";
+import { canAskHint, canFinishMission } from "./mission-session";
 import { missionTestIds as ids } from "./mission-test-ids";
 import { MissionComposer } from "./MissionComposer";
 import { MissionFeedbackCard } from "./MissionFeedbackCard";
@@ -25,9 +25,11 @@ import { MissionLogSheet } from "./MissionSheets";
 import { MissionSubtitle } from "./MissionSubtitle";
 import { MissionHintCard, MissionSuccessCard } from "./MissionTalkCards";
 import type { MissionTalkScreenProps } from "./roleplay-mission.contract";
-import { useMissionAutoPlay } from "./use-mission-autoplay";
+import { toggleMissionReplay, useMissionAutoPlay } from "./use-mission-autoplay";
 import { useMissionMic } from "./use-mission-mic";
-import { missionVoiceNote } from "./mission-voice-note";
+import { useMissionTurn } from "./use-mission-turn";
+import { MissionTurnBand } from "./MissionTurnBand";
+import { missionHeardCheck, missionVoiceNote } from "./mission-voice-note";
 import { MissionQuitDialog } from "./MissionQuitDialog";
 import { useGoalToast } from "./use-goal-toast";
 
@@ -62,11 +64,13 @@ export function MissionTalkScreen({
   const [heard, setHeard] = useState<string | null>(null);
   const [typing, setTyping] = useState<Typing | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const enabled = canSendMission(state);
   const mic = useMissionMic(ports, state.conversationId);
   const { voice } = mic;
   const toast = useGoalToast(state.goals, mission);
   const autoPlay = useMissionAutoPlay(voice, state.lines);
+  // 차례 띠 · 마이크 잠금(시안 C, 2026-11-30) — 상대가 말하는/생각하는 동안 마이크 · 글 보내기는 잠깁니다.
+  const turn = useMissionTurn(state, voice.state.playback, autoPlay.pending, mission);
+  const { enabled } = turn;
   const { theirs, mine } = sceneLinesOf(state.lines);
 
   const openTyping = (text: string, viaVoice: boolean) =>
@@ -105,17 +109,11 @@ export function MissionTalkScreen({
   }, [mine?.id]);
 
   const name = state.counterpartLabel || card.item.counterpartLabel;
-  const replay = (messageId: string) =>
-    voice.play(messageId, { kind: "message", message_id: messageId });
+  const replay = (messageId: string) => toggleMissionReplay(voice, messageId);
   const canFinish = canFinishMission(state);
   const endedLabel = state.endReason === null ? null : mission.ended[state.endReason];
   const grading = state.phase === "grading";
-  const check =
-    heard === null || voice.state.check === null || voice.state.rec !== "idle"
-      ? null
-      : voice.state.check === "notKorean"
-        ? mission.extra.voice.heardNotKorean
-        : mission.extra.voice.heardCheck;
+  const check = missionHeardCheck(heard, voice.state, mission);
   // 떠 있는 카드는 한 번에 하나 — 힌트 > 펼친 교정 > 성공(작은 화면에서 장면이 가려지지 않게, QA 15).
   const feedback = feedbackOpen && mine !== null && !mine.failed ? mine.correction : null;
   const successShown =
@@ -140,12 +138,10 @@ export function MissionTalkScreen({
       >
         <MissionHud
           goals={state.goals}
-          turnsLeft={state.turnsLeft}
-          success={state.requiredDone}
           endedLabel={endedLabel}
           logLines={state.lines.length}
           onFinish={canFinish && state.successPrompt === "dismissed" ? onFinish : null}
-          finishEnabled={enabled}
+          finishEnabled={canFinish}
           onQuit={askQuit}
           onLog={() => setSheet("log")}
           onGoals={() => setSheet("goals")}
@@ -169,6 +165,7 @@ export function MissionTalkScreen({
           playback={voice.state.playback}
           compact={floating || check !== null || typing !== null}
           dim={voice.state.rec === "recording"}
+          speaking={turn.theirTurn}
           onReplay={replay}
         />
         {endedLabel === null || grading ? null : (
@@ -203,9 +200,16 @@ export function MissionTalkScreen({
         {successShown ? (
           <MissionSuccessCard canFinish={canFinish} onKeepGoing={onKeepGoing} onFinish={onFinish} />
         ) : null}
+        {turn.band === null ? null : (
+          <MissionTurnBand band={turn.band} name={name} reducedMotion={turn.reducedMotion} />
+        )}
         {typing === null ? (
           <MissionMicBar
             enabled={enabled}
+            locked={turn.theirTurn}
+            glow={turn.band?.speaker === "mine"}
+            reducedMotion={turn.reducedMotion}
+            turnsSpoken={turn.turnsSpoken}
             micMode={missionMicMode(voice.state)}
             transcribing={voice.state.rec === "transcribing"}
             micUsable={missionMicUsable(voice.state)}

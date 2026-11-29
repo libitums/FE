@@ -136,6 +136,7 @@ test("MSC-UI3 받아 적은 글의 Edit — 글로 쓰기 모드를 그 글로 �
     source: { heard: [fakeHeard("가지고 가요", false, "low_confidence")] },
   });
   const { onSend } = mount(talking, { voice });
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
@@ -152,6 +153,7 @@ test("MSC-UI3 받아 적은 글의 Edit — 글로 쓰기 모드를 그 글로 �
 
 test("MSC-UI4 녹음 중에는 Hint · Type이 잠기고, 마이크 위에 녹음 시간 · 아래 Tap to stop", async () => {
   mount(talking);
+  await settle();
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(id("roleplay-mission-hint-button")).toHaveAttribute("data-enabled", "false");
@@ -181,7 +183,7 @@ test("MSC-UI5 장면 그림 — 캐릭터 컷이 있으면 그 그림을 크롭�
   expect(id("roleplay-mission-scene-art").querySelector("image")).toBeNull();
 });
 
-test("MSC-UI6 턴 소진 — 자막 아래 「Out of turns」 알약 · HUD도 같은 글, 채점 중이면 가운데 상자", () => {
+test("MSC-UI6 턴 소진 — 자막 아래 「Out of turns」 알약(HUD 턴 알약 · 차례 띠는 없음), 채점 중이면 가운데 상자", async () => {
   const ended: MissionSessionState = {
     ...talking,
     phase: "ended",
@@ -189,8 +191,10 @@ test("MSC-UI6 턴 소진 — 자막 아래 「Out of turns」 알약 · HUD도 �
     turnsLeft: 0,
   };
   mount(ended);
+  await settle();
   expect(id("roleplay-mission-status")).toHaveTextContent("Out of turns");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("Out of turns");
+  expect(maybe("roleplay-mission-turns-left")).not.toBeInTheDocument();
+  expect(maybe("roleplay-mission-turn-band")).not.toBeInTheDocument();
   expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-traits", "disabled");
   cleanup();
   mount({ ...ended, phase: "grading" });

@@ -61,7 +61,13 @@ async function flush(): Promise<void> {
   }
 }
 
-async function boot(mission: FakeMissionOptions | null): Promise<void> {
+/** 기기 재생 끝 — 기본은 다음 마이크로태스크(짧은 말). 실제 길이를 볼 때는 가짜 기기 기본값(1.2초 타이머)을 씁니다. */
+type PlaybackPace = "instant" | "timed";
+
+async function boot(
+  mission: FakeMissionOptions | null,
+  playback: PlaybackPace = "instant",
+): Promise<void> {
   setRoleplayMissionForTest(
     mission === null
       ? null
@@ -72,7 +78,9 @@ async function boot(mission: FakeMissionOptions | null): Promise<void> {
             list: testList,
             ...mission,
           }),
-          device: createFakeAudioDevice({ schedule: () => undefined }),
+          device: createFakeAudioDevice(
+            playback === "instant" ? { schedule: (task) => void Promise.resolve().then(task) } : {},
+          ),
         },
   );
   store.clear();
@@ -170,13 +178,13 @@ test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝
   await say("아이스 아메리카노 한 잔 주세요.");
   expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "true");
   expect(id("roleplay-mission-goal-toast")).toHaveTextContent("Order a drink");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns");
+  expect(id("roleplay-mission-turn-band-count")).toHaveTextContent("9 left");
   await say("가지고 가요.");
   fireEvent.tap(id("roleplay-mission-feedback-tag"), {});
   expect(id("roleplay-mission-better-card")).toHaveAttribute("data-kind", "better");
   await say("카드로 할게요.");
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveAttribute("data-success", "true");
+  expect(maybe("roleplay-mission-turns-left")).not.toBeInTheDocument();
   tapButton("roleplay-mission-success-finish");
   await flush();
   await flush();
@@ -275,4 +283,35 @@ test("[MI9] 채점 대기 판의 채점이 실패하면 실패 안내 → 다시
   await flush();
   await flush();
   expect(id("roleplay-mission-report-outcome")).toHaveTextContent("Mission complete");
+});
+
+test("[MI10] 차례 띠 — 상대 말을 재생하는 동안 마이크 · Type이 잠기고, 재생이 끝나면 「Your turn」으로 풀린다(답을 기다리는 동안은 thinking)", async () => {
+  await boot({}, "timed");
+  await openAndStart();
+  expect(id("roleplay-mission-turn-band")).toHaveAttribute("data-speaker", "talking");
+  expect(id("roleplay-mission-turn-band-text")).toHaveTextContent("카페 직원 is talking…");
+  expect(id("roleplay-mission-mic")).toHaveAttribute("data-enabled", "false");
+  expect(id("roleplay-mission-type-button")).toHaveAttribute("data-enabled", "false");
+  expect(id("roleplay-mission-hint-button")).toHaveAttribute("data-enabled", "true");
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1200);
+  });
+  await flush();
+  expect(id("roleplay-mission-turn-band")).toHaveAttribute("data-speaker", "mine");
+  expect(id("roleplay-mission-turn-band-text")).toHaveTextContent("Your turn");
+  expect(id("roleplay-mission-turn-band-count")).toHaveTextContent("10 left");
+  expect(id("roleplay-mission-mic")).toHaveAttribute("data-enabled", "true");
+  fireEvent.tap(id("roleplay-mission-type-button"), {});
+  typeInto("roleplay-mission-input", "아이스 아메리카노 한 잔 주세요.");
+  fireEvent.tap(id("roleplay-mission-send"), {});
+  expect(id("roleplay-mission-turn-band")).toHaveAttribute("data-speaker", "thinking");
+  await flush();
+  await flush();
+  expect(id("roleplay-mission-turn-band")).toHaveAttribute("data-speaker", "talking");
+  expect(id("roleplay-mission-turn-band-count")).toHaveTextContent("9 left");
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1200);
+  });
+  await flush();
+  expect(id("roleplay-mission-turn-band")).toHaveAttribute("data-speaker", "mine");
 });

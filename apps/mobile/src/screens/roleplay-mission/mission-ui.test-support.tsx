@@ -70,13 +70,22 @@ export const tapDialogAction = (actionId: string) => tapButton(`ui-lynx-dialog-a
 
 const now = (task: () => void) => task();
 
-/** 대화 화면의 음성 포트 — 가짜 출처의 받아 적기 · 합성과 가짜 기기(모두 즉시 실행). */
+/** 기기의 재생 끝 알림을 다음 마이크로태스크로 — 상대 말 재생은 `settle()` 한 번이면 끝납니다(차례 띠의 마이크 잠금이 풀림). */
+const nextTick = (task: () => void) => void Promise.resolve().then(task);
+
+/** 가짜 기기 일정 — 녹음 눈금 · 재생 끝을 보내지 않습니다(재생 중인 채로 두고 볼 때). */
+export const never = (): void => undefined;
+
+/**
+ * 대화 화면의 음성 포트 — 가짜 출처의 받아 적기 · 합성(즉시)과 가짜 기기. 기기의 재생 끝은 기본이 다음 마이크로태스크이고, 재생 중인
+ * 채로 보려면 `device: { schedule: never }`를 줍니다.
+ */
 export function voicePorts(
   options: { readonly source?: FakeMissionOptions; readonly device?: FakeAudioOptions } = {},
 ): MissionVoicePorts & { readonly device: FakeAudioDevice } {
   const source = createFakeMissionSource({ schedule: now, ...options.source });
   return {
-    device: createFakeAudioDevice({ schedule: () => undefined, ...options.device }),
+    device: createFakeAudioDevice({ schedule: nextTick, ...options.device }),
     transcribe: source.transcribe,
     speak: source.speak,
   };
