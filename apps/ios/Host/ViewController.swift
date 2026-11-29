@@ -74,6 +74,9 @@ final class ViewController: UIViewController {
       config.register(ExternalLinkModule.self)
       // 내 스토리 사진 — 고르기 · 찍기 · 줄이기 · 올리기(ADR-0199). 보관함은 PHPicker라 사진 권한을 묻지 않는다.
       config.register(StoryPhotoModule.self)
+      // 롤플레이 미션 음성 입력 녹음(16kHz mono WAV) · 올리기. 권한은 묻지 않는다 — 묻기는 SpeechRecognitionModule 흐름.
+      // 진행(`missionRecorderTick` · `missionRecorderLimit`)은 `ChatStreamEvents` 출구로 JS에 간다.
+      config.register(MissionRecorderModule.self)
       // 오류 수집에 로그인한 사용자의 내부 id 하나를 싣는다(ADR-0207 D3). DSN이 없어도 등록한다 — id만 잡고 보내지 않는다.
       config.register(CrashReportingModule.self)
       // Airbridge 이벤트 전달(ADR-0063). **설정이 있어 SDK가 시작된 빌드에서만** 등록한다 —

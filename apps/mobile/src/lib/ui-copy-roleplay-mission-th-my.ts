@@ -1,6 +1,7 @@
 // 롤플레이 미션 문구의 번역 초안(태국어 · 미얀마어, ADR-0158 개정 — 화면 문구를 번들에 싣는다) — 원어민 검수 필요.
 // 모양과 영어 정본은 `ui-copy-roleplay-mission.ts`입니다. 엽전은 「Yeopjeon」(ADR-0116).
 
+import { missionLoadCopy } from "./ui-copy-roleplay-mission-load";
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { missionExtraMy, missionExtraTh } from "./ui-copy-roleplay-mission-extra-more";
 import type { RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
@@ -73,6 +74,7 @@ export const roleplayMissionTh: RoleplayMissionCopy = {
     refunded: "เราคืนเงินที่คุณจ่ายสำหรับรอบนี้แล้ว",
     retryGrading: "ลองอีกครั้ง",
   },
+  loadFailed: missionLoadCopy.th,
   extra: missionExtraTh,
   scene: missionSceneTh,
 };
@@ -148,6 +150,7 @@ export const roleplayMissionMy: RoleplayMissionCopy = {
     refunded: "ဤအကြိမ်အတွက် ပေးထားသည်ကို ပြန်အမ်းပြီးပါပြီ။",
     retryGrading: "ထပ်စမ်းရန်",
   },
+  loadFailed: missionLoadCopy.my,
   extra: missionExtraMy,
   scene: missionSceneMy,
 };

@@ -6,7 +6,10 @@ import { vitestTestingLibraryPlugin } from "@lynx-js/react/testing-library/plugi
 export default defineConfig({
   plugins: [vitestTestingLibraryPlugin()],
   // 롤플레이 미션 코드의 빌드 상수(`lynx.config.ts`) — 테스트는 늘 미션 코드를 싣습니다.
-  define: { __ROLEPLAY_MISSION_IN_BUNDLE__: "true" },
+  define: {
+    __ROLEPLAY_MISSION_IN_BUNDLE__: "true",
+    __ROLEPLAY_MISSION_BUILD__: JSON.stringify("off"),
+  },
   resolve: {
     alias: {
       "@libitums/ui-lynx/overlay": fileURLToPath(
