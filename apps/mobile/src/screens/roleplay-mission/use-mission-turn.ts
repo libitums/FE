@@ -43,7 +43,8 @@ export function useMissionTurn(
     const line = missionTurnAnnouncement(previous.current, band, copy.turn);
     previous.current = band;
     if (line !== null) announce(line);
-  }, [speaker]);
+    // band는 렌더마다 새 객체라 값 칸만 의존성으로 둡니다 — 낭독은 차례가 바뀔 때만 나옵니다(missionTurnAnnouncement).
+  }, [speaker, band?.turnsLeft, band?.last, copy.turn]);
   return {
     band,
     enabled: canSpeakMission(state, talking),
