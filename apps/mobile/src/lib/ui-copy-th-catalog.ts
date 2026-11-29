@@ -182,8 +182,14 @@ export const catalogStoryFinalTh: CatalogStoryFinalCopy = {
   redo: "ทำใหม่",
   listen: "ฟัง",
   nextLetter: "ตัวถัดไป",
+  traceHint: {
+    stroke: "เส้นนั้นอยู่นอกตัวอักษร จึงถูกลบแล้ว",
+    cover: "เกือบแล้ว ลองเขียนตามให้ครบทุกส่วนของตัวอักษร",
+    stay: "เกือบแล้ว เขียนให้อยู่บนตัวอักษรนะ",
+    missed: "ไปต่อกันเลย ตัวนี้นับว่าไม่ผ่าน",
+  },
   letterLabel: (ordinal, total, state) =>
-    `ตัวที่ ${ordinal} จาก ${total}, ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "กำลังเขียน" : "ว่าง"}`,
+    `ตัวที่ ${ordinal} จาก ${total}, ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}, ไม่ผ่าน` : state.kind === "writing" ? "กำลังเขียน" : "ว่าง"}`,
   padLabel: (syllable) => `พื้นที่เขียน ลองเขียนตาม ${syllable}`,
 };
 

@@ -243,17 +243,18 @@
   line-height: var(--libitum-typography-body-m-line-height);
 }
 
-/* 음소거 · 스피커 · 끊기 — 전화다운 틀일 뿐 누르지 않아 흐리게 둡니다. */
+/* 앞 줄 · 멈춤 · 소리 끄기 · 끊기 — 누르는 단추입니다(QA I6-2). 켜진 상태는 흰 면입니다. */
 .story-call-controls {
   align-self: stretch;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  padding: 0 var(--libitum-spacing-32);
-  opacity: 0.55;
+  padding: 0 var(--libitum-spacing-16);
 }
 
+/* 넷이 한 줄에 서도록 칸 폭을 고정합니다 — 긴 이름(Activar sonido 등)은 칸 안에서 두 줄로 꺾입니다. */
 .story-call-control {
+  width: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -278,6 +279,10 @@
 
 .story-call-control-icon-end {
   transform: rotate(225deg);
+}
+
+.story-call-control-on {
+  background-color: var(--libitum-color-white);
 }
 
 .story-call-control-end {
