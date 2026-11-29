@@ -35,6 +35,8 @@ export const ticketsEn: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)} of ${String(total)} days`,
     hoursLeft: (hours) => (hours === 1 ? "1 hour left" : `${String(hours)} hours left`),
     hourProgress: (left, total) => `${String(left)} of ${String(total)} hours`,
+    minutesLeft: (minutes) => (minutes === 1 ? "1 minute left" : `${String(minutes)} minutes left`),
+    minuteProgress: (left, total) => `${String(left)} of ${String(total)} minutes`,
     activeMessage: "Start any lesson without a ticket.",
     endingMessage: "After that, lessons use tickets again.\nYou keep all your progress.",
     manage: "Manage subscription",

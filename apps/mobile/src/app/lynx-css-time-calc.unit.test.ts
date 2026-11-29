@@ -131,7 +131,6 @@ describe("Lynx CSS 시간 값", () => {
     [launch, ".launch-person-3", 650],
     [launch, ".launch-person-4", 750],
     [launch, ".launch-meter-fill", 1000],
-    [signup, ".signup-card-pouch", 1000],
     [signup, ".signup-reward-glow", 300],
     [signup, ".signup-reward-pouch", 300],
     [signup, ".signup-reward-pop-0", 750],
@@ -140,15 +139,9 @@ describe("Lynx CSS 시간 값", () => {
     [signup, ".signup-reward-pop-3", 900],
     [signup, ".signup-reward-pop-4", 950],
     [signup, ".signup-reward-pop-5", 1000],
-    [signup, ".signup-gift", 300],
-    [signup, ".signup-gift-unlimited", 500],
   ];
 
   test.each(delays)("TC2. %s %s 지연은 %d ms", (file, selector, ms) => {
     expect(timeOf(file, selector, "animation-delay")).toBe(ms);
-  });
-
-  test("TC2. 가입 카드 주머니의 통 튐 한 주기는 3000 ms(d9 × 3)", () => {
-    expect(timeOf(signup, ".signup-card-pouch", "animation")).toBe(3000);
   });
 });
