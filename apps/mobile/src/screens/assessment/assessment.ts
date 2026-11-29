@@ -22,7 +22,8 @@ export const assessmentPassCriterion: AssessmentPassCriterion = { minCorrectCoun
 // 전부 부수효과가 없습니다.
 
 // 정답 수가 기준 이상이면 passed입니다. 던지지 않습니다 — 빈 배열도 맞은 개수 0으로 판정됩니다.
-export { judgeAssessment } from "@libitums/episode-core/judge";
+// 카탈로그 통과 기준(60% 올림)도 같은 정본입니다 — 결과 화면의 통과 기준 한 줄(QA F1-15 · F4-3)이 씁니다.
+export { catalogPassCriterion, judgeAssessment } from "@libitums/episode-core/judge";
 
 // `Step ${ordinal} · Assessment` 형태입니다 — 구분자는 가운뎃점 양옆 공백입니다.
 export function assessmentScreenTitle(ordinal: number, copy: UiCopy): string {

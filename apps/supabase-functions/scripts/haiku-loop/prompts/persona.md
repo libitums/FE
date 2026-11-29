@@ -4,7 +4,7 @@
 당신의 목표는 이 사람이 실제로 보낼 법한 메시지를 보내 대화를 **정확히 {TURNS}턴** 이어 가는 것입니다. 평가용 기록이 되므로 연기를 깨지 마세요.
 
 ## 메시지 보내는 법
-작업 폴더 `/Users/komet/orca/FE/apps/supabase-functions` 에서 Bash로:
+작업 폴더 `{WORKDIR}` 에서 Bash로:
 ```
 scripts/haiku-loop/run turn say --conv {CONV} --text "보낼 말"
 ```

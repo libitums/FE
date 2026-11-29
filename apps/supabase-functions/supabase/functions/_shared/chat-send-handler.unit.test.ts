@@ -2259,3 +2259,79 @@ describe("친구 스토리 답장(ADR-0178 D5 · D6)", () => {
     }
   });
 });
+
+describe("학습자가 청한 말 단계(ADR-0218)", () => {
+  const adult = { ...okGate, ageBand: "adult", notices: [] };
+  const friend = { name: "차서연", kind: "friend", maxSpeechLevel: "casual" };
+  const stateWith = (request: string | null) =>
+    `@speech 네, 이제 존댓말로 할게요.\n@state {"intimacy_delta": 1, "topic": "말투", "user_wants_switch": false, "learned": null, "learned_how": null, "heavy": false, "speech_request": ${request === null ? "null" : `"${request}"`}}\n`;
+  const watch = (text: string) => {
+    const fake = fakeCompanionLlm();
+    const seen: { system: string[]; directive: (string | null)[]; feedback: unknown[] } = {
+      system: [],
+      directive: [],
+      feedback: [],
+    };
+    const llm: CompanionLlm = {
+      ...fake,
+      async *reply(request) {
+        seen.system.push(request.system);
+        seen.directive.push(request.directive ?? null);
+        yield text;
+      },
+      async feedback(request) {
+        seen.feedback.push(request.speechLevel);
+        return fake.feedback(request);
+      },
+    };
+    return { llm, seen };
+  };
+
+  test("CSP1. 고른 단계가 말투 줄 · 상기문 · 피드백 카드에 쓰이고, 로맨스 선은 친밀도 단계(반말 → kiss) 그대로", async () => {
+    const watched = watch(stateWith(null));
+    const { handler, settle } = setup({
+      llm: watched.llm,
+      gate: adult,
+      begin: { ...begun, speechLevel: "casual", speechPref: "polite", persona: friend },
+    });
+    await (await handler(post(body({ character_id: "seoyeon", text: "오늘 피곤해요" })))).text();
+    await settle();
+    const system = watched.seen.system[0] ?? "";
+    expect(system).toContain("- Speech level: Speak in polite 해요체");
+    expect(system).toContain("The learner chose this earlier in this chat");
+    expect(system).toContain("romance can grow when the learner leads it"); // kiss 선
+    expect(watched.seen.directive[0]).toContain("in polite 해요체 (the learner's choice)");
+    expect(watched.seen.feedback).toEqual(["polite"]);
+  });
+
+  test("CSP2. 상태 줄의 speech_request를 턴 마무리에 넘기고, 없으면 인자를 싣지 않는다", async () => {
+    const asked = setup({ llm: watch(stateWith("polite")).llm, gate: adult });
+    await (await asked.handler(post(body({ text: "존댓말로 해 주세요" })))).text();
+    await asked.settle();
+    expect(asked.finishArgs()).toMatchObject({ p_speech_request: "polite", p_intimacy_delta: 1 });
+
+    const plain = setup({ llm: watch(stateWith(null)).llm, gate: adult });
+    await (await plain.handler(post())).text();
+    await plain.settle();
+    expect(plain.finishArgs()).not.toHaveProperty("p_speech_request");
+  });
+
+  test("CSP3. 존댓말 고정 인물은 반말을 골랐어도 해요체이고 상기문이 고정을 말한다", async () => {
+    const watched = watch(stateWith(null));
+    const { handler, settle } = setup({
+      llm: watched.llm,
+      begin: {
+        ...begun,
+        speechLevel: "polite",
+        speechPref: "casual",
+        persona: { name: "덕수쌤", maxSpeechLevel: "polite" },
+      },
+    });
+    await (await handler(post())).text();
+    await settle();
+    expect(watched.seen.system[0]).toContain("This is fixed for you");
+    expect(watched.seen.directive[0]).toContain("polite 해요체 (fixed for you");
+    expect(watched.seen.directive[0]).not.toContain("switch now");
+    expect(watched.seen.feedback).toEqual(["polite"]);
+  });
+});

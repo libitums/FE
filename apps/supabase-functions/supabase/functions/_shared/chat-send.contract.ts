@@ -231,6 +231,8 @@ export type BegunTurn = {
   readonly conversationId: string;
   readonly userMessageId: string;
   readonly speechLevel: SpeechLevel;
+  /** 학습자가 고른 말 단계(`relationships.speech_pref`, ADR-0218 · 마이그레이션 20270129120000). 없으면 null · 옛 DB는 생략. */
+  readonly speechPref?: "polite" | "casual" | null;
   readonly persona: PersonaCard | null;
   readonly summary: string | null;
   readonly history: readonly {

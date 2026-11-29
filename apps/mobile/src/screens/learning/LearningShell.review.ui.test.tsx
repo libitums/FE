@@ -49,7 +49,7 @@ function renderShell(
 
 test("RS1. 다시 풀기가 아니면 헤더는 Lesson n / N 그대로이고 변형 표식이 없다", () => {
   renderShell({}, null);
-  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 1");
+  expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent("Question 1 / 1");
   expect(screen.getByTestId("learning-shell-session-layer")).not.toHaveAttribute("data-review");
   expect(screen.getByTestId("learning-shell-form")).toHaveTextContent("Word choice");
 });

@@ -1,7 +1,7 @@
 // 태국어 문구표 구획 — 요금제(ADR-0144) · 구독 고지 · 하나의 상점 · 구독 입구(ADR-0160).
 // 번역 초안 — 원어민 검수 필요(ADR-0158 개정).
 // 요금제 · 상품 이름(Unlimited Tickets · Chat Plus · Premium, 칩의 PREMIUM · CHAT+ · TICKETS)은 스토어 상품명과 같게 영어로 둡니다(ADR-0144 · ADR-0160).
-// 엽전은 「Yeopjeon」(ADR-0116). 날짜는 `Intl` 없이 달 이름 표로 씁니다(Android PrimJS).
+// 엽전은 이름 자리(상점 탭)만 「Yeopjeon」, 수 · 단위는 「เหรียญ」(ADR-0116 2026-11-29 개정). 날짜는 `Intl` 없이 달 이름 표로 씁니다(Android PrimJS).
 
 import type { PlansCopy } from "./ui-copy-plans";
 import type { ShopCopy } from "./ui-copy-shop";
@@ -30,7 +30,7 @@ export const shopCopyTh: ShopCopy = {
   planShort: { free: "ฟรี", ...planShort },
   yourPlanLabel: (plan) => `แพ็กเกจของคุณ: ${plan}`,
   promo: {
-    premium: (coins) => `รับ ${coins} Yeopjeon ทุกเดือนกับ Premium`,
+    premium: (coins) => `รับ ${coins} เหรียญทุกเดือนกับ Premium`,
     chatPlus: (perDay) => `แชทต่อได้ — ฟรีวันละ ${perDay} ข้อความกับ Chat Plus`,
     action: "แพ็กเกจ ›",
   },
@@ -44,8 +44,8 @@ export const shopCopyTh: ShopCopy = {
   detail: {
     everyUnit: "ทุกบท ไม่จำกัดตั๋ว",
     allFriends: "เพื่อนทุกคน",
-    coinsShort: (coins) => `+${coins} Yeopjeon/เดือน`,
-    coinsLong: (coins) => `+${coins} Yeopjeon ทุกเดือน`,
+    coinsShort: (coins) => `+${coins} เหรียญ/เดือน`,
+    coinsLong: (coins) => `+${coins} เหรียญทุกเดือน`,
   },
   perMonthShort: "/ เดือน",
   perYearShort: "/ ปี",
@@ -108,7 +108,7 @@ export const plansTh: PlansCopy = {
     freeMessages: (perDay) => `แชทฟรีวันละ ${perDay} ข้อความ`,
     unlimitedChat: (fairUse) =>
       fairUse === null ? "แชทไม่จำกัด" : `แชทไม่จำกัด (ใช้อย่างเหมาะสมวันละ ${fairUse} ข้อความ)`,
-    monthlyCoins: (coins) => `+${coins} Yeopjeon ทุกเดือน`,
+    monthlyCoins: (coins) => `+${coins} เหรียญทุกเดือน`,
     allCharacters: "แชทกับตัวละครทุกตัว",
   },
   continueWith: (name) => `ดำเนินการต่อด้วย ${name}`,

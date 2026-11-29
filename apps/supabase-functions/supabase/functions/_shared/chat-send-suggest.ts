@@ -21,6 +21,7 @@ import type { TurnStatus } from "./chat-send-finish.ts";
 import type { Sink } from "./chat-send-http.ts";
 import { historyFrom } from "./chat-send-reply.ts";
 import { offeredRomanceLine, romanceLine } from "./companion-safety.ts";
+import { appliedSpeech, speechPrefFrom } from "./companion-speech-level.ts";
 import { generateSuggestions, type SuggestOutcome } from "./companion-suggest-generate.ts";
 import type { SuggestRequest } from "./companion-suggest.contract.ts";
 import { recentSuggestionHistory } from "./companion-suggest-prompts.ts";
@@ -39,7 +40,7 @@ type SuggestTurnContext = {
     readonly ageBand: AgeBand;
     readonly romanceTier?: RomanceTier;
   };
-  readonly turn: Pick<BegunTurn, "history" | "speechLevel" | "summary">;
+  readonly turn: Pick<BegunTurn, "history" | "speechLevel" | "speechPref" | "summary">;
   readonly status: TurnStatus | null;
 };
 
@@ -70,7 +71,12 @@ export function startSuggestions(
   return generateSuggestions(context.llm, {
     request: {
       character: { name: persona.name, role: persona.role ?? null },
-      speechLevel: turn.speechLevel,
+      // 칩의 말투는 적용할 말 단계(ADR-0218), 로맨스 선은 친밀도 단계(ADR-0168).
+      speechLevel: appliedSpeech(
+        turn.speechLevel,
+        speechPrefFrom(turn.speechPref),
+        persona.maxSpeechLevel,
+      ).level,
       romanceLine: offeredRomanceLine(
         romanceLine(gate.ageBand, gate.romanceTier, persona, turn.speechLevel),
         persona,

@@ -105,7 +105,7 @@ export const learningShellId: LearningShellCopy = {
     "read-aloud": "Berbicara",
     "speak-word": "Berbicara",
   },
-  progressLabel: (ordinal, total) => `Pelajaran ${String(ordinal)} / ${String(total)}`,
+  progressLabel: (ordinal, total) => `Soal ${String(ordinal)} / ${String(total)}`,
   cultureQuizLabel: "Kuis budaya",
   completionDescription: "Tarik napas dulu. Kamu siap untuk langkah berikutnya.",
   completedQuestions: (count) => `${count} dari ${count} soal selesai`,

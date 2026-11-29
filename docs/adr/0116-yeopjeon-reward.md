@@ -64,6 +64,8 @@
 
 `lessonComplete.rewardDiamonds` → `rewardCoins`, `common.count.diamonds` → `coins`: en coin(s) · es moneda(s) · id koin · ja コイン〇枚 · vi xu. 화면 글자 「+ 10 REWARD」는 그대로다. 「엽전」이라는 이름은 화면 글자에 아직 없다(아이콘이 말한다) [추론].
 
+⟨2026-11-29 개정, QA I1-3 · I1-4⟩ 번역 표(es · id · ja · vi · th · my · zh-TW)에서 「Yeopjeon」이 영어 그대로 수 · 단위 자리에 섞여, 같은 화면의 다른 문구(코인 번역어)와 용어가 갈렸다. 번역 표는 **이름 자리만** 「Yeopjeon」으로 둔다 — 엽전 상점 제목(`coinShop.title`) · 상점 탭(`plans.shop.tabs.coins`) · 채팅 엽전 소개 제목 · 본문(`messengerChat.launch.coinsTitle` · `coinsBody`). 나머지 수 · 단위는 그 언어의 코인 번역어(moneda(s) · koin · コイン〇枚 · xu · เหรียญ · ဒင်္ဂါး · 〇枚錢幣)다. 사진 요청 안내의 「Snapshot」도 그 언어의 단추 이름으로 부른다. 영어 표는 그대로다. 단위 테스트 `lib/ui-copy-terms.unit.test.ts`가 지킨다.
+
 ## 사용자 확인 필요
 
 1. 소급 지급 없음(D1) — 이 기능 전에 끝낸 레슨은 0. 주려면 첫 불러오기 때 `catalogProgress`를 `coinUnits`로 한 번 옮기면 된다.

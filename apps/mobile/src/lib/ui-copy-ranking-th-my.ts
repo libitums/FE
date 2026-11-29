@@ -1,5 +1,5 @@
 // 주간 순위 · 채팅 단어 문구의 태국어 · 미얀마어 덩어리(ADR-0170) — `ui-copy-ranking.ts`가 300줄을 넘지 않게 나눴습니다.
-// 태국어는 성별 없는 존댓말(ครับ · ค่ะ 없이), 미얀마어는 유니코드 문자만 씁니다(Zawgyi 아님). 엽전은 「Yeopjeon」(ADR-0116).
+// 태국어는 성별 없는 존댓말(ครับ · ค่ะ 없이), 미얀마어는 유니코드 문자만 씁니다(Zawgyi 아님). 엽전은 영어 표만 「Yeopjeon」, 번역 표의 수 · 단위는 코인 번역어(ADR-0116 2026-11-29 개정).
 // 번역 초안 — 원어민 검수 필요(ADR-0158 개정).
 
 import type { RankingCopy } from "../screens/ranking/ranking.contract";
@@ -11,8 +11,7 @@ export const rankingCopyTh: RankingCopy = {
   boards: { lessons: "บทเรียน", "chat-words": "คำในแชท" },
   selected: (label) => `${label}, เลือกอยู่`,
   unit: (board) => (board === "lessons" ? "บทเรียน" : "คำ"),
-  zoneTop: (reward) =>
-    reward === null ? "3 อันดับแรกของสัปดาห์นี้" : `3 อันดับแรกได้โบนัส ${reward} Yeopjeon`,
+  zoneTop: (reward) => (reward === null ? "3 อันดับแรกของสัปดาห์นี้" : `3 อันดับแรกได้โบนัส ${reward} เหรียญ`),
   zoneClimb: (more) => (more === null ? "ไต่อันดับต่อไป" : `ไต่อันดับต่อไป · อีก ${more} จะติด 3 อันดับแรก`),
   you: "คุณ",
   morePass: (more, name) => `อีก ${more} จะแซง ${name}`,
@@ -55,8 +54,7 @@ export const rankingCopyMy: RankingCopy = {
   boards: { lessons: "သင်ခန်းစာ", "chat-words": "ချတ် စကားလုံး" },
   selected: (label) => `${label}၊ ရွေးထားသည်`,
   unit: (board) => (board === "lessons" ? "သင်ခန်းစာ" : "စကားလုံး"),
-  zoneTop: (reward) =>
-    reward === null ? "ဒီအပတ် ထိပ်ဆုံး 3 ဦး" : `ထိပ်ဆုံး 3 ဦး ${reward} Yeopjeon ဆုကြေး ရမယ်`,
+  zoneTop: (reward) => (reward === null ? "ဒီအပတ် ထိပ်ဆုံး 3 ဦး" : `ထိပ်ဆုံး 3 ဦး ${reward} ဒင်္ဂါး ဆုကြေး ရမယ်`),
   zoneClimb: (more) => (more === null ? "ဆက်တက်ပါ" : `ဆက်တက်ပါ · ထိပ်ဆုံး 3 ဝင်ဖို့ ${more} ထပ်လိုသေးတယ်`),
   you: "သင်",
   morePass: (more, name) => `${name} ကို ကျော်ဖို့ ${more} ထပ်လိုသေးတယ်`,

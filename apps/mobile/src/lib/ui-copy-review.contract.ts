@@ -20,6 +20,9 @@ export type LearningReviewCopy = {
   readonly missedLine: string;
 };
 
+/** 결과 화면 등급 낱말입니다 — 정본은 `screens/lesson-complete`의 `LessonGrade`이고 같은 멤버를 적습니다(ADR-0003). */
+export type LessonGradeName = "AMAZING" | "GREAT" | "GOOD" | "PASSED";
+
 /** 다시 풀고 온 결과 화면의 문구입니다. */
 export type LessonCompleteReviewCopy = {
   /** 다시 풀고도 미통과일 때의 제목입니다. */
@@ -28,6 +31,6 @@ export type LessonCompleteReviewCopy = {
   readonly fixedOf: (fixed: number, total: number) => string;
   /** 점 줄의 낭독 이름입니다. */
   readonly dotsLabel: (fixed: number, total: number) => string;
-  /** 미통과 아래 한 줄 — 모자란 수와 다시 하자는 말입니다. */
-  readonly neededMore: (count: number) => string;
+  /** 미통과 아래 한 줄 — 통과 기준(`passMark`와 같은 문장)과 다시 하자는 말입니다(QA F4-3). */
+  readonly neededMore: (correct: number, required: number, total: number) => string;
 };

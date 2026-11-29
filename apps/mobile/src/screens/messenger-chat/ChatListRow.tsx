@@ -120,6 +120,7 @@ export function ChatListRow({ room, now, onOpen }: ChatListRowProps): ReactNode 
       className={locked ? "messenger-list-row messenger-list-row-locked" : "messenger-list-row"}
       data-testid={ids.row(room.roomId)}
       data-locked={locked ? "true" : "false"}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={label}
       accessibility-traits={locked ? undefined : "button"}

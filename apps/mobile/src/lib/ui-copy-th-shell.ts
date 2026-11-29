@@ -18,11 +18,11 @@ export const streakRewardTh: StreakRewardCopy = {
   lead: "เยี่ยมมาก!",
   spaced: true,
   moreDays: (days) => `อีก ${days} วัน`,
-  toReward: (amount) => `จะได้รับ +${amount} Yeopjeon`,
+  toReward: (amount) => `จะได้รับ +${amount} เหรียญ`,
   goal: (days) => `เป้าหมาย ${days} วัน`,
-  goalSpoken: (days, amount) => `เป้าหมาย ${days} วัน, +${amount} Yeopjeon`,
+  goalSpoken: (days, amount) => `เป้าหมาย ${days} วัน, +${amount} เหรียญ`,
   rewardTitle: (days) => `รางวัลเรียนต่อเนื่อง ${days} วัน`,
-  rewardSpoken: (days, amount) => `+${amount} Yeopjeon, รางวัลเรียนต่อเนื่อง ${days} วัน`,
+  rewardSpoken: (days, amount) => `+${amount} เหรียญ, รางวัลเรียนต่อเนื่อง ${days} วัน`,
   collect: "รับรางวัล",
 };
 

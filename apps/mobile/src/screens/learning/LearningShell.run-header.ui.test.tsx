@@ -5,7 +5,7 @@ import { LearningShell } from "./LearningShell";
 import type { LearningRunProgress } from "./learning-shell.contract";
 
 // `ui` 계층: 세션 헤더 자리의 갈림 — `runProgress`를 받으면 가벼운 헤더(`×` · 칸 막대 · 캡션)가 서고
-// 세션 헤더(`Lesson n / N`)는 없으며, 받지 않으면 세션 헤더 그대로입니다. 아래 버튼 자리에 활동이 세운
+// 세션 헤더(`Question n / N`)는 없으며, 받지 않으면 세션 헤더 그대로입니다. 아래 버튼 자리에 활동이 세운
 // 버튼(`actionButton`)이 서는 것도 봅니다. 렌더 결과와 상호작용만 봅니다(ADR-0006 D4).
 
 afterEach(cleanup);
@@ -41,7 +41,7 @@ describe("세션 헤더 자리", () => {
     renderShell({ form: "word-choice", questionIndex: 0, questionCount: 5 });
 
     expect(id("learning-shell-session")).toBeInTheDocument();
-    expect(id("learning-shell-chapter")).toHaveTextContent("Lesson 1 / 5");
+    expect(id("learning-shell-chapter")).toHaveTextContent("Question 1 / 5");
     expect(maybe("learning-run-header")).not.toBeInTheDocument();
   });
 
@@ -52,7 +52,7 @@ describe("세션 헤더 자리", () => {
     expect(maybe("learning-shell-session")).not.toBeInTheDocument();
     expect(maybe("learning-shell-chapter")).not.toBeInTheDocument();
     expect(maybe("learning-shell-form")).not.toBeInTheDocument();
-    expect(screen.queryByText(/Lesson \d+ \/ \d+/)).toBeNull();
+    expect(screen.queryByText(/Question \d+ \/ \d+/)).toBeNull();
   });
 
   test("LRH3. 칸은 카드마다 하나이고 상태가 순서대로 done · current · upcoming이다", () => {

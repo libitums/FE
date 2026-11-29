@@ -18,11 +18,11 @@ export const streakRewardZhTw: StreakRewardCopy = {
   lead: "太厲害了！",
   spaced: false,
   moreDays: (days) => `再${days}天`,
-  toReward: (amount) => `就能拿到 +${amount} Yeopjeon！`,
+  toReward: (amount) => `就能拿到 +${amount}枚錢幣！`,
   goal: (days) => `${days}天目標`,
-  goalSpoken: (days, amount) => `${days}天目標，+${amount} Yeopjeon`,
+  goalSpoken: (days, amount) => `${days}天目標，+${amount}枚錢幣`,
   rewardTitle: (days) => `連續${days}天獎勵`,
-  rewardSpoken: (days, amount) => `+${amount} Yeopjeon，連續${days}天獎勵`,
+  rewardSpoken: (days, amount) => `+${amount}枚錢幣，連續${days}天獎勵`,
   collect: "領取",
 };
 

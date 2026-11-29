@@ -4,7 +4,7 @@ import type { AnswerResult } from "../../lib/answer-result";
 import type { SpecialUnitEntrySource } from "../../lib/special-unit-entry-source";
 import type { StatBumpKind, StatBumps } from "../../lib/stat-bump";
 import type { AssessmentVerdict } from "../assessment/assessment";
-import type { LessonReward } from "./lesson-complete";
+import type { LessonPassMark, LessonReward } from "./lesson-complete";
 import type { LessonCompleteNext } from "./LessonCompleteNextActions";
 import type { LessonCompleteTicketChip } from "./LessonCompleteStats";
 
@@ -27,6 +27,11 @@ export type LessonCompleteScreenProps = {
    * 보지 않습니다 — 부제가 세는 것은 실수이고 건너뛴 것은 실수가 아닙니다.
    */
   readonly skippedCount: number;
+  /**
+   * 힌트 「정답 보기」를 쓰고 맞힌 문항 수입니다(QA F1-13). 건너뛴 수처럼 **만점 판정**에만 씁니다 — 실수가 아니므로 부제 ·
+   * 통과 계산은 보지 않습니다. 넘기지 않으면 0입니다.
+   */
+  readonly revealedCount?: number;
   /** 통과 여부입니다. 화면이 계산하지 않고 받습니다 — 판정의 정본은 `judgeAssessment`입니다. */
   readonly verdict: AssessmentVerdict;
   /** 진행 지표입니다. 상단에는 연속 학습과 트로피만 표시합니다. */
@@ -68,4 +73,9 @@ export type LessonCompleteScreenProps = {
    * 반영한 결과입니다.
    */
   readonly review?: LessonReviewSummary;
+  /**
+   * 통과 기준의 세 수입니다(QA F1-15 · F4-3). 미통과에서 「To pass, you need 2 of 2 right. You got 1.」 한 줄로 섭니다 — 다시 풀고
+   * 왔으면 그 줄 끝에 다시 하자는 말이 붙습니다. 넘기지 않으면 줄이 서지 않습니다.
+   */
+  readonly passMark?: LessonPassMark;
 };

@@ -17,7 +17,7 @@ import {
   welcomeTicketUntilMs,
 } from "./welcome-pass";
 
-// 첫날 무제한 티켓 — 회원만(ADR-0186 개정 1). 기준은 계정 생성 시각(세션의 `accountCreatedAt`)이고 기기 저장소를 쓰지 않습니다.
+// 첫날 무제한 티켓 — 회원만(ADR-0186 개정 1). 계정 생성 시각은 세션의 `accountCreatedAt`이고, 시작 창은 개정 5(튜토리얼을 끝낸 때부터 1시간).
 
 const HOUR = 3_600_000;
 const session = (accountCreatedAt?: number): AuthSession => ({
@@ -35,23 +35,24 @@ afterEach(() => {
 test("WP-U1 비회원(세션 없음) · 생성 시각을 모르는 세션은 시작 시각이 없다 — 이용권 없음", () => {
   expect(welcomePassStartOf(null)).toBeNull();
   expect(welcomePassStartOf(session())).toBeNull();
-  expect(welcomePassOf(welcomePassStartOf(null), 0, "none")).toBeUndefined();
+  expect(welcomePassOf(null, 0, "none")).toBeUndefined();
 });
 
-test("WP-U2 회원의 시작 시각은 계정 생성 시각이고, 생성 뒤 24시간 안이면 그 끝까지 timed 이용권", () => {
+test("WP-U2 회원의 계정 생성 시각은 세션에서 읽고, 이용권은 시작 창(1시간 — 개정 5) 끝까지 timed", () => {
   const created = 100 * HOUR;
   expect(welcomePassStartOf(session(created))).toBe(created);
-  const expected = { kind: "timed", startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
-  expect(welcomePassOf(created, created, "none")).toEqual(expected);
-  expect(welcomePassOf(created, created + HOUR, "none")).toEqual(expected); // 가입 한 시간 뒤 · 지웠다 깔아 로그인해도 끝은 같다
-  expect(welcomePassOf(created, created + WELCOME_PASS_MS - 1, "none")).toEqual(expected);
-  expect(WELCOME_PASS_MS).toBe(24 * HOUR);
+  const window = { startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
+  const expected = { kind: "timed", ...window };
+  expect(welcomePassOf(window, created, "none")).toEqual(expected);
+  expect(welcomePassOf(window, created + WELCOME_PASS_MS - 1, "none")).toEqual(expected);
+  expect(WELCOME_PASS_MS).toBe(HOUR);
 });
 
-test("WP-U3 생성 뒤 24시간이 지난 회원은 이용권 없음", () => {
+test("WP-U3 창이 끝났으면 이용권 없음", () => {
   const created = 100 * HOUR;
-  expect(welcomePassOf(created, created + WELCOME_PASS_MS, "none")).toBeUndefined();
-  expect(welcomePassOf(created, created + 30 * 24 * HOUR, "none")).toBeUndefined();
+  const window = { startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
+  expect(welcomePassOf(window, created + WELCOME_PASS_MS, "none")).toBeUndefined();
+  expect(welcomePassOf(window, created + 30 * 24 * HOUR, "none")).toBeUndefined();
 });
 
 test("WP-U4 기기 저장소 기준(시작 시각 기록 · 쓰던 기기 판정)은 걷어냈다", () => {
@@ -122,17 +123,18 @@ test("WP-U8 구독 상태 — 권한을 읽을 수 있는데 아직(또는 실�
 
 test("WP-U9 구독 중이거나 구독 상태를 모르면 첫날 칩 · 모달의 이용권은 없다 — 구독 없음일 때만", () => {
   const created = 100 * HOUR;
-  const expected = { kind: "timed", startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
-  expect(welcomePassOf(created, created + HOUR, "active")).toBeUndefined();
-  expect(welcomePassOf(created, created + HOUR, "unknown")).toBeUndefined();
-  expect(welcomePassOf(created, created + HOUR, "none")).toEqual(expected);
+  const window = { startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
+  expect(welcomePassOf(window, created + 1, "active")).toBeUndefined();
+  expect(welcomePassOf(window, created + 1, "unknown")).toBeUndefined();
+  expect(welcomePassOf(window, created + 1, "none")).toEqual({ kind: "timed", ...window });
 });
 
-test("WP-U10 티켓 판정의 첫날 끝 시각 — 구독 중이면 0, 모르면 그대로(차감하지 않음), 구독이 끝나면 24시간 안에서 다시", () => {
+test("WP-U10 티켓 판정의 첫날 끝 시각 — 구독 중이면 0, 모르면 그대로(차감하지 않음), 창이 없으면 0", () => {
   const created = 100 * HOUR;
-  expect(welcomeTicketUntilMs(created, "active")).toBe(0);
-  expect(welcomeTicketUntilMs(created, "unknown")).toBe(created + WELCOME_PASS_MS);
-  expect(welcomeTicketUntilMs(created, "none")).toBe(created + WELCOME_PASS_MS);
+  const window = { startedAtMs: created, endsAtMs: created + WELCOME_PASS_MS };
+  expect(welcomeTicketUntilMs(window, "active")).toBe(0);
+  expect(welcomeTicketUntilMs(window, "unknown")).toBe(created + WELCOME_PASS_MS);
+  expect(welcomeTicketUntilMs(window, "none")).toBe(created + WELCOME_PASS_MS);
   expect(welcomeTicketUntilMs(null, "unknown")).toBe(0);
   expect(welcomeTicketUntilMs(null, "none")).toBe(0);
 });

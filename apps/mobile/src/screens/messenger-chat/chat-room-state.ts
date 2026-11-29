@@ -74,7 +74,8 @@ export type ChatRoomAction =
   | { readonly type: "open-keyboard" }
   | { readonly type: "close-keyboard" }
   | { readonly type: "underlay-settled" }
-  | { readonly type: "open-ideas" }
+  /** `auto` — 새 추천 답변이 와서 저절로 엽니다(`useAutoIdeas`). */
+  | { readonly type: "open-ideas"; readonly auto?: true }
   | { readonly type: "idea-sent" }
   | { readonly type: "type-myself" }
   | { readonly type: "sent" }
@@ -198,7 +199,7 @@ export function chatRoomReducer(state: ChatRoomState, action: ChatRoomAction): C
     case "underlay-settled":
       return { ...state, underlay: "none" };
     case "open-ideas":
-      return { ...state, slot: { kind: "ideas" } };
+      return { ...state, slot: action.auto ? { kind: "ideas", auto: true } : { kind: "ideas" } };
     case "idea-sent":
       // 보기는 입력 칸을 거치지 않고 보냅니다(2026-11-17) — 판만 접고, 쓰던 글 · 키보드 값은 그대로 둡니다.
       return { ...state, slot: { kind: "closed" }, underlay: "none", phoneFocus: "blurred" };

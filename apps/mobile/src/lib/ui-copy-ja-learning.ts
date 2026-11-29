@@ -70,7 +70,8 @@ export const assessmentJa: AssessmentCopy = {
 export const lessonCompleteJa: LessonCompleteCopy = {
   rewardCoins: (count) => `報酬、コイン${count}枚`,
   grade: (grade) => `評価 ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "すばらしい" : grade),
+  gradeName: (grade) =>
+    ({ AMAZING: "すばらしい", GREAT: "よくできました", GOOD: "いい調子", PASSED: "合格" })[grade],
   outcome: { passed: "レッスン完了", failed: "レッスン不合格" },
   mistakes: (count) => (count === 0 ? "ミスなし" : `ミス${count}個`),
   skippedSuffix: (count) => (count === 0 ? "" : `、スキップした問題${count}問`),
@@ -85,12 +86,14 @@ export const lessonCompleteJa: LessonCompleteCopy = {
   streakLabel: (days) => `${days}日連続`,
   rewardLabel: (count) => `+${count} 報酬`,
   tryAgain: "もう一度",
+  passMark: (correct, required, total) =>
+    `合格には${total}問中${required}問の正解が必要です。正解は${correct}問でした。`,
   review: {
     soClose: "おしい！",
     fixedOf: (fixed, total) => `${total}個のミスのうち${fixed}個を直しました`,
     dotsLabel: (fixed, total) => `${total}個のミスのうち${fixed}個を修正`,
-    neededMore: (count) =>
-      `あと${count}問正解が必要でした。もう一度レッスンに挑戦しましょう。今度はもっと簡単に感じるはずです。`,
+    neededMore: (correct, required, total) =>
+      `合格には${total}問中${required}問の正解が必要です。正解は${correct}問でした。もう一度レッスンに挑戦しましょう。今度はもっと簡単に感じるはずです。`,
   },
 };
 

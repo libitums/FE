@@ -170,11 +170,14 @@ test("M2. 작은 단추는 hit-slop으로 터치 영역을 44 가까이 넓힌�
     ids.ideasButton,
     ids.send,
     ids.ideasTypeMyself,
-    ids.toggle("learning"),
-    ids.toggle("phone"),
   ];
 
   for (const testId of withSlop) {
+    expect(screen.getByTestId(testId).getAttribute("hit-slop"), testId).not.toBeNull();
+  }
+  // 토글은 키보드가 열렸을 때만 섭니다(QA I1-8).
+  tapId(ids.ideasTypeMyself);
+  for (const testId of [ids.toggle("learning"), ids.toggle("phone")]) {
     expect(screen.getByTestId(testId).getAttribute("hit-slop"), testId).not.toBeNull();
   }
 });

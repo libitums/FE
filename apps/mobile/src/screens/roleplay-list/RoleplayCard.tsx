@@ -12,8 +12,8 @@ import {
 } from "./roleplay-list";
 import {
   MissionCardDecor,
+  MissionFormRow,
   MissionReportReadyBadge,
-  RoleplayFormIcon,
 } from "../roleplay-mission/roleplay-mission-list-entry";
 import type { RoleplayCardProps } from "./roleplay-list.contract";
 
@@ -80,15 +80,14 @@ export function RoleplayCard({ item, locked, layout, onSelect }: RoleplayCardPro
         </text>
         {__ROLEPLAY_MISSION_IN_BUNDLE__ && (item.form === "mission" || item.script === true) ? (
           // 안 L1 — 둘째 줄 앞 아이콘(미션 과녁 · 대본 문서). 스위치가 꺼진 release에서는 이 갈래가 빠져 지금 줄 그대로입니다.
-          <view className="mission-card-form-row">
-            <RoleplayFormIcon kind={item.form === "mission" ? "mission" : "script"} />
+          <MissionFormRow kind={item.form === "mission" ? "mission" : "script"}>
             <text
               className="roleplay-card-form"
               data-testid={`roleplay-list-item-form-${item.unitId}`}
             >
               {roleplayItemSubtitle(item, copy)}
             </text>
-          </view>
+          </MissionFormRow>
         ) : (
           <text
             className="roleplay-card-form"

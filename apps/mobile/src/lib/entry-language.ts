@@ -3,12 +3,13 @@
 // 라벨 표는 export하지 않습니다 — 표를 내보내면 다음 사람이 직접 색인해 자기
 // 답을 짓습니다(`session-options.ts` · `screens/notifications/notifications.ts` 선례).
 
-// 2026-09-21 디자인 반영으로 목록이 Intermediate English · Vietnamese · Spanish ·
+// 2026-09-21 디자인 반영으로 목록이 English · Vietnamese · Spanish ·
 // Japanese로 바뀌었고 2026-11-03 Indonesian이 더해졌습니다. 2026-11-04 스페인어 · 일본어까지 열어 다섯 모두 고를 수 있습니다(`isEntryLanguageAvailable`).
-// 옛 목록(ko · en · ja · vi)을 대체합니다.
+// 옛 목록(ko · en · ja · vi)을 대체합니다. 영어 라벨은 디자인 자리 글 「Intermediate English」가 #98에서 그대로
+// 옮겨져 있던 것을 2026-11-29 「English」로 바로잡았습니다(QA F1-4).
 export type EntryLanguage = "en" | "vi" | "id" | "es" | "ja" | "th" | "my" | "zh-TW";
 export type EntryLanguageLabel =
-  | "Intermediate English"
+  | "English"
   | "Vietnamese"
   | "Indonesian"
   | "Spanish"
@@ -37,7 +38,7 @@ export const initialEntryLanguage: EntryLanguage = "en";
 export function entryLanguageLabel(language: EntryLanguage): EntryLanguageLabel {
   switch (language) {
     case "en": {
-      return "Intermediate English";
+      return "English";
     }
     case "vi": {
       return "Vietnamese";

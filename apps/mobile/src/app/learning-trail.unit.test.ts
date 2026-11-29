@@ -37,6 +37,25 @@ describe("단어장", () => {
     trail.itemAnswered("u01", syllable("i2", "voca:a1"), "skipped");
     expect(book().words[wordbookKeyOf("u01", "voca:a1")]?.correct).toBe(1);
   });
+
+  test("LT7. 카드 없이 문항에서 처음 만난 voca 낱말도 그날 적고 첫 판정을 싣는다(ADR-0214 B)", () => {
+    const { trail, book } = trailWith();
+    trail.itemAnswered("u01", syllable("i1", "voca:z9"), "incorrect");
+    expect(book().words[wordbookKeyOf("u01", "voca:z9")]).toMatchObject({
+      firstSeen: "2026-11-20",
+      correct: 0,
+      incorrect: 1,
+      last: "incorrect",
+    });
+  });
+
+  test("LT8. 건너뛴 문항의 낱말도 만난 것으로 적되 답은 싣지 않는다 · voca가 아니면 적지 않는다", () => {
+    const { trail, book } = trailWith();
+    trail.itemAnswered("u01", syllable("i1", "voca:z9"), "skipped");
+    trail.itemAnswered("u01", syllable("i2", "patt:p1"), "correct");
+    expect(Object.keys(book().words)).toEqual([wordbookKeyOf("u01", "voca:z9")]);
+    expect(book().words[wordbookKeyOf("u01", "voca:z9")]).toMatchObject({ correct: 0, last: null });
+  });
 });
 
 describe("별(즐겨찾기)", () => {

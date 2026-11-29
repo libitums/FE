@@ -13,6 +13,7 @@ run, arms = sys.argv[1], sys.argv[2].split(",")
 opt = lambda n, d: sys.argv[sys.argv.index(f"--{n}") + 1] if f"--{n}" in sys.argv else d
 turns = opt("turns", "20")
 personas = json.load(open(os.path.join(here, opt("personas", "data/personas.json"))))
+personas = {k: v for k, v in personas.items() if not k.startswith("_")}
 samples = int(opt("samples", "1"))
 runner = os.path.abspath(opt("runner", os.path.join(here, "run")))
 template = open(os.path.join(here, "prompts/persona.md")).read()
@@ -35,12 +36,18 @@ for arm in arms:
         cid = f"{pid}__{character}" + (f"__s{k}" if samples > 1 else "")
         conv = os.path.abspath(os.path.join(run, "convo", arm, f"{cid}.json"))
         s = p["setup"]
+        # 말 단계 · 친밀도(ADR-0218 평가 페르소나) — 없으면 존댓말 · 0.
         subprocess.run([runner, "turn", "new", "--conv", conv, "--character", character, "--model", arm,
-                        "--learning", s["learning"], "--age", s["age"], "--l1", s["l1"], "--force"], check=True, capture_output=True)
+                        "--learning", s["learning"], "--age", s["age"], "--l1", s["l1"],
+                        "--speech", s.get("speech", "polite"), "--intimacy", str(s.get("intimacy", 0)), "--force"],
+                       check=True, capture_output=True)
         sample = _random.Random(cid).sample(real_lines, min(25, len(real_lines))) if real_lines else []
         real = ("\n\n## 실제 학습자 말 표본 (운영 데이터 — 말투 · 길이 · 오타의 결만 참고, 그대로 베끼지 말 것)\n" + "\n".join(f"- {x}" for x in sample)) if sample else ""
-        text = (template.replace("{TURNS}", turns).replace("{CONV}", conv).replace("scripts/haiku-loop/run turn", runner + " turn")
-                .replace("{PERSONA}", f"{p['persona']}\n\n대본 비트(턴 번호 즈음): {p['beats']}\n\n상대 캐릭터: {character} (첫 인사는 대화 파일에 있음)") + real)
+        workdir = os.path.dirname(os.path.dirname(os.path.dirname(runner)))
+        text = (template.replace("{TURNS}", turns).replace("{CONV}", conv).replace("{WORKDIR}", workdir)
+                .replace("scripts/haiku-loop/run turn", runner + " turn")
+                .replace("{PERSONA}", f"{p['persona']}\n\n대본 비트(턴 번호 즈음): {p['beats']}\n\n상대 캐릭터: {character} (첫 인사는 대화 파일에 있음)") + real
+                ).replace("{RUNNER}", runner)  # 페르소나 글 안의 실행기(사진 버튼 — data/personas-photo.json)
         path = os.path.abspath(os.path.join(run, "convo/prompts", f"{arm}__{cid}.md"))
         open(path, "w").write(text)
         made.append(path)

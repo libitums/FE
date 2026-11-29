@@ -54,16 +54,16 @@ export const messengerChatAlbumEs: ChatAlbumCopy = {
     `${name} volverá a dibujar este momento. Conservarás las dos fotos en tu álbum.`,
   recordTitle: "¿Grabar de nuevo?",
   recordBody: (name) => `${name} volverá a decir esta frase en una nueva toma.`,
-  confirmRedraw: (price) => `Redibujar por ${price} Yeopjeon`,
-  confirmRecord: (price) => `Grabar por ${price} Yeopjeon`,
-  balance: (coins) => `Tienes ${coins} Yeopjeon`,
-  getCoins: "Conseguir Yeopjeon",
+  confirmRedraw: (price) => `Redibujar por ${price} monedas`,
+  confirmRecord: (price) => `Grabar por ${price} monedas`,
+  balance: (coins) => `Tienes ${coins} ${coins === 1 ? "moneda" : "monedas"}`,
+  getCoins: "Conseguir monedas",
   cancel: "Cancelar",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "No tienes suficientes Yeopjeon.";
+        return "No tienes suficientes monedas.";
       case "busy":
         return photo
           ? `${name} todavía está con otra foto.`

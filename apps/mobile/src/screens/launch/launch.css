@@ -289,7 +289,16 @@
   height: var(--libitum-spacing-48);
 }
 
-.launch-face-image {
+.launch-face-photo {
+  width: var(--libitum-spacing-48);
+  height: var(--libitum-spacing-48);
+}
+
+/* 고리는 얼굴 위에 얹습니다 — 얼굴(Avatar)은 그림을 못 받으면 이름 첫 글자를 보입니다(QA I2-5 · F1-18). */
+.launch-face-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: var(--libitum-spacing-48);
   height: var(--libitum-spacing-48);
   border-radius: var(--libitum-radius-full);
@@ -298,16 +307,12 @@
   border-color: var(--libitum-color-gray-200);
 }
 
-.launch-person-met .launch-face-image {
+.launch-person-met .launch-face-ring {
   border-color: var(--libitum-color-brand-primary);
 }
 
-.launch-person-locked .launch-face-image {
+.launch-person-locked .launch-face-photo {
   opacity: var(--libitum-opacity-45);
-}
-
-.launch-face-blank {
-  background-color: var(--libitum-color-gray-100);
 }
 
 .launch-lock {

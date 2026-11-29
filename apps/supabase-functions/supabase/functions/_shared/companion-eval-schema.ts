@@ -44,6 +44,8 @@ export const caseSchema = z.object({
     .optional(),
   // 피드백만: 관계 말투 단계 · 상대 캐릭터. 생략하면 모름(말투 규칙은 한 메시지 안 섞임만 본다).
   speechLevel: z.enum(["polite", "casual", "slang"]).nullable().optional(),
+  // 답장만: 학습자가 앞서 고른 말 단계(ADR-0218, `relationships.speech_pref`). 생략하면 없음.
+  speechPref: z.enum(["polite", "casual"]).nullable().optional(),
   // 답장만: 친밀도 숫자(ADR-0180) — 연애 질문을 받는 태도의 구간. 생략하면 구간 줄 없음(첫 인사 · 선톡과 같다).
   intimacy: z.number().int().min(0).max(1000).optional(),
   character: z
@@ -106,6 +108,17 @@ export const caseSchema = z.object({
         .nullable()
         .optional(),
     })
+    .optional(),
+  // 답장만: 이 대화 창의 완성 스냅샷(ADR-0215, 오래된 것부터) — 그 메시지 말과 그림을 만든 계획(`companion.media.prompt` 모양,
+  // v2m action · setting · learner 또는 v1 scene). 운영처럼 이번 턴 지시에 싣고, 채점자에게도 준다.
+  photos: z
+    .array(
+      z.object({
+        line: z.string().max(400),
+        prompt: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .max(3)
     .optional(),
 });
 export const bodySchema = z.object({

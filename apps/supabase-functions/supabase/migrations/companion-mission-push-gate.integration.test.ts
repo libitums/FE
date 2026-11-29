@@ -88,3 +88,53 @@ test("MG2. 메신저 방이 있으면 hasRoom은 참(기존 동작 그대로) �
     "tester",
   ]);
 });
+
+// 스토리 알림 후보(`companion_story_push_candidates`)도 같은 규칙 — 20270122가 운영 정의의 대화 고르기 한 줄에 `cv.kind = 'companion'`을 더한다.
+async function storyReady() {
+  await db.admin.query("delete from companion.story_replies");
+  await db.admin.query("delete from companion.stories");
+  await db.admin.query("delete from companion.story_pool");
+  await db.admin.query("update companion.settings set story_push = 'on', friend_stories = 'on'");
+  await db.admin.query(
+    `insert into companion.story_pool (id, character_id, image_path, line_ko, line_roman, meaning, word, replies, active)
+     values ('doyun-01', 'doyun', 'content/images/doyun-01.webp', '도윤 한 줄', 'doyun han jul', '{"en":"line"}', null, '["좋다!"]', true)`,
+  );
+  await db.admin.query(
+    `insert into companion.stories (pool_id, character_id, day, posted_at, expires_at)
+     values ('doyun-01', 'doyun', (now() - interval '1 hour')::date, now() - interval '1 hour', now() + interval '23 hours')`,
+  );
+  // 지금 현지 9 ~ 20시인 나라 하나.
+  for (const [code, zone] of [
+    ["KR", "Asia/Seoul"],
+    ["US", "America/New_York"],
+    ["GB", "Europe/London"],
+    ["IN", "Asia/Kolkata"],
+    ["AU", "Australia/Sydney"],
+    ["MX", "America/Mexico_City"],
+  ]) {
+    const hour = (
+      await db.admin.query("select extract(hour from now() at time zone $1)::int as h", [zone])
+    ).rows[0].h as number;
+    if (hour >= 9 && hour < 21) {
+      await db.admin.query(
+        "insert into public.learner_profiles (user_id, name, country_code) values ($1, 'L', $2)",
+        [user, code],
+      );
+      return;
+    }
+  }
+  throw new Error("no zone");
+}
+const storyCandidates = async () =>
+  (
+    (await server.query("select public.companion_story_push_candidates(now(), 50) as c")).rows[0]
+      .c as { userId: string }[]
+  ).map((candidate) => candidate.userId);
+
+test("MG3. 스토리 알림 후보 — 미션 판만 있으면 빠지고, 메신저 방이 있으면 든다", async () => {
+  await storyReady();
+  await spokeIn("mission", new Date().toISOString());
+  expect(await storyCandidates()).toEqual([]);
+  await spokeIn("companion", new Date().toISOString());
+  expect(await storyCandidates()).toEqual([user]);
+});

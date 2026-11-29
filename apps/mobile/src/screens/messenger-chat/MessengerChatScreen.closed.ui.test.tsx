@@ -100,10 +100,14 @@ test("휴대폰 키보드가 올라와 있을 때 로그를 누르면 초점을 
   expect(slotContent()).toBe("closed");
 });
 
-test("닫힌 채 전구를 누르면 보기 패널이 열리고, 토글은 키보드였다면 보일 때만 보인다", () => {
+test("닫힌 채 전구를 누르면 보기 패널이 열리고, 토글 줄은 보기 판에서 숨는다(QA I1-8 — 「Type myself」가 키보드로 돌아감)", () => {
   mountChat({ probe: presenceProbe("absent") });
   tapId(ids.ideasButton);
   expect(slotContent()).toBe("ideas");
+  expect(screen.queryByTestId(ids.toggleRow)).toBeNull();
+
+  tapId(ids.ideasTypeMyself);
+  expect(slotContent()).toBe("learning-keyboard");
   expect(screen.getByTestId(ids.toggleRow)).toBeTruthy();
 });
 

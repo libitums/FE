@@ -1,11 +1,14 @@
 // Android 시스템 뒤로가기를 앱의 닫기 경로에 잇는 훅입니다(ADR-0043). 호스트가 누름마다 전역 이벤트를 쏘면
 // 열린 층 > 화면의 닫기 > `Nav` 기본값 순으로 한 건을 처리하고, 결과를 호스트에 동기로 답합니다.
+// iOS 왼쪽 가장자리 스와이프(`edgeSwipeBack`, ADR-0043 개정)는 열린 층 · 화면의 닫기 한 건만 부릅니다 — 닫을 것이 없는
+// 탭 루트에서 여정 탭으로 가거나 앱을 떠나지 않고(iOS 관례), 토큰 · 응답이 없습니다.
 
 import { useCallback, useEffect, useLynxGlobalEventListener, useRef } from "@lynx-js/react";
 
 import { backHandlers } from "../lib/back-handler";
 import {
   answerSystemBack,
+  edgeSwipeBackEventName,
   notifySystemBackReady,
   systemBackEventName,
   systemBackTokenFrom,
@@ -41,4 +44,9 @@ export function useSystemBack(nav: Nav, dispatch: (action: NavAction) => void): 
   }, []);
 
   useLynxGlobalEventListener(systemBackEventName, onSystemBack);
+
+  const onEdgeSwipeBack = useCallback((): void => {
+    backHandlers.runTop();
+  }, []);
+  useLynxGlobalEventListener(edgeSwipeBackEventName, onEdgeSwipeBack);
 }

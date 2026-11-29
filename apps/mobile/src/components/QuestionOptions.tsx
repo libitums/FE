@@ -2,6 +2,7 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { OptionSelector } from "@libitums/ui-lynx/option-selector";
 
+import { keepsKoreanWords } from "../lib/korean-line-break";
 import { useLearningInputGate } from "../screens/learning/learning-input-gate";
 
 import {
@@ -52,7 +53,14 @@ export function QuestionOptions({ testId, onSelect, ...input }: QuestionOptionsP
   );
 
   return (
-    <view className={`question-options question-options-${input.density}`} data-testid={testId}>
+    <view
+      className={`question-options question-options-${input.density}${
+        keepsKoreanWords(input.options.map((option) => option.text))
+          ? " question-options-keep-words"
+          : ""
+      }`}
+      data-testid={testId}
+    >
       {input.state.kind === "waiting" ? (
         <view className="question-options-waiting" data-testid="question-options-waiting">
           {selector}

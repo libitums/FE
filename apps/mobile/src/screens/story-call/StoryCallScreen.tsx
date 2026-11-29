@@ -1,87 +1,35 @@
-import { useEffect, useRef, useState } from "@lynx-js/react";
+import { useEffect, useReducer, useRef } from "@lynx-js/react";
 import type { ReactNode } from "@lynx-js/react";
 
 import { color } from "@libitums/design-tokens";
 import arrowLeft03 from "@libitums/icons/lynx/arrow-left-03";
-import mic from "@libitums/icons/lynx/mic";
 import phone from "@libitums/icons/lynx/phone";
-import volume from "@libitums/icons/lynx/volume";
 import { Avatar } from "@libitums/ui-lynx/avatar";
 import { Button } from "@libitums/ui-lynx/button";
 import { resolveReducedMotion, useMotion } from "@libitums/ui-lynx/motion";
 import { RoundButton } from "@libitums/ui-lynx/round-button";
 
 import { readingOf } from "../../lib/romanization-display";
-import type { ChoiceRomanization } from "../../lib/session-options";
 import { lightStatusBarIcons } from "../../lib/status-bar-icons";
 import { useAudioCue } from "../../lib/use-audio-cue";
 import { useUiCopy } from "../../lib/ui-copy";
 import { useScreenBack } from "../../lib/use-back-handler";
 import { STORY_CALL_CONNECT_MS, formatCallClock } from "./story-call";
 import {
-  storyCallTestIds as ids,
-  type StoryCallLineView,
-  type StoryCallScreenProps,
-  type StoryCallText,
-} from "./story-call.contract";
+  initialStoryCallPlayer,
+  storyCallHoldRunning,
+  storyCallPlayerReducer,
+  storyCallVoiceOn,
+} from "./story-call-player";
+import { storyCallTestIds as ids, type StoryCallScreenProps } from "./story-call.contract";
+import { StoryCallControls } from "./StoryCallControls";
+import { CallLine, readingLine, storyCallStageLabel } from "./StoryCallLine";
 
 import "./story-call.css";
 
-type Phase = "incoming" | "active" | "ended";
-
-// 로마자 켬이면 한글 아래 읽기 줄(콘텐츠 로마자, 없으면 변환)이 섭니다(ADR-0188 D3).
-// 낭독은 「Pronunciation: …」 접두입니다(ADR-0084 D19).
-function readingLine(
-  text: StoryCallText,
-  romanization: ChoiceRomanization,
-  pronunciation: (romanization: string) => string,
-  testId: string,
-): ReactNode {
-  const reading = romanization === "shown" ? readingOf(text.ko, text.roman) : null;
-  return reading === null ? null : (
-    <text
-      className="story-call-line-roman"
-      data-testid={testId}
-      accessibility-element={true}
-      accessibility-label={pronunciation(reading)}
-    >
-      {reading}
-    </text>
-  );
-}
-
-function CallLine({
-  line,
-  me,
-  romanization,
-  pronunciation,
-}: {
-  line: StoryCallLineView;
-  me: string;
-  romanization: ChoiceRomanization;
-  pronunciation: (romanization: string) => string;
-}): ReactNode {
-  return (
-    <view
-      className={`story-call-line story-call-line-${line.kind}`}
-      data-testid={ids.line}
-      data-kind={line.kind}
-    >
-      <text className="story-call-line-label" data-testid={ids.lineLabel}>
-        {line.kind === "self" ? me : line.label}
-      </text>
-      <text className="story-call-line-text" data-testid={ids.lineText}>
-        {line.text.ko}
-      </text>
-      {readingLine(line.text, romanization, pronunciation, "story-call-line-roman")}
-      {line.text.en === "" ? null : <text className="story-call-line-en">{line.text.en}</text>}
-    </view>
-  );
-}
-
-// 전화 막간 화면입니다(ADR-0088 D6). 수신(이니셜 · 물결 · Answer) → 통화(이름 · 시계 · 가운데 대사 한 줄이 시간에 따라
-// 바뀜) → 끊김(시간 · `call_end` 지문 · Finish story). 짙은 면이 띠까지 덮으므로 밝은 아이콘 표지를 답니다.
-// 음소거 · 스피커 · 끊기는 전화다운 틀일 뿐 누르지 않습니다.
+// 전화 막간 화면입니다(ADR-0088 D6). 수신(이니셜 · 물결 · Answer) → 통화(이름 · 시계 · 가운데 대사 한 줄) → 끊김(시간 ·
+// `call_end` 지문 · Finish story). 짙은 면이 띠까지 덮으므로 밝은 아이콘 표지를 답니다.
+// 줄은 읽는 시간과 그 줄의 소리가 둘 다 끝나야 넘어가고, 대사 면 탭 · Previous · Pause · Mute · End로 직접 다룹니다(QA I6-1 · I6-2).
 export function StoryCallScreen({
   insets,
   call,
@@ -91,38 +39,43 @@ export function StoryCallScreen({
 }: StoryCallScreenProps): ReactNode {
   const uiCopy = useUiCopy();
   const copy = uiCopy.storyCall;
-  const [phase, setPhase] = useState<Phase>("incoming");
-  const [shown, setShown] = useState(0);
-  const [seconds, setSeconds] = useState(0);
+  const [player, dispatch] = useReducer(
+    storyCallPlayerReducer(call.lines.length, (line) => call.lines[line - 1]?.audioSource != null),
+    initialStoryCallPlayer,
+  );
+  const { phase, shown } = player;
+  const [seconds, setSeconds] = useReducer((s: number) => s + 1, 0);
   const completed = useRef(false);
   const reducedMotion = resolveReducedMotion(undefined, useMotion());
   const current = call.lines[shown - 1];
 
-  // 지금 줄의 소리 — 줄이 바뀌면 다시 틀고, 끊기거나 나가면 멈춥니다.
+  // 지금 줄의 소리 — 줄에 설 때마다(`take`) 처음부터 틀고, 멈춤 · 소리 끔 · 끊김 · 나가기에 멈춥니다. 끝나면 넘김을 허락합니다.
   useAudioCue(
-    phase === "active" && current?.audioSource != null
-      ? { key: String(shown), source: current.audioSource }
+    storyCallVoiceOn(player) && current?.audioSource != null
+      ? {
+          key: `${shown}:${player.take}`,
+          source: current.audioSource,
+          onFinished: () => dispatch({ type: "voiceFinished" }),
+        }
       : null,
   );
 
-  // 다음 대사(또는 끊김)까지 타이머 하나만 겁니다 — 지금 줄의 소리가 다 들리거나 글을 읽을 시간만큼 기다립니다.
+  // 지금 줄의 머무는 시간 — 멈추면 걸지 않고, 줄이 바뀌거나 이어 가면 새로 겁니다.
+  const holdRunning = storyCallHoldRunning(player);
   useEffect(() => {
-    if (phase !== "active") return undefined;
+    if (!holdRunning) return undefined;
     const ms = current === undefined ? STORY_CALL_CONNECT_MS : current.holdMs;
-    const done = shown >= call.lines.length;
-    const timer = setTimeout(() => {
-      if (done) setPhase("ended");
-      else setShown((n) => n + 1);
-    }, ms);
+    const timer = setTimeout(() => dispatch({ type: "holdElapsed" }), ms);
     return () => clearTimeout(timer);
-    // 지금 줄(`current`)과 줄 수는 `shown` · 모델에서 나옵니다 — 단계가 바뀔 때만 다시 겁니다.
+    // 지금 줄(`current`)은 `shown`에서 나옵니다 — 줄 · 회차 · 멈춤이 바뀔 때만 다시 겁니다.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, shown]);
+  }, [holdRunning, shown, player.take]);
+  const clockRunning = phase === "active" && !player.paused;
   useEffect(() => {
-    if (phase !== "active") return undefined;
-    const tick = setInterval(() => setSeconds((s) => s + 1), 1000);
+    if (!clockRunning) return undefined;
+    const tick = setInterval(() => setSeconds(), 1000);
     return () => clearInterval(tick);
-  }, [phase]);
+  }, [clockRunning]);
 
   const handleExit = () => {
     "background only";
@@ -184,7 +137,7 @@ export function StoryCallScreen({
               accessibility-traits="button"
               bindtap={() => {
                 "background only";
-                setPhase("active");
+                dispatch({ type: "answer" });
               }}
             >
               <svg className="story-call-answer-icon" content={phone} current-color={color.white} />
@@ -200,7 +153,26 @@ export function StoryCallScreen({
             <text className="story-call-clock" data-testid={ids.clock}>
               {formatCallClock(seconds)}
             </text>
-            <view className="story-call-stage">
+            <view
+              className="story-call-stage"
+              data-testid={ids.next}
+              accessibility-element={true}
+              accessibility-label={storyCallStageLabel({
+                line: current,
+                me: copy.me,
+                connecting: copy.connecting,
+                nextLine: copy.nextLine,
+                reading:
+                  current === undefined || romanization !== "shown"
+                    ? null
+                    : readingOf(current.text.ko, current.text.roman),
+              })}
+              accessibility-traits="button"
+              bindtap={() => {
+                "background only";
+                dispatch({ type: "next" });
+              }}
+            >
               {current === undefined ? (
                 <text className="story-call-connecting">{copy.connecting}</text>
               ) : (
@@ -212,26 +184,15 @@ export function StoryCallScreen({
                 />
               )}
             </view>
-            <view className="story-call-controls" accessibility-elements-hidden={true}>
-              {[
-                { id: "mute", label: copy.mute, icon: mic, end: false },
-                { id: "speaker", label: copy.speaker, icon: volume, end: false },
-                { id: "end", label: copy.end, icon: phone, end: true },
-              ].map(({ id, label, icon, end }) => (
-                <view key={id} className="story-call-control">
-                  <view
-                    className={`story-call-control-surface${end ? " story-call-control-end" : ""}`}
-                  >
-                    <svg
-                      className={`story-call-control-icon${end ? " story-call-control-icon-end" : ""}`}
-                      content={icon}
-                      current-color={color.white}
-                    />
-                  </view>
-                  <text className="story-call-control-label">{label}</text>
-                </view>
-              ))}
-            </view>
+            <StoryCallControls
+              copy={copy}
+              paused={player.paused}
+              muted={player.muted}
+              onPrevious={() => dispatch({ type: "previous" })}
+              onTogglePause={() => dispatch({ type: "togglePause" })}
+              onToggleMute={() => dispatch({ type: "toggleMute" })}
+              onEnd={() => dispatch({ type: "end" })}
+            />
           </view>
         ) : null}
 

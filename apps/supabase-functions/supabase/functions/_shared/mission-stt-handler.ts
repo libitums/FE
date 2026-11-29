@@ -30,14 +30,50 @@ import { checkWav } from "./mission-voice-wav.ts";
 
 type Form = { ok: true; fields: { version: number; conversationId: string }; audio: Uint8Array };
 
+/** multipart 본문 전체의 상한 — 녹음 상한 + 다른 칸 · 경계 줄의 여유. */
+export const MISSION_STT_MAX_BODY_BYTES = MISSION_STT_MAX_BYTES + 4096;
+
+/**
+ * 본문을 읽으면서 바이트를 센다 — `content-length`가 없거나(chunked) 거짓이어도 상한을 넘는 순간 멈춘다(메모리에 다 올리지 않는다).
+ * 넘으면 null.
+ */
+export async function readBodyCapped(request: Request, max: number): Promise<Uint8Array | null> {
+  if (request.body === null) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
+
 async function readForm(request: Request): Promise<Form | { ok: false; response: Response }> {
   const fail = (response: Response) => ({ ok: false as const, response });
+  const tooLong = () =>
+    fail(voiceErrorResponse("audio_too_long", { max: MISSION_STT_MAX_SECONDS }));
   const length = Number(request.headers.get("content-length") ?? "0");
-  if (Number.isFinite(length) && length > MISSION_STT_MAX_BYTES + 4096)
-    return fail(voiceErrorResponse("audio_too_long", { max: MISSION_STT_MAX_SECONDS }));
+  if (Number.isFinite(length) && length > MISSION_STT_MAX_BODY_BYTES) return tooLong();
   let form: FormData;
   try {
-    form = await request.formData();
+    const body = await readBodyCapped(request, MISSION_STT_MAX_BODY_BYTES);
+    if (body === null) return tooLong();
+    form = await new Response(body as BodyInit, {
+      headers: { "content-type": request.headers.get("content-type") ?? "" },
+    }).formData();
   } catch {
     return fail(voiceErrorResponse("invalid_request", { field: "body" }));
   }

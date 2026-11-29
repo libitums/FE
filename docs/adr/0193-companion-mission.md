@@ -96,6 +96,8 @@
 - `companion_proactive_push_gate` — main 최신(20261228 친구 스토리 · 내 스토리 묶음 배열) + `hasRoom`의 `c.kind = 'companion'` 한 조건.
   미션 판도 캐스트 상대역의 `character_id`를 가져 롤플레이만 한 사람이 그 인물의 선톡 푸시를 받을 수 있었다(사용자 결정 「막는 게 좋겠네」).
   main 쪽 원본에 이 조건이 들어가면 재정의는 지워도 된다 — 선톡 푸시 담당자는 이 함수를 미션보다 뒤 번호에서 고칠 때 조건을 함께 넣는다.
+- `companion_story_push_candidates` — 같은 까닭으로 「그 인물과 대화가 있다」의 대화 고르기에 `cv.kind = 'companion'`(2026-11-29 #704 리뷰).
+  20270115처럼 운영 정의(`pg_get_functiondef`)의 그 한 줄만 바꾼다 — 다른 조건은 운영 정의 그대로.
 - 제약 `messages_origin_check`(main 최신 목록 + `mission`) · `credit_holds_reason_check`(+ `mission`) · `conversations_kind_check`(+ `mission`).
 - 그래서 미션 마이그레이션은 main의 마이그레이션보다 **뒤** 번호여야 한다.
 

@@ -16,7 +16,7 @@ import {
   textOf,
   useWindowHeight,
 } from "./chat-ui.test-support";
-import { resolveChatKeyboardHeight } from "./keyboard-height";
+import { chatPanelHeight, resolveChatKeyboardHeight } from "./keyboard-height";
 import { CHAT_PLACEHOLDERS } from "./chat-placeholders";
 import { messengerChatTestIds as ids } from "./messenger-chat.contract";
 
@@ -126,35 +126,45 @@ test("MC-UI13. 휴대폰 모드에서 보내기 키(confirm)를 보내면 글이
   expect(inputFocus.clearPhoneInput).toHaveBeenCalledTimes(1);
 });
 
-test("MC-UI14. 자리 높이는 학습 · 휴대폰 · 보기에서 같고 resolveChatKeyboardHeight 결과이며 키보드에 같은 높이가 간다", () => {
+test("MC-UI14(QA I1-8로 바뀜). 휴대폰 자리는 resolveChatKeyboardHeight, 학습 키보드 · 보기는 그 값을 화면 몫에서 자른 chatPanelHeight이며 키보드에 같은 높이가 간다", () => {
   restoreWindow = useWindowHeight(667);
   const edges = { bottom: 34, left: 0, right: 0 };
-  const expected = String(
-    resolveChatKeyboardHeight({ stored: null, screenHeight: 667, bottomInset: 34 }),
-  );
+  const phone = resolveChatKeyboardHeight({ stored: null, screenHeight: 667, bottomInset: 34 });
+  const panel = String(chatPanelHeight({ height: phone, screenHeight: 667, bottomInset: 34 }));
+  expect(Number(panel)).toBeLessThan(phone);
   mountChatOpen({ probe: presenceProbe("absent"), edges });
 
-  expect(slotHeight()).toBe(expected);
-  expect(screen.getByTestId("messenger-keyboard").style.height).toBe(`${expected}px`);
+  expect(slotHeight()).toBe(panel);
+  expect(screen.getByTestId("messenger-keyboard").style.height).toBe(`${panel}px`);
 
   toggleToPhone();
   nativeInput("focus", "");
   advance(settle);
   expect(slotContent()).toBe("phone-spacer");
-  expect(slotHeight()).toBe(expected);
+  expect(slotHeight()).toBe(String(phone));
 
   tapId(ids.ideasButton);
   expect(slotContent()).toBe("ideas");
-  expect(slotHeight()).toBe(expected);
+  expect(slotHeight()).toBe(panel);
 });
 
-test("MC-UI14. 저장된 휴대폰 키보드 높이가 있으면 그 값이 자리 높이다", () => {
+test("MC-UI14. 저장된 휴대폰 키보드 높이가 있으면 그 값이 자리 높이다 — 학습 키보드는 화면 몫(844 → 236 + 34 = 270)에서 자른다", () => {
   mountChatOpen({
     probe: presenceProbe("absent"),
-    store: { read: () => 291, write: () => undefined },
+    store: { read: () => 250, write: () => undefined },
     edges: { bottom: 34, left: 0, right: 0 },
   });
 
-  expect(slotHeight()).toBe("291");
-  expect(screen.getByTestId("messenger-keyboard").style.height).toBe("291px");
+  expect(slotHeight()).toBe("250");
+  expect(screen.getByTestId("messenger-keyboard").style.height).toBe("250px");
+  cleanup();
+
+  mountChatOpen({
+    probe: presenceProbe("absent"),
+    store: { read: () => 336, write: () => undefined },
+    edges: { bottom: 34, left: 0, right: 0 },
+  });
+
+  expect(slotHeight()).toBe("270");
+  expect(screen.getByTestId("messenger-keyboard").style.height).toBe("270px");
 });

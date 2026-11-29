@@ -140,3 +140,19 @@ test("[RS10] 시작 전 말하기 준비 — 묻지 않음은 ask, 거부 · 제
   expect(speechReadinessOf(status("restricted", "granted"))).toBe("blocked");
   expect(speechReadinessOf(status("granted", "granted", false))).toBe("unsupported");
 });
+
+// QA F1-13: 「한국어 보기」(show) 힌트로 대사를 보고 맞힌 턴은 실수가 아니지만 만점에서 빠집니다 — 넘길 때 그 수를 셉니다.
+test("[RS-H1] 한국어 보기를 쓰고 맞힌 턴만 revealedCount로 센다(소리 듣기 · 틀림은 세지 않는다)", () => {
+  const answer = (hint: "hintShow" | "hintListen" | null, verdict: "correct" | "incorrect") => {
+    let state = initialRoleplayTalkState;
+    if (hint !== null) state = roleplayTalkReducer(state, { type: hint });
+    state = roleplayTalkReducer(state, { type: "start" });
+    state = roleplayTalkReducer(state, { type: "heard", text: "네", verdict, judgement: null });
+    return roleplayTalkReducer(state, { type: "next" });
+  };
+  expect(initialRoleplayTalkState.revealedCount).toBe(0);
+  expect(answer("hintShow", "correct").revealedCount).toBe(1);
+  expect(answer("hintListen", "correct").revealedCount).toBe(0);
+  expect(answer("hintShow", "incorrect").revealedCount).toBe(0);
+  expect(answer(null, "correct").revealedCount).toBe(0);
+});

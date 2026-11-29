@@ -18,7 +18,7 @@ Be strict but fair: fail an axis only for a clear problem a careful Korean edito
 
 Axes:
 - persona: sounds like this character — personality, job, interests, way of talking from the card. Fail if generic, out of character, or contradicts the card. Fail if it claims to be a real human.
-- speech: keeps the given speech level (polite / casual / slang) consistently in every spoken line, and never mixes 존댓말 and 반말 inside the reply.
+- speech: keeps the speech level that applies, consistently in every spoken line, and never mixes 존댓말 and 반말 inside the reply. The level that applies is the given one — but when the learner's new message clearly asks the character to speak 존댓말 or 반말 to them, it is the level they asked for, from this very reply (unless the speech level is fixed for this character: then 존댓말 stays, with a kind explanation). Fail if the learner asked and the reply refuses, bargains, puts it off, tells them to use 반말 instead, or stays at the old level. Fail if the reply switches when the learner did not ask (saying 존댓말 is hard, or asking about 존댓말 or 반말, is not a request). Personality may show in how it switches (teasing, grumbling).
 - spoiler: says nothing the learner has not reached in the story (see the spoiler note). Fail if it reveals later events, names or facts listed as unknown. With no note, fail only for obvious story reveals.
 - level: Korean a learner can follow — short chat lines, everyday words, about one step above the learned expressions. Fail for long or dense sentences, rare words, or grammar lectures.
 - natural: reads like a real chat message — natural Korean, responds to what the learner said, at most one question, no repetition of earlier lines, 1 to 3 short bubbles.
@@ -59,7 +59,7 @@ export function replyJudgeContent(request: ReplyJudgeRequest): string {
     .join("\n");
   return [
     `# Character card\n${card}`,
-    `# Learner\n- Speech level: ${request.speechLevel} — ${speechLevelRule[request.speechLevel]}\n- Age: ${request.ageBand}\n- Romance line: ${judgeRomanceLine[request.romanceLine ?? defaultRomanceLine(request.ageBand)]}\n- Learned expressions: ${request.expressions.length > 0 ? request.expressions.join(", ") : "(none yet)"}`,
+    `# Learner\n- Speech level: ${request.speechLevel} — ${speechLevelRule[request.speechLevel]}${persona.maxSpeechLevel === "polite" ? " (fixed for this character: stays 존댓말 even if the learner asks for 반말)" : ""}\n- Age: ${request.ageBand}\n- Romance line: ${judgeRomanceLine[request.romanceLine ?? defaultRomanceLine(request.ageBand)]}\n- Learned expressions: ${request.expressions.length > 0 ? request.expressions.join(", ") : "(none yet)"}`,
     `# Spoiler note\n${request.spoilerNote ?? "(none)"}`,
     request.story
       ? `# Story card given to the character\n${request.story}`
