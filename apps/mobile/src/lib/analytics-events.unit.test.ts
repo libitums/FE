@@ -241,10 +241,13 @@ describe("AN1 분석 계약의 크기", () => {
   // ⟨ADR-0206⟩ 마이크 권한 안내 `mic_permission_sheet_shown` · `mic_permission_answered` · `mic_permission_settings_opened`가 더해져 131이다(PostHog만).
   // ⟨ADR-0201 D6 적용 2⟩ 롤플레이 턴 결과 `roleplay_story_turn_answered`가 더해져 132다(PostHog만).
   // ⟨ADR-0209⟩ 광고 보고 티켓 `ad_ticket_offer_shown` · `ad_ticket_started` · `ad_ticket_completed` · `ad_ticket_failed` · `ad_ticket_granted`가 더해져 137이다(PostHog만).
-  test("AN1. 이벤트 이름은 137개이고 지운 여덟이 없다", () => {
+  // ⟨ADR-0129 개정 2026-11-30⟩ 고친 문장 다시 보내기 `chat_correction_resend_tapped` · `chat_correction_resend_completed`가 더해져 139다(PostHog만).
+  test("AN1. 이벤트 이름은 139개이고 지운 여덟이 없다", () => {
     const source = readFileSync(resolve(process.cwd(), "src/lib/analytics-event-names.ts"), "utf8");
     const names = [...source.matchAll(/^\s+\| "([a-z_]+)"/gm)].map((match) => match[1]);
-    expect(names).toHaveLength(137);
+    expect(names).toHaveLength(139);
+    expect(names).toContain("chat_correction_resend_tapped");
+    expect(names).toContain("chat_correction_resend_completed");
     expect(names).toContain("roleplay_story_turn_answered");
     for (const name of [
       "ad_ticket_offer_shown",

@@ -261,6 +261,7 @@ export function createFixtureChatSource(options: FixtureChatSourceOptions): Fixt
     ...albumSourceMethods({ ...fixtureMedia, settings, settingsApi, options, remoteRoom }),
     report: () => undefined,
     ...feedbackMethods({ live, changed, sendText }),
+    ...(remoteRoom === null ? {} : { resendCorrected: remoteRoom.resendCorrected }), // 서버 다시 보내기
     ...roomResetMethods({
       ...{ live, changed, clearHandles, openingOf, remote: options.remote ?? null },
       ...{ loadRoom: remoteRoom?.loadRoom, isOpen: (roomId) => openRoomId === roomId, seen },

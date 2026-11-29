@@ -150,6 +150,7 @@ const forwardedMediaHooks: ChatMediaHooks = {
   // 체험 남은 수(ADR-0155)는 세션이 아니라 이 결선의 체험 저장이 받습니다.
   onTrialRemaining: (remaining) => messengerChatTrial().set(remaining),
   onSettled: (settled) => mediaHooks?.onSettled?.(settled),
+  onResendSettled: (settled) => mediaHooks?.onResendSettled?.(settled), // 다시 보내기(ADR-0129 개정)
 };
 
 /** 앱 진입점이 서버 포트를 끼웁니다(ADR-0137). null이면 가짜 출처만 씁니다. */

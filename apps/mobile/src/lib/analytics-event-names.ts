@@ -87,6 +87,8 @@ export type AnalyticsEventName =
   | "chat_push_ask_answered"
   | "chat_reply_toast_shown"
   | "chat_reply_toast_opened"
+  | "chat_correction_resend_tapped"
+  | "chat_correction_resend_completed"
   | "mic_permission_sheet_shown"
   | "mic_permission_answered"
   | "mic_permission_settings_opened"

@@ -72,6 +72,8 @@ export type ChatRemote = {
       readonly storyId?: string;
       /** 칩을 탭해 보냄(ADR-0210 D1) — 요청 몸 `suggestion: { message_id, index }`. */
       readonly suggestion?: ChatSuggestionTag;
+      /** 고친 문장 다시 보내기(ADR-0129 개정 2026-11-30) — 요청 몸 `replaces_message_id`(옛 내 글의 서버 id). */
+      readonly replacesMessageId?: string;
     },
     handlers: RemoteTurnHandlers,
   ) => { readonly cancel: () => void };

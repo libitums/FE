@@ -14,7 +14,8 @@ export type FeedbackDeps = {
 const sameRating = (a: ChatRating | undefined, b: ChatRating | null): boolean =>
   JSON.stringify(a ?? null) === JSON.stringify(b);
 
-function without<T>(
+/** 그 id들의 칸을 뺀 기록 — 옛 턴의 노트 · 평가를 지울 때(서버 다시 보내기도 씀). */
+export function without<T>(
   record: Readonly<Record<string, T>>,
   ids: ReadonlySet<string>,
 ): Record<string, T> {

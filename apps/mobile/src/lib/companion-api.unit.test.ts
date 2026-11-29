@@ -146,6 +146,26 @@ describe("턴", () => {
     });
   });
 
+  test("SA-U4c 고친 문장 다시 보내기는 replaces_message_id를 싣는다(ADR-0129 개정 2026-11-30)", async () => {
+    const { remote, stream } = setup();
+    const replacesMessageId = "11111111-1111-4111-8111-111111111111";
+    remote.openTurn(
+      {
+        characterId: "duksu",
+        text: "저는 커피를 좋아해요",
+        clientMessageId: "c2",
+        replacesMessageId,
+      },
+      { onOpen: () => undefined, onEvent: () => undefined, onEnd: () => undefined },
+    );
+    await flush();
+    expect(JSON.parse(stream().request?.body ?? "")).toMatchObject({
+      client_message_id: "c2",
+      text: "저는 커피를 좋아해요",
+      replaces_message_id: replacesMessageId,
+    });
+  });
+
   test("SA-U5 로그인이 없으면 invalid_session으로 한 번 끝나고, 열기 전 취소는 cancelled", async () => {
     const onEnd = vi.fn<(reason: string, detail: string | null) => void>();
     setup({ token: async () => null }).remote.openTurn(

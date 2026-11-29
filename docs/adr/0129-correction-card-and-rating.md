@@ -1,6 +1,6 @@
 # ADR-0129 — 교정 카드 3종 · 고친 문장 다시 보내기 · 답 평가(👍 👎)
 
-- 상태: **채택 — 1단계(가짜 출처).** 서버 · 분석 · 저장 키 · 호스트 변경 0.
+- 상태: **채택 — 1단계(가짜 출처).** 서버 · 분석 · 저장 키 · 호스트 변경 0. **개정 2026-11-30: 서버 방도 다시 보내기를 서버 `replaces_message_id`에 잇는다(아래 「개정 2026-11-30」).**
 - 날짜: 2026-11-12.
 - **사용자 결정**: 「교정 · 평가 진행 시안부터」 → 시안 https://claude.ai/artifact/Mz2rLEwvJ2FWHaxZKB7HcU → 「진행」(시안의 기본값 그대로 — 👍 👎는 최근 답 하나 아래, 다시 보내기는 카드 안, 「Ask for a fix」 제거). 결정 문서 4 · 결정 5 · 6([AI 컴패니언 ↔ 메신저 UI 통합 결정](https://claude.ai/artifact/9BTvrL4GfTxvMrAUzwJr1x)).
 - 이어받는 결정: [ADR-0117](0117-messenger-chat-turns-coins-new-friend.md)(내 말풍선 연필 카드), [ADR-0125](0125-messenger-safety-ui.md)(신고 시트), [ADR-0126](0126-messenger-chat-settings.md)(교정 방식).
@@ -56,3 +56,22 @@
 
 ## 재검토 조건
 - 서버 출처 결선(교정 카드 · 평가 · `replaces_message_id` 409 처리), 지난 글 평가 고치기(길게 누르기 메뉴), 시험 계정 차감 정책(ADR-0128 사용자 결정 추가).
+
+## 개정 2026-11-30 — 서버 방 다시 보내기를 서버에 잇는다
+
+- **사용자 결정(2026-11-30 「진행해」)**: 교정 카드의 「Send corrected」(l1_to_ko는 「Send in Korean」)를 실제 서버 채팅에서도 서버 다시 보내기(`chat-send`의 `replaces_message_id`)에 잇는다. 지금까지는 리뷰 W6(3단계)로 서버 방에 단추를 두지 않아, 교정이 짚은 단어가 주간 순위 Chat words에서 pending으로만 남았다([ADR-0170](0170-weekly-ranking.md) — 고쳐 다시 보낼 때 센다). 운영에서 지난 7일 다시 보내기 0건.
+- **단추 · 문구 · 조건은 그대로**(D3 · 시안 승인됨): 마지막 내 글이고 그 뒤가 캐릭터 글 답뿐이며 답을 기다리는 중이 아닐 때만. 새 문구 없음.
+- **같은 관문**: 누르는 순간 출처의 최신 방으로 다시 판정한 뒤에만 보내기 관문(무료 수 · 엽전)을 지난다(`resendIfReady` · `readyResend`). 첫 누름이 옛 턴을 곧바로 빼므로 같은 렌더 안 연타의 둘째는 판정에서 떨어진다 — 이중 차감 없음. 서버 방은 엽전을 서버가 낸다(ADR-0155).
+- **서버 출처**(`chat-remote-resend.ts`): 옛 턴(내 글 · 그 뒤 답)과 그 노트 · 평가를 로그에서 빼고 고친 글(better면 더 나은 글)을 보통 턴과 같은 SSE로 보낸다 — 요청에 `replaces_message_id`(옛 내 글의 서버 id). 서버 id(UUID)가 아닌 글 · 답을 기다리는 중 · 기록을 읽는 중이면 무동작.
+- **서버 숨김과 맞춤**: 서버는 `start` 전에 옛 턴을 `hidden`으로 숨기고, 시작이 막히면 숨기기도 되돌린다(마이그레이션 20261124). 앱은 그에 맞춰
+  | 끝 | 앱 |
+  |---|---|
+  | `start`를 받음(성공 · 답 끊김 채우기 · 답 실패) | 옛 턴을 뺀 채. 기록 다시 읽기로 되살아난 옛 줄도 `start`에 다시 뺀다 |
+  | 409 `not_latest_message` | 보통 보내기의 실패 길(Not sent + 기록 한 번 읽기) — 서버에 남은 옛 턴이 기록대로 돌아오고 고친 글은 끝에 Not sent. 다시 보내면 **보통 글로**(바꿀 글이 이미 마지막이 아님) |
+  | 엽전 · 체험 부족(402) · 입력 막힘 | 옛 턴을 곧바로 되돌리고(노트 · 평가 포함) 고친 글 아래 회색 줄 · 입력 막힘 — 보통 보내기와 같은 줄 |
+  | 그 밖 사전 오류(rate_limited 등) | 옛 턴을 되돌리고 고친 글은 Not sent. 다시 보내면 같은 멱등 id로 다시 바꾼다 |
+  | `start` 전 끊김(받았는지 모름) | 보통 보내기처럼 기록을 한 번 읽어 맞춘다 — 서버가 받았으면 옛 턴은 돌아오지 않는다. 기록도 못 읽은 채 고친 글을 지우면 옛 턴을 되돌린다 |
+- **Chat words**: 다시 보낸 글의 `+N chat words` · 칩은 새 턴의 `correction` 이벤트(`chatWords`)대로 새 내 글에 붙는다 — 앱이 세지 않는다.
+- **분석 이벤트**(PostHog만, [ADR-0029](0029-product-analytics-posthog.md)): `chat_correction_resend_tapped { characterId, kind }`(다시 보낼 수 있는 누름, 관문 전 — 관문 결과는 `chat_message_sent` · `chat_coins_short`) · `chat_correction_resend_completed { characterId, outcome: sent | not_latest | no_coins | not_sent | failed }`(서버 방 턴마다 한 번). 글 · 이름 · 단어는 싣지 않는다.
+- **버린 대안**: 실패하면 고친 글을 지우고 옛 턴만 되돌리기 — 무엇이 실패했는지 보일 자리가 없고, 기존 보내기 실패 길(Not sent · 회색 줄)을 다시 쓸 수 없다.
+- **테스트**: unit RS-U1 ~ U3(`chat-remote-resend.unit.test.ts`) · SA-U4c(요청 몸), integration RS-I1 ~ I8(`chat-fixture-remote.resend.integration.test.ts`) · RS-I9 · I10(`App.messenger-correction-resend.integration.test.tsx`), ui RS-UI1 ~ UI5(`MessengerChatScreen.server-resend.ui.test.tsx`) · SS-UI3 바뀜(서버 방에도 단추).
