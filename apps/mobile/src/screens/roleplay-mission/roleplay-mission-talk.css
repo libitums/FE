@@ -1,0 +1,65 @@
+/* 롤플레이 미션 — 미리보기의 목표 줄 · 대화 기록 시트의 내 줄(ADR-0193). 대화 화면 자체(안 A 장면 몰입형)는
+   `roleplay-mission-scene.css`입니다. 토큰은 CSS 커스텀 프로퍼티로만 소비합니다(ADR-0014 D1). z-index는 쓰지 않습니다(ADR-0022). */
+
+.mission-goal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-goal-mark {
+  flex-shrink: 0;
+  width: var(--libitum-spacing-20);
+  height: var(--libitum-spacing-20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  border-width: var(--libitum-stroke-width-regular);
+  border-style: solid;
+  border-color: var(--libitum-color-white);
+}
+
+.mission-goal-mark-done {
+  border-color: var(--libitum-color-brand-primary);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-goal-icon {
+  width: var(--libitum-icon-size-xs);
+  height: var(--libitum-icon-size-xs);
+}
+
+.mission-goal-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-body-s-font-family);
+  font-size: var(--libitum-typography-body-s-font-size);
+  font-weight: var(--libitum-typography-body-s-font-weight);
+  line-height: var(--libitum-typography-body-s-line-height);
+}
+
+/* 필수/선택 알약 — 롤플레이 미리보기의 알약과 같은 면. */
+.mission-goal-tag {
+  flex-shrink: 0;
+  padding: var(--libitum-spacing-2) var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: var(--libitum-typography-label-s-font-weight);
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+/* 내 줄 — 줄 폭을 다 써서(정해진 폭) 아래 교정 카드의 글 높이가 바르게 잡히게 합니다(QA 2). 말풍선은 오른쪽 끝. */
+.mission-talk-mine {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--libitum-spacing-8);
+}

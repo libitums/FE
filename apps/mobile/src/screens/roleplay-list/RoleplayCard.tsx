@@ -10,6 +10,11 @@ import {
   roleplayItemAccessibilityLabel,
   roleplayItemSubtitle,
 } from "./roleplay-list";
+import {
+  MissionCardDecor,
+  MissionFormRow,
+  MissionReportReadyBadge,
+} from "../roleplay-mission/roleplay-mission-list-entry";
 import type { RoleplayCardProps } from "./roleplay-list.contract";
 
 import "./roleplay-card.css";
@@ -73,10 +78,31 @@ export function RoleplayCard({ item, locked, layout, onSelect }: RoleplayCardPro
         >
           {item.title}
         </text>
-        <text className="roleplay-card-form" data-testid={`roleplay-list-item-form-${item.unitId}`}>
-          {roleplayItemSubtitle(item, copy)}
-        </text>
+        {__ROLEPLAY_MISSION_IN_BUNDLE__ && (item.form === "mission" || item.script === true) ? (
+          // 안 L1 — 둘째 줄 앞 아이콘(미션 과녁 · 대본 문서). 스위치가 꺼진 release에서는 이 갈래가 빠져 지금 줄 그대로입니다.
+          <MissionFormRow kind={item.form === "mission" ? "mission" : "script"}>
+            <text
+              className="roleplay-card-form"
+              data-testid={`roleplay-list-item-form-${item.unitId}`}
+            >
+              {roleplayItemSubtitle(item, copy)}
+            </text>
+          </MissionFormRow>
+        ) : (
+          <text
+            className="roleplay-card-form"
+            data-testid={`roleplay-list-item-form-${item.unitId}`}
+          >
+            {roleplayItemSubtitle(item, copy)}
+          </text>
+        )}
+        {__ROLEPLAY_MISSION_IN_BUNDLE__ && item.form === "mission" && item.reportBadge !== null ? (
+          <MissionReportReadyBadge missionId={item.missionId} state={item.reportBadge} />
+        ) : null}
       </view>
+      {__ROLEPLAY_MISSION_IN_BUNDLE__ && item.form === "mission" ? (
+        <MissionCardDecor unitId={item.unitId} locked={locked} />
+      ) : null}
       {locked ? (
         <view
           className="roleplay-card-lock"

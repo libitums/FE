@@ -1,0 +1,191 @@
+/* 롤플레이 미션 — 대화 중 목표 체크리스트 시트(안 A ⑭ · ⑮, 시안 a14-goals · a15-goals-done). 흰 시트 안 — 칩 · 구획 머리 ·
+   목표 줄(이룸 초록 체크 · 다음 옅은 주황 면 · 남음 빈 원) · 필수 완료 초록 띠 · 아래 안내. 옅은 주황 테(주색 40%)는 맞는 토큰이
+   없어 rgba입니다. 토큰은 CSS 커스텀 프로퍼티로만 소비합니다(ADR-0014 D1). z-index · 움직임이 없습니다(ADR-0022 · ADR-0053). */
+
+.mission-goals-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-16);
+  padding-bottom: var(--libitum-spacing-8);
+}
+
+.mission-goals-chips {
+  display: flex;
+  flex-direction: row;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-goals-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+  padding: var(--libitum-spacing-6) 10px;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-gray-50);
+}
+
+.mission-goals-chip-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.mission-goals-chip-text,
+.mission-goals-head-text {
+  color: var(--libitum-color-fg-neutral-muted);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-goals-head-complete {
+  color: var(--libitum-color-feedback-correct-text);
+}
+
+.mission-goals-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-2);
+}
+
+.mission-goals-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--libitum-spacing-4) var(--libitum-spacing-4);
+}
+
+.mission-goals-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-12);
+  padding: var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-lg);
+}
+
+.mission-goals-row-next {
+  padding: 11px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgba(244, 107, 24, 0.4);
+  background-color: var(--libitum-color-background-elevated);
+}
+
+.mission-goals-check {
+  flex-shrink: 0;
+  width: var(--libitum-spacing-24);
+  height: var(--libitum-spacing-24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--libitum-color-gray-300);
+}
+
+.mission-goals-check-done {
+  border-width: 0;
+  background-color: var(--libitum-color-feedback-correct);
+}
+
+.mission-goals-check-next {
+  border-color: var(--libitum-color-brand-primary);
+  background-color: var(--libitum-color-white);
+}
+
+.mission-goals-check-icon {
+  width: var(--libitum-icon-size-xs);
+  height: var(--libitum-icon-size-xs);
+}
+
+.mission-goals-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--libitum-color-fg-neutral);
+  font-family: var(--libitum-typography-body-s-font-family);
+  font-size: var(--libitum-typography-body-s-font-size);
+  font-weight: 500;
+  line-height: var(--libitum-typography-body-s-line-height);
+}
+
+.mission-goals-label-done {
+  color: var(--libitum-color-fg-neutral-subtle);
+}
+
+.mission-goals-label-next {
+  font-weight: 700;
+}
+
+.mission-goals-done {
+  flex-shrink: 0;
+  color: var(--libitum-color-feedback-correct-text);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-goals-next {
+  flex-shrink: 0;
+  padding: var(--libitum-spacing-2) var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+  color: var(--libitum-color-white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.mission-goals-complete {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-lg);
+  background-color: var(--libitum-color-feedback-correct-surface);
+}
+
+.mission-goals-complete-mark {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-feedback-correct);
+}
+
+.mission-goals-complete-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-goals-complete-title {
+  color: var(--libitum-color-feedback-correct-text);
+  font-family: var(--libitum-typography-label-m-font-family);
+  font-size: var(--libitum-typography-label-m-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-m-line-height);
+}
+
+.mission-goals-complete-body,
+.mission-goals-note {
+  color: var(--libitum-color-fg-neutral-muted);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 500;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-goals-note {
+  padding: 0 var(--libitum-spacing-4);
+  color: var(--libitum-color-fg-neutral-subtle);
+}

@@ -1,0 +1,825 @@
+/* 롤플레이 미션 — 대화 화면 안 A 장면 몰입형 · 말하기 우선(2026-11-29 사용자 결정, 시안 Cazfs5rByU5HgruphBd9CH a01~a13).
+   장면 그림이 화면 전체에 깔리고 그 위에 HUD · 자막 상자 · 단추 줄이 섭니다. 짙은 반투명 면(gray-950 56% · 88%)과 주색 고리(24% · 48%)는
+   맞는 토큰이 없어 기존 미션 화면 · 대본형 마이크와 같은 rgba 값입니다. 토큰은 CSS 커스텀 프로퍼티로만 소비합니다(ADR-0014 D1).
+   z-index는 쓰지 않습니다 — 문서 순서가 겹침 순서입니다(ADR-0022). 움직임이 없습니다(ADR-0053) — 토스트도 서고 걷힐 뿐입니다. */
+
+.mission-talk-screen {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--libitum-color-gray-950);
+}
+
+/* ---------------------------------------------------------------- 장면 그림 · 그늘 */
+
+.mission-scene-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+
+.mission-scene-image {
+  position: absolute;
+}
+
+.mission-scene-shade-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 20%;
+  background-image: linear-gradient(to bottom, rgba(26, 28, 32, 0.6), rgba(26, 28, 32, 0));
+}
+
+.mission-scene-shade-bottom {
+  position: absolute;
+  top: 45%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: linear-gradient(to bottom, rgba(26, 28, 32, 0), rgba(26, 28, 32, 0.92) 45%);
+}
+
+.mission-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-stage-gap {
+  flex: 1;
+  min-height: var(--libitum-spacing-8);
+}
+
+/* ---------------------------------------------------------------- HUD */
+
+.mission-hud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-8);
+  padding: var(--libitum-spacing-8) var(--libitum-layout-screen-padding-x) 0;
+}
+
+.mission-hud-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-hud-round {
+  flex-shrink: 0;
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.56);
+}
+
+.mission-hud-gap {
+  flex: 1;
+}
+
+.mission-hud-pill {
+  flex-shrink: 0;
+  height: var(--libitum-spacing-32);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-6);
+  padding: 0 var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.56);
+}
+
+/* 남은 턴 알약은 「6 turns · Mission success」처럼 길어지면 줄어들고 말줄임 — 오른쪽 대화 기록 단추를 밀어내지 않습니다. */
+.mission-hud-turns {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.mission-hud-turns-text {
+  flex-shrink: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.mission-hud-pill-success {
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-hud-pill-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.mission-hud-pill-text {
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-hud-finish {
+  line-height: var(--libitum-spacing-32);
+}
+
+.mission-hud-disabled {
+  opacity: var(--libitum-opacity-disabled);
+}
+
+.mission-hud-divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 var(--libitum-spacing-2);
+  background-color: rgba(255, 255, 255, 0.32);
+}
+
+.mission-hud-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  border-width: 1.5px;
+  border-color: var(--libitum-color-white);
+}
+
+.mission-hud-dot-required {
+  width: var(--libitum-spacing-16);
+  height: var(--libitum-spacing-16);
+  border-style: solid;
+}
+
+.mission-hud-dot-optional {
+  width: var(--libitum-spacing-12);
+  height: var(--libitum-spacing-12);
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.mission-hud-dot-done {
+  border-style: solid;
+  border-color: var(--libitum-color-brand-primary);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-hud-dot-icon {
+  width: 10px;
+  height: 10px;
+}
+
+.mission-hud-next-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-hud-next {
+  flex-shrink: 1;
+  padding: var(--libitum-spacing-4) 10px;
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.56);
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 600;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+/* 안쪽 글은 부모 글꼴을 물려받지 않아(Lynx) 크기를 다시 적습니다. */
+.mission-hud-next-tag {
+  color: var(--libitum-color-gray-400);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+/* ---------------------------------------------------------------- 목표 토스트(HUD 아래, Next 줄 자리) */
+
+.mission-toast-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  padding: var(--libitum-spacing-8) var(--libitum-layout-screen-padding-x) 0;
+}
+
+.mission-toast {
+  max-width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+  padding: var(--libitum-spacing-8) var(--libitum-spacing-16) var(--libitum-spacing-8)
+    var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-white);
+}
+
+.mission-toast-mark {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-toast-icon {
+  width: var(--libitum-icon-size-xs);
+  height: var(--libitum-icon-size-xs);
+}
+
+.mission-toast-body {
+  flex-shrink: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-toast-tag {
+  color: var(--libitum-color-fg-brand);
+  font-family: var(--libitum-typography-caption-font-family);
+  font-size: var(--libitum-typography-caption-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-caption-line-height);
+}
+
+.mission-toast-label {
+  color: var(--libitum-color-fg-neutral);
+  font-family: var(--libitum-typography-label-m-font-family);
+  font-size: var(--libitum-typography-label-m-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-m-line-height);
+}
+
+/* ---------------------------------------------------------------- 직전 내 말 · 접힌 교정 표 */
+
+.mission-my-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--libitum-spacing-8);
+  padding: 0 var(--libitum-layout-screen-padding-x) var(--libitum-spacing-24);
+}
+
+.mission-my-line {
+  flex-shrink: 1;
+  padding: var(--libitum-spacing-8) var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-lg);
+  background-color: var(--libitum-color-brand-primary);
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-l-font-family);
+  font-size: var(--libitum-typography-label-l-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-l-line-height);
+}
+
+.mission-feedback-tag {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+  padding: var(--libitum-spacing-4) 10px var(--libitum-spacing-4) var(--libitum-spacing-4);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-white);
+}
+
+.mission-feedback-tag-open {
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--libitum-color-brand-primary);
+}
+
+.mission-feedback-tag-mark {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+}
+
+.mission-feedback-tag-mark-better {
+  background-color: var(--libitum-color-feedback-correct);
+}
+
+.mission-feedback-tag-mark-fix {
+  background-color: var(--libitum-color-feedback-incorrect-surface);
+}
+
+.mission-feedback-tag-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.mission-feedback-tag-text {
+  color: var(--libitum-color-fg-neutral);
+  font-family: var(--libitum-typography-caption-font-family);
+  font-size: var(--libitum-typography-caption-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-caption-line-height);
+}
+
+/* ---------------------------------------------------------------- 자막 상자(VN) */
+
+.mission-subtitle {
+  position: relative;
+  margin: 0 var(--libitum-layout-screen-padding-x);
+  padding: var(--libitum-spacing-24) var(--libitum-spacing-16) var(--libitum-spacing-16)
+    var(--libitum-spacing-20);
+  border-radius: var(--libitum-radius-xl);
+  background-color: rgba(26, 28, 32, 0.88);
+}
+
+.mission-stage-open .mission-subtitle {
+  margin-bottom: 72px;
+}
+
+.mission-subtitle-dim {
+  opacity: 0.56;
+}
+
+.mission-subtitle-name {
+  position: absolute;
+  top: -14px;
+  left: var(--libitum-spacing-16);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+  padding: var(--libitum-spacing-4) var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-subtitle-name-text {
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-subtitle-name-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.mission-subtitle-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--libitum-spacing-12);
+}
+
+.mission-subtitle-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-subtitle-line {
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-subtitle-ko {
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-heading-m-font-family);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+  word-break: keep-all;
+}
+
+.mission-subtitle-ko-compact {
+  font-size: var(--libitum-typography-body-l-font-size);
+  line-height: var(--libitum-typography-body-l-line-height);
+}
+
+.mission-subtitle-translation {
+  margin-top: var(--libitum-spacing-8);
+  padding-top: var(--libitum-spacing-8);
+  border-top-width: 1px;
+  border-top-style: solid;
+  border-top-color: rgba(255, 255, 255, 0.16);
+  color: var(--libitum-color-gray-300);
+  font-family: var(--libitum-typography-body-s-font-family);
+  font-size: var(--libitum-typography-body-s-font-size);
+  font-weight: 500;
+  line-height: var(--libitum-typography-body-s-line-height);
+}
+
+.mission-subtitle-replay {
+  flex-shrink: 0;
+  width: var(--libitum-spacing-40);
+  height: var(--libitum-spacing-40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.mission-subtitle-replay-playing {
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-subtitle-replay-icon {
+  width: var(--libitum-icon-size-sm);
+  height: var(--libitum-icon-size-sm);
+}
+
+.mission-subtitle-dots {
+  display: flex;
+  flex-direction: row;
+  gap: var(--libitum-spacing-6);
+  padding: var(--libitum-spacing-4) 0;
+}
+
+.mission-subtitle-dot {
+  width: var(--libitum-spacing-8);
+  height: var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-white);
+}
+
+.mission-subtitle-dot-faint {
+  opacity: 0.48;
+}
+
+/* ---------------------------------------------------------------- 끝 · 채점 */
+
+.mission-status-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  padding-top: var(--libitum-spacing-12);
+}
+
+.mission-status-pill {
+  padding: var(--libitum-spacing-4) var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.88);
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-grading-veil {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--libitum-layout-screen-padding-x);
+  background-color: rgba(26, 28, 32, 0.56);
+}
+
+.mission-grading-box {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+  padding: var(--libitum-spacing-24) var(--libitum-spacing-16);
+  border-radius: var(--libitum-radius-xl);
+  background-color: rgba(26, 28, 32, 0.88);
+}
+
+.mission-grading-title {
+  color: var(--libitum-color-white);
+  text-align: center;
+  font-family: var(--libitum-typography-heading-s-font-family);
+  font-size: var(--libitum-typography-heading-s-font-size);
+  font-weight: var(--libitum-typography-heading-s-font-weight);
+  line-height: var(--libitum-typography-heading-s-line-height);
+}
+
+.mission-grading-body {
+  color: var(--libitum-color-gray-300);
+  text-align: center;
+  font-family: var(--libitum-typography-body-s-font-family);
+  font-size: var(--libitum-typography-body-s-font-size);
+  font-weight: var(--libitum-typography-body-s-font-weight);
+  line-height: var(--libitum-typography-body-s-line-height);
+}
+
+/* ---------------------------------------------------------------- 떠 있는 카드(교정) — 힌트 · 성공 카드와 같은 자리 */
+
+.mission-floating {
+  display: flex;
+  flex-direction: column;
+  margin: var(--libitum-spacing-12) var(--libitum-layout-screen-padding-x) 0;
+}
+
+.mission-stage .mission-hint {
+  margin-top: var(--libitum-spacing-12);
+  margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- 마이크 중심 단추 줄 · 받아 적은 글 확인 */
+
+.mission-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--libitum-spacing-12);
+  padding-top: var(--libitum-spacing-16);
+}
+
+.mission-bar-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--libitum-spacing-12);
+}
+
+.mission-bar-slot {
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--libitum-spacing-6);
+}
+
+.mission-bar-slot-main {
+  width: 110px;
+}
+
+.mission-bar-disabled {
+  opacity: var(--libitum-opacity-disabled);
+}
+
+.mission-bar-side {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.56);
+}
+
+.mission-bar-side-icon {
+  width: var(--libitum-icon-size-md);
+  height: var(--libitum-icon-size-md);
+}
+
+.mission-bar-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+  color: var(--libitum-color-white);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* 고리는 바깥 면(주색 28%, 녹음 중 56%)이고 안쪽 64가 주색 면입니다 — Lynx는 테 밑에도 바탕을 칠해 반투명 테가 보이지 않습니다. */
+.mission-bar-mic {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(244, 107, 24, 0.28);
+}
+
+.mission-bar-mic-listening {
+  background-color: rgba(244, 107, 24, 0.56);
+}
+
+.mission-bar-mic-core {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-bar-mic:active .mission-bar-mic-core {
+  background-color: var(--libitum-color-brand-primary-pressed);
+}
+
+.mission-bar-mic-icon {
+  width: var(--libitum-spacing-32);
+  height: var(--libitum-spacing-32);
+}
+
+.mission-bar-label {
+  color: var(--libitum-color-white);
+  text-align: center;
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-bar-note {
+  color: var(--libitum-color-white);
+  text-align: center;
+  padding: 0 var(--libitum-layout-screen-padding-x);
+  font-family: var(--libitum-typography-label-m-font-family);
+  font-size: var(--libitum-typography-label-m-font-size);
+  font-weight: var(--libitum-typography-label-m-font-weight);
+  line-height: var(--libitum-typography-label-m-line-height);
+}
+
+.mission-heard {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-4);
+  margin: 0 var(--libitum-layout-screen-padding-x);
+  padding: var(--libitum-spacing-12) var(--libitum-spacing-16);
+  border-radius: var(--libitum-radius-xl);
+  border-width: 1px;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.4);
+  background-color: rgba(26, 28, 32, 0.88);
+}
+
+.mission-heard-check {
+  color: var(--libitum-color-gray-300);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: var(--libitum-typography-label-s-font-weight);
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-heard-text {
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-heading-s-font-family);
+  font-size: var(--libitum-typography-heading-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-heading-s-line-height);
+}
+
+/* ---------------------------------------------------------------- 글로 쓰기 모드(⑫) — 흰 입력 줄 */
+
+.mission-composer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--libitum-spacing-12);
+}
+
+.mission-composer-tools {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 0 var(--libitum-layout-screen-padding-x) var(--libitum-spacing-8);
+}
+
+.mission-composer-hint {
+  padding: var(--libitum-spacing-4) var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-full);
+  background-color: rgba(26, 28, 32, 0.56);
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-composer-row {
+  min-height: calc(var(--libitum-spacing-48) + var(--libitum-spacing-12));
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+  padding: var(--libitum-spacing-8) var(--libitum-layout-screen-padding-x);
+  background-color: var(--libitum-color-background-primary);
+}
+
+.mission-composer-pill {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 var(--libitum-spacing-16);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-gray-100);
+}
+
+.mission-composer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border-width: 0;
+  background-color: transparent;
+  color: var(--libitum-color-fg-neutral);
+  caret-color: var(--libitum-color-brand-primary);
+  font-family: var(--libitum-typography-body-m-font-family);
+  font-size: var(--libitum-typography-body-m-font-size);
+  font-weight: var(--libitum-typography-body-m-font-weight);
+  line-height: var(--libitum-typography-body-m-line-height);
+}
+
+.mission-composer-round {
+  flex-shrink: 0;
+  width: var(--libitum-spacing-40);
+  height: var(--libitum-spacing-40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-composer-back {
+  background-color: var(--libitum-color-gray-800);
+}
+
+.mission-composer-icon {
+  width: var(--libitum-icon-size-sm);
+  height: var(--libitum-icon-size-sm);
+}
+
+/* ---------------------------------------------------------------- 대화 기록 시트 */
+
+.mission-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-8);
+}
+
+.mission-sheet-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.mission-sheet-scroll {
+  max-height: 60vh;
+}
+
+.mission-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--libitum-spacing-12);
+  padding-bottom: var(--libitum-spacing-16);
+}
+
+.mission-autoplay {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+  padding: var(--libitum-spacing-6) var(--libitum-spacing-12);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-gray-100);
+}
+
+.mission-autoplay-on {
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-autoplay-icon {
+  width: var(--libitum-icon-size-xs);
+  height: var(--libitum-icon-size-xs);
+}
+
+.mission-autoplay-text {
+  color: var(--libitum-color-fg-neutral-muted);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-size: var(--libitum-typography-label-s-font-size);
+  font-weight: 700;
+  line-height: var(--libitum-typography-label-s-line-height);
+}
+
+.mission-autoplay-text-on {
+  color: var(--libitum-color-white);
+}
