@@ -222,6 +222,10 @@ const wordSchema = z.object({
   grade: optionalString,
   example_ko: optionalString,
   example_roman: optionalString,
+  // 낱말 표의 소리 · 예문 영어(ADR-0214) — 카드 없이 문항에서 만난 낱말도 단어장에 소리 · 예문을 싣습니다.
+  example_en: optionalString,
+  audio_url: optionalString,
+  example_audio_url: optionalString,
 });
 
 const patternSchema = z.object({

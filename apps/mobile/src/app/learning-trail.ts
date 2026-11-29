@@ -68,15 +68,31 @@ export function createLearningTrail(port: LearningTrailPort): LearningTrail {
       port.updateWordbook((book) => withStarred(book, episodeId, ref, starred, today));
     },
     itemAnswered: (episodeId, item, outcome) => {
-      if (outcome === "skipped") return;
+      const ref = item.contentRef;
+      // 카드 없이 문항에서 처음 만난 낱말도 단어장에 적습니다(ADR-0214 B) — 건너뛰어도 만난 것으로 칩니다.
+      const met = ref !== undefined && isWordbookRef(ref) ? ref : null;
+      if (outcome === "skipped") {
+        if (met !== null) {
+          const today = port.today();
+          port.updateWordbook((book) => withCardsSeen(book, episodeId, [met], today));
+        }
+        return;
+      }
       if (outcome === "incorrect" && isHangulReadingItem(item.itemType)) {
         hangulWrong += 1;
         repeatWrong = Math.max(repeatWrong, 1);
       }
-      const ref = item.contentRef;
       if (ref === undefined) return;
       const today = port.today();
-      port.updateWordbook((book) => withAnswer(book, episodeId, ref, outcome, today));
+      port.updateWordbook((book) =>
+        withAnswer(
+          met === null ? book : withCardsSeen(book, episodeId, [met], today),
+          episodeId,
+          ref,
+          outcome,
+          today,
+        ),
+      );
     },
     repeatWrong: (itemType) => {
       if (isHangulReadingItem(itemType)) repeatWrong = Math.max(repeatWrong, 2);

@@ -81,3 +81,11 @@ test("WW6. Listen · Slow는 flatten false", () => {
   expect(screen.getByTestId(ids.listen)).toHaveAttribute("flatten", "false");
   expect(screen.getByTestId(ids.slow)).toHaveAttribute("flatten", "false");
 });
+
+test("WW-E1. 예문 영어가 빈 낱말 표 예문은 로마자만 — 끝에 「 · 」가 남지 않는다(ADR-0214 빈 칸)", () => {
+  const base = sampleEntries[2] as WordbookEntry;
+  mount({ ...base, example: { ko: "열쇠 주세요.", roman: "yeolsoe juseyo.", meaning: "" } });
+  const text = screen.getByTestId(ids.word).textContent ?? "";
+  expect(text).toContain("yeolsoe juseyo.");
+  expect(text).not.toContain("yeolsoe juseyo. ·");
+});
