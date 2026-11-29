@@ -36,9 +36,6 @@ export type Stage = "tutorial" | "next" | "mid";
 /** 하루 두 번의 발송 자리입니다. */
 export type Slot = "noon" | "evening";
 
-/** 빈도 실험의 칸(ADR-0208) — 사람마다 고정입니다. 기록의 `variant`는 once = a, twice = b, 대조군은 비웁니다. */
-export type Arm = "control" | "once" | "twice";
-
 /** 단계마다 문구 — 점심 · 저녁은 매일 단계, 복귀는 그 뒤. 여럿이면 날마다 돌려 씁니다. */
 export type StageCopy = { noon: Copy[]; evening: Copy[]; winback: Copy[] };
 
@@ -64,8 +61,9 @@ export type PlannedRow = {
   series: string;
   segment: SegmentId;
   userId: string;
+  /** 2026-11-29부터 언제나 sent(전원 하루 2번). control은 실험 때 기록 모양 — 묶음(`batchesOf`)이 빼 줍니다. */
   group: "sent" | "control";
-  /** 빈도 칸 — a 하루 1번 · b 하루 2번. 대조군은 null. */
+  /** 빈도 칸 — 실험 때 a 하루 1번 · b 하루 2번. 2026-11-29부터 언제나 b(이전 기록과 이어 보기). */
   variant: "a" | "b" | null;
   lang: string;
   /** 어떤 문구였는지 — 「daily:noon:0」 · 「daily:last」 · 「winback:1」. 표의 `story_step` 칸에 남깁니다. */

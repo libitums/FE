@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  armOf,
   batchesOf,
   type CampaignConfig,
   type CampaignLearner,
@@ -108,7 +107,7 @@ const many = (count: number, over: Partial<CampaignLearner> = {}) =>
   Array.from({ length: count }, (_, n) => learner(n, over));
 const idle = (nowMs: number, hours: number) => ({ lastActiveMs: nowMs - hours * HOUR });
 
-describe("PCA2 계획 — 빈도 칸 · 점심/저녁 · 매일/복귀 단계", () => {
+describe("PCA2 계획 — 전원 하루 2번 · 점심/저녁 · 매일/복귀 단계", () => {
   test("빠지는 이유를 센다", () => {
     const { rows, skipped } = plan([
       learner(1),
@@ -129,40 +128,36 @@ describe("PCA2 계획 — 빈도 칸 · 점심/저녁 · 매일/복귀 단계", 
     });
   });
 
-  test("칸은 셋으로 고르게 나뉘고, 진도 · 회차가 달라도 같은 사람은 같은 칸", () => {
-    const arms = Array.from({ length: 300 }, (_, n) => armOf(uuid(n)));
-    for (const arm of ["control", "once", "twice"] as const)
-      expect(arms.filter((value) => value === arm).length, arm).toBeGreaterThan(70);
+  test("칸 없음(ADR-0208 개정 2026-11-29) — 같은 사람은 회차 · 진도가 달라도 늘 하루 2번(sent · b)", () => {
     const first = plan([learner(7)]).rows[0];
     const later = NOW + 24 * HOUR;
     const again = plan(
       [learner(7, { ...idle(later, 30), catalogProgress: { "u00-tutorial": ["intro"] } })],
       later,
     ).rows[0];
-    expect(first).toBeDefined();
-    expect(again?.group).toBe(first?.group);
-    expect(again?.variant).toBe(first?.variant);
+    expect(first).toMatchObject({ group: "sent", variant: "b" });
+    expect(again).toMatchObject({ group: "sent", variant: "b" });
   });
 
-  test("저녁 회차 — 세 칸 모두 줄이 생기고 대조군은 변형이 없다(a 하루 1번 · b 하루 2번)", () => {
-    const { rows } = plan(many(90));
+  test("저녁 회차 — 모두 받고 대조군 줄은 없다(variant b, 이전 기록과 이어 보기)", () => {
+    const { rows, skipped } = plan(many(90));
     expect(rows).toHaveLength(90);
+    expect(skipped).not.toHaveProperty("arm");
     for (const row of rows) {
-      const arm = armOf(row.userId);
-      expect(row.group).toBe(arm === "control" ? "control" : "sent");
-      expect(row.variant).toBe(arm === "control" ? null : arm === "once" ? "a" : "b");
+      expect(row.group).toBe("sent");
+      expect(row.variant).toBe("b");
       expect(row.series).toBe("빈도 · tutorial");
       expect(row.storyStep).toMatch(/^daily:evening:[01]$/);
       expect(row.title).toMatch(/^evening [01]$/);
     }
   });
 
-  test("점심 회차 — 「하루 2번」 칸만 받고 나머지는 줄이 없다", () => {
-    const { rows, skipped } = plan(many(90, idle(NOON, 30)), NOON);
-    expect(rows.length).toBeGreaterThan(15);
-    expect(rows.every((row) => armOf(row.userId) === "twice" && row.variant === "b")).toBe(true);
+  test("점심 회차 — 모두 받는다(예전 대조군 · 하루 1번 칸이던 사람도)", () => {
+    const { rows } = plan(many(90, idle(NOON, 30)), NOON);
+    expect(rows).toHaveLength(90);
+    expect(rows.every((row) => row.group === "sent" && row.variant === "b")).toBe(true);
     expect(rows.every((row) => /^daily:noon:[01]$/.test(row.storyStep ?? ""))).toBe(true);
-    expect(skipped["arm"]).toBe(90 - rows.length);
+    expect(batchesOf(rows).flatMap((batch) => batch.userIds)).toHaveLength(90);
   });
 
   test("문구는 날마다 돌아 같은 사람에게 이틀 연속 같은 말이 가지 않는다", () => {
@@ -182,12 +177,11 @@ describe("PCA2 계획 — 빈도 칸 · 점심/저녁 · 매일/복귀 단계", 
     expect(noon.every((row) => row.storyStep?.startsWith("daily:noon:"))).toBe(true);
   });
 
-  test("복귀 단계 — 정한 날 저녁에만, 보내는 두 칸 모두. 점심에는 가지 않는다", () => {
+  test("복귀 단계 — 정한 날 저녁에만, 모두에게. 점심에는 가지 않는다", () => {
     const evening = plan(many(60, idle(NOW, 10 * 24 + 5))).rows;
     expect(evening).toHaveLength(60);
     expect(evening.every((row) => row.storyStep === "winback:0")).toBe(true);
-    expect(evening.some((row) => row.variant === "a")).toBe(true);
-    expect(evening.some((row) => row.variant === "b")).toBe(true);
+    expect(evening.every((row) => row.group === "sent" && row.variant === "b")).toBe(true);
     expect(plan(many(60, idle(NOON, 10 * 24 + 5)), NOON).rows).toHaveLength(0);
     expect(plan(many(60, idle(NOW, 11 * 24 + 5))).rows).toHaveLength(0);
     expect(plan(many(60, idle(NOW, 61 * 24))).rows).toHaveLength(0);
@@ -209,6 +203,9 @@ describe("PCA2 계획 — 빈도 칸 · 점심/저녁 · 매일/복귀 단계", 
     const { rows } = plan(many(30, { name: "" }));
     const users = batchesOf(rows).flatMap((batch) => batch.userIds);
     expect(users.length).toBe(rows.filter((row) => row.group === "sent").length);
+    // 대조군 줄(옛 기록 모양)은 묶음에 들지 않는다.
+    const control = { ...rows[0]!, group: "control" as const, variant: null };
+    expect(batchesOf([control]).flatMap((batch) => batch.userIds)).toHaveLength(0);
   });
 });
 
