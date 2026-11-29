@@ -1139,3 +1139,49 @@ test("MS21. 만들기에 실패한 힌트는 감점에서 뺀다 — 상한에�
   // 세 힌트 모두 만들기 실패 → 감점 0
   expect(report).toMatchObject({ totalScore: 100, hintsUsed: 0 });
 });
+
+test("MS22. 테스터는 에피소드 잠금을 건너뛴다(20270131 · 사용자 결정 2026-11-30) — 다른 판정(스위치 · 꺼진 미션)은 그대로", async () => {
+  const gate = async (user: string, mission: string) =>
+    (await db.admin.query("select companion.mission_gate($1, $2, $3) as r", [user, mission, now]))
+      .rows[0].r as Json;
+  const fresh = "00000000-0000-4000-8000-0000000000d4";
+  await db.admin.query(
+    `insert into auth.users (id, email, raw_app_meta_data) values ($1, 'd@libitum.test', '{"duru_tester":"true"}')`,
+    [fresh],
+  );
+  await db.admin.query("update companion.settings set missions_testers_only = false");
+
+  // 테스터 + 롤플레이 단계 미완료 → 열림(판정 · 목록 · 운영 조회 모두)
+  expect(await gate(fresh, "u06-cafe")).toMatchObject({ result: "ok", missionId: "u06-cafe" });
+  const cards = (await listMissions(fresh))["missions"] as Json[];
+  expect(
+    cards.map((m) => [m["id"], m["available"], m["unlocked"], m["unavailableReason"]]),
+  ).toEqual([
+    ["u01-water", true, true, null],
+    ["u06-cafe", true, true, null],
+  ]);
+  const inspected = await call("public.companion_inspect_missions($1)", [fresh]);
+  expect((inspected["missions"] as Json[]).map((m) => m["unavailableReason"])).toEqual([
+    null,
+    null,
+  ]);
+  expect(await start(fresh, "u06-cafe")).toMatchObject({ result: "ok", payment: "free_daily" });
+
+  // 비테스터 + 미완료 → 그대로 잠김
+  expect(await gate(plain, "u06-cafe")).toEqual({
+    result: "not_available",
+    detail: { reason: "episode_locked" },
+  });
+
+  // 테스터라도 꺼진 미션 · 스위치는 그대로
+  await db.admin.query("update companion.missions set enabled = false where id = 'u01-water'");
+  expect(await gate(fresh, "u01-water")).toEqual({
+    result: "not_available",
+    detail: { reason: "mission_disabled" },
+  });
+  await db.admin.query("update companion.settings set missions_enabled = false");
+  expect(await gate(fresh, "u06-cafe")).toEqual({
+    result: "not_available",
+    detail: { reason: "disabled" },
+  });
+});
