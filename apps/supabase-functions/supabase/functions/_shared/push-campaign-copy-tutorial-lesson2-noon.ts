@@ -159,7 +159,7 @@ export const tutorialLesson2Noon: Copy[] = [
       "{name}, bài 2 chỉ có 2 câu hỏi. Xong là chuyến bay đã qua một nửa.",
     ],
     [
-      "Duru ingin capai separuh jalan denganmu 🥺",
+      "Duru mau capai setengah jalan denganmu 🥺",
       "{name}, pelajaran 2 cuma 2 soal. Setelah itu, penerbangan sudah separuh jalan.",
     ],
     [
