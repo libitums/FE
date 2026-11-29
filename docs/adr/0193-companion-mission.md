@@ -90,6 +90,11 @@
 - **성공 판의 리포트**: 필수를 이룬 판의 그만두기는 끝내기와 같다. 방치 · 새 판 시작은 `status = 'pending'`(채점 대기, 예약은 열어 둠)으로 닫고 LLM을 부르지 않는다 — 목록의 `pendingReports`를 보고 앱이 `mission-finish`를 부르면 그때 채점한다.
 - **그 밖**: 점수 항 구역은 앱에서도 보인다. 앱의 롤플레이 음성 인식은 서버 Scribe, TTS는 `eleven_v4_turbo`, 받아 적은 글은 확신도가 높으면 바로 보냄.
 
+### D16. 테스터는 에피소드 잠금을 건너뛴다 (2026-11-30 개정, 사용자 결정 「테스터는 잠금 건너뛰게 해줘」)
+- D1의 「에피소드를 끝내면 열린다」(`episode_locked` — 그 에피소드 롤플레이 단계 미완료)를 테스터(`auth.users.raw_app_meta_data->>'duru_tester' = 'true'`)에게는 걸지 않는다. 운영에서 테스터 계정이 아직 끝내지 않은 에피소드의 미션을 열지 못해 확인이 막혔다. 앱의 롤플레이 구획은 이미 테스터에게 열려 있다(`isTesterAccessActive`) — 미션 카드만 서버의 `unlocked`로 잠겨 있었다.
+- 마이그레이션 `20270131120000_companion_mission_tester_unlock.sql`이 `companion.mission_unavailable_reason`의 episode_locked 분기에 `not coalesce(p_tester, false)` 한 조건을 더한다. 이 함수 하나를 판정(`mission_gate` → 판 시작) · 목록(`companion_list_missions`의 `available` · `unlocked`) · 운영 조회(`companion_inspect_missions`)가 같이 쓰므로 세 곳이 함께 바뀐다. 앱 변경은 없다.
+- 그대로인 것: 스위치(`disabled`) · `testers_only` · 꺼진 미션(`mission_disabled`), 계정 단위 판정(나이 · 일시 차단 · 사용 시간), 값(무료 횟수 · 엽전 정액). 테스터가 아닌 계정의 잠금도 그대로다. 테스트: `companion-mission.integration.test.ts` MS22.
+
 ### 다시 정의한 기존 함수 · 제약 (미션 마이그레이션, 2026-11-26 기준)
 - `companion_release_stale_holds` — 판 단위 예약(reason `mission`)을 「열린 예약 해제」에서 뺀다.
 - `companion_media_orphans` — main 최신(예시 파일 `samples/` 제외) + 미션 합성 캐시 `mission-tts/` 제외.
