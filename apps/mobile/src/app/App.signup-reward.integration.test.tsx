@@ -21,7 +21,8 @@ import { openTab, resetMessengerChatSource } from "./test-helpers/messenger-chat
 import { legacyPassedSeed } from "./test-helpers/progress-seed";
 import { renderSignedInApp, signedInBootSession } from "./test-helpers/signed-in-app";
 
-// `integration` 계층(SR-I1 ~ I4): 가입 보상(ADR-0174) — 손님 카드 → 로그인 → 서버 한 번 지급 → 보상 모달 → 엽전 날기.
+// `integration` 계층(SR-I1 ~ I5): 가입 보상(ADR-0174, 개정 2026-11-29) — 손님 카드 · 보상 모달 · 엽전 날기가 없다. 로그인한 계정은
+// 서버에 한 번 묻고(설정이 아직 100이면 지급), 받은 몫은 지갑 칩에만 들어간다.
 // 서버 경계(companion_claim_signup_reward · companion_claim_coins)만 목.
 
 const calls = vi.hoisted(() => ({ order: [] as string[] }));
@@ -58,10 +59,6 @@ vi.mock("../lib/coin-wallet-api", async (original) => ({
 type Event = { name: string; [key: string]: unknown };
 const named = (events: readonly Event[], prefix: string) =>
   events.filter((event) => event.name.startsWith(prefix));
-const tapGotIt = () =>
-  act(() => {
-    fireEvent.tap(within(screen.getByTestId(ids.gotIt)).getByText(/./), {});
-  });
 
 beforeEach(async () => {
   calls.order = [];
@@ -77,7 +74,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("SR-I1 손님 지도엔 카드 — 보임 한 번, 누르면 로그인 화면 · 가입하면 지도로 돌아와 손님 문구의 보상 모달, 카드는 사라진다", async () => {
+test("SR-I1 손님 지도엔 가입 권유 카드가 없다(개정 2026-11-29) — 묻지도 않고 카드 이벤트도 없다", async () => {
   const host = installGuestHost({
     store: new Map([
       [guestMarkerKey, "1"],
@@ -88,7 +85,6 @@ test("SR-I1 손님 지도엔 카드 — 보임 한 번, 누르면 로그인 화�
   await renderGuestApp(host, {
     platform: "ios",
     appProps: {
-      // 튜토리얼 전이면 첫 유닛 안내가 지도를 덮어 지도가 한가하지 않다 — 카드 · 모달은 그 뒤에 선다.
       progressSeed: legacyPassedSeed,
       episodeIntroEventSink: (event) => void events.push(event as never),
     },
@@ -96,37 +92,12 @@ test("SR-I1 손님 지도엔 카드 — 보임 한 번, 누르면 로그인 화�
   openTab("journey");
   await flush();
 
-  expect(screen.getByTestId(ids.card).textContent).toContain("Get 100 Yeopjeon free");
+  expect(present("journey-map-screen")).toBe(true);
+  expect(screen.queryByText("Get 100 Yeopjeon free")).toBeNull();
+  expect(screen.queryByText("Sign up")).toBeNull();
+  expect(present(ids.modal)).toBe(false);
   expect(calls.order).toEqual([]);
-  openTab("messenger");
-  await flush();
-  expect(present(ids.card)).toBe(false);
-  openTab("journey");
-  await flush();
-  expect(named(events, "signup_reward_card").map((event) => event.name)).toEqual([
-    "signup_reward_card_shown",
-  ]);
-  expect(named(events, "signup_reward_card")[0]).toMatchObject({ surface: "learning" });
-
-  fireEvent.tap(screen.getByTestId(ids.card), {});
-  await flush();
-  expect(present("login-screen-title")).toBe(true);
-  expect(named(events, "signup_reward_card").map((event) => event.name)).toEqual([
-    "signup_reward_card_shown",
-    "signup_reward_card_tapped",
-  ]);
-
-  tapButtonIn("login-screen-method-google");
-  await flushRounds();
-  expect(present("login-screen-title")).toBe(false);
-  expect(present(ids.card)).toBe(false);
-  expect(screen.getByTestId(ids.modal).textContent).toContain(
-    "Your guest progress is saved to your account.",
-  );
-  expect(calls.order[0]).toBe("signup");
-  expect(named(events, "signup_reward_shown")).toEqual([
-    expect.objectContaining({ amount: "100", surface: "learning" }),
-  ]);
+  expect(named(events, "signup_reward")).toEqual([]);
 });
 
 const memberStore = () =>
@@ -148,21 +119,19 @@ const boot = (store: Map<string, string>) => ({
   },
 });
 
-test("SR-I2 새 계정 회원: 지급 100 → 처음부터 가입한 문구의 모달 → Got it이면 날아간 뒤 닫힘, 다음 실행엔 묻지도 띄우지도 않음 · 카드 없음", async () => {
+test("SR-I2 새 계정 회원: 서버가 아직 100을 주면 모달 · 날기 없이 지갑 칩에 들어가고, 다음 실행엔 묻지 않는다", async () => {
+  coins.result = null; // 출시 지급 물음 실패 — 칩은 가입 보상 응답의 잔액
   const store = memberStore();
   await renderSignedInApp(<App progressSeed={legacyPassedSeed} />, boot(store));
   await flushRounds(4);
-  expect(present(ids.card)).toBe(false);
-  expect(screen.getByTestId(ids.modal).textContent).toContain(
-    "Use Yeopjeon to chat with the friends you meet.",
-  );
-  vi.useFakeTimers();
-  tapGotIt();
-  act(() => {
-    vi.advanceTimersByTime(3_000);
-  });
-  vi.useRealTimers();
+  expect(calls.order[0]).toBe("signup");
   expect(present(ids.modal)).toBe(false);
+  expect(screen.getByTestId("top-bar-coins")).toHaveTextContent("100");
+  // 이 기기에서 끝난 것으로 — 모달 대기가 아니다.
+  expect(JSON.parse(store.get("libitum.signup-reward.member-1") ?? "null")).toEqual({
+    amount: 100,
+    shown: true,
+  });
 
   cleanup();
   calls.order = [];
@@ -181,33 +150,17 @@ test("SR-I3 기존 회원(지급 0)은 모달 없이 엽전 출시 모달이 그
   expect(calls.order.slice(0, 2)).toEqual(["signup", "coins"]);
 });
 
-test("SR-I4 가입 보상과 출시 보너스를 둘 다 받으면 가입 모달이 먼저, 닫은 뒤 출시 모달", async () => {
+test("SR-I4 가입 보상과 출시 보너스를 둘 다 받으면 가입 모달 없이 출시 모달이 곧바로 — 묻는 차례는 가입 보상이 먼저", async () => {
   await renderSignedInApp(<App progressSeed={legacyPassedSeed} />, boot(memberStore()));
-  await flushRounds(4);
-  expect(present(ids.modal)).toBe(true);
-  expect(present(launch.coins)).toBe(false);
-  vi.useFakeTimers();
-  tapGotIt();
-  act(() => {
-    vi.advanceTimersByTime(3_000);
-  });
-  vi.useRealTimers();
   await flushRounds(4);
   expect(present(ids.modal)).toBe(false);
   expect(present(launch.coins)).toBe(true);
+  expect(calls.order.slice(0, 2)).toEqual(["signup", "coins"]);
 });
 
-test("SR-I5 새 계정은 출시 보너스가 없어(ADR-0174) 가입 모달 뒤 엽전 출시 모달 없이 채팅 모달만", async () => {
+test("SR-I5 새 계정은 출시 보너스가 없어(ADR-0174) 가입 모달 · 엽전 출시 모달 없이 채팅 모달만", async () => {
   coins.result = { learning: 10, bonus: 0, balance: 110, newAccount: true };
   await renderSignedInApp(<App progressSeed={legacyPassedSeed} />, boot(memberStore()));
-  await flushRounds(4);
-  expect(present(ids.modal)).toBe(true);
-  vi.useFakeTimers();
-  tapGotIt();
-  act(() => {
-    vi.advanceTimersByTime(3_000);
-  });
-  vi.useRealTimers();
   await flushRounds(4);
   expect(calls.order).toContain("coins");
   expect(present(ids.modal)).toBe(false);

@@ -1,4 +1,5 @@
-// 여정 맵 루트의 일회성 안내를 한 자리에서 잇습니다 — 가입 보상(ADR-0174) → 푸시 캠페인 보상(ADR-0175) → Chat Plus 첫 구독
+// 여정 맵 루트의 일회성 안내를 한 자리에서 잇습니다 — 첫날 무제한 시작 안내(ADR-0186 개정 5, 가입 보상 창이 있던 자리 · 가입 보상
+// ADR-0174는 지급만 묻고 모달 없음) → 푸시 캠페인 보상(ADR-0175) → Chat Plus 첫 구독
 // 보너스(ADR-0196) → 엽전 출시 · 채팅 모달(ADR-0140) → 끝낸 에피소드 업데이트 안내(시안 G-A) → Letters 추천(ADR-0169). 둘 다 지도가 한가할 때만(진행을 읽었고 · 지도 루트 · 겹침 · 티켓 대화상자 · 설문 · 연속 학습 축하 없음).
 
 import type { ReactNode } from "@lynx-js/react";
@@ -15,6 +16,7 @@ import { useLaunchCoins, type LaunchCoins } from "./use-launch-coins";
 import { useSignupReward } from "./use-signup-reward";
 import { usePushReward } from "./use-push-reward";
 import { useSubscriptionBonus } from "./use-subscription-bonus";
+import { useWelcomeNotice } from "./use-welcome-notice";
 import { useWelcomePass } from "./use-welcome-pass";
 import { pushRewardGuideOn } from "./push-reward-record";
 import { guestUnlimitedPass, type UnlimitedPass } from "../lib/unlimited-pass";
@@ -56,28 +58,25 @@ export function useMapNotices(input: MapNoticesInput): {
   const updateOpen = useRef(false);
   // Letters 추천이 떠 있으면 엽전 · 업데이트 안내도 그 위로 끼어들지 않습니다(리뷰 m1) — 지난 그림의 값.
   const lettersOpen = useRef(false);
-  // 가입 보상(ADR-0174)이 엽전 출시보다 먼저 — 같은 그림에서 미룸을 알도록 먼저 부르고, 출시 결선의 칩 · 잔액은 지난 그림의 것을 씁니다.
+  // 가입 보상(ADR-0174)의 지급 물음이 엽전 출시보다 먼저 — 같은 그림에서 미룸을 알도록 먼저 부르고, 출시 결선의 잔액은 지난 그림의 것을 씁니다.
   const launchRef = useRef<LaunchCoins | null>(null);
   const launchOpen = useRef(false);
-  // 푸시 보상(ADR-0175)은 가입 보상 다음 · 엽전 출시 앞 — 가입 보상이 지난 그림의 푸시 모달을 보고 끼어들지 않습니다.
+  // 푸시 보상(ADR-0175)은 첫날 시작 안내 다음 · 엽전 출시 앞 — 시작 안내가 지난 그림의 푸시 모달을 보고 끼어들지 않습니다.
   const pushOpen = useRef(false);
-  // 구독 보너스(ADR-0196)는 푸시 보상 다음 · 엽전 출시 앞 — 가입 보상이 지난 그림의 보너스 모달을 보고 끼어들지 않습니다.
+  // 구독 보너스(ADR-0196)는 푸시 보상 다음 · 엽전 출시 앞 — 시작 안내가 지난 그림의 보너스 모달을 보고 끼어들지 않습니다.
   const bonusOpen = useRef(false);
   // 알림 권한 창의 답을 기다리는 동안 어떤 안내도 그 밑에 서지 않습니다(ADR-0176 D5).
   const [promptAsking, setPromptAsking] = useState(false);
   const idle = input.idle && !promptAsking;
-  // 첫날 무제한 티켓(ADR-0186) — 회원만, 따로 안내 모달 없음. 구독 중이면 없고 구독 상태를 모르는 동안은 칩을 그리지 않습니다(개정 2).
-  // 요금제 결선이 없으면(비회원 · 플래그 꺼짐) 구독 없음과 같습니다. 가입 보상 창이 선물 두 줄로 알립니다(개정 3).
-  // 시작은 가입 보상 창이 처음 선 때(개정 4) — 창이 앞에 있는 동안(튜토리얼 중 · 창 대기)은 없습니다.
-  const welcome = useWelcomePass(
-    input.wiring.plans?.subscription ?? "none",
-    tutorialDone(input.progress, input.wiring.legacyTutorialPassed),
-  );
+  // 첫날 무제한 티켓(ADR-0186) — 회원만. 구독 중이면 없고 구독 상태를 모르는 동안은 칩을 그리지 않습니다(개정 2). 요금제 결선이
+  // 없으면(비회원 · 플래그 꺼짐) 구독 없음과 같습니다. 개정 5 — 튜토리얼을 끝낸 순간부터 1시간, 시작 안내 한 번(옛 24시간 창은 유지).
+  const done = tutorialDone(input.progress, input.wiring.legacyTutorialPassed);
+  const welcome = useWelcomePass(input.wiring.plans?.subscription ?? "none", done);
   const welcomePass = welcome.pass;
-  const signup = useSignupReward({
-    welcomePassOnShown: welcome.onShown,
-    onWelcomeShown: welcome.markShown,
-    wiring: input.wiring,
+  const guideOn = pushRewardGuideOn(input.progress, input.wiring.legacyTutorialPassed);
+  const notice = useWelcomeNotice({
+    welcome,
+    guideOn,
     idle:
       idle &&
       !launchOpen.current &&
@@ -85,16 +84,17 @@ export function useMapNotices(input: MapNoticesInput): {
       !lettersOpen.current &&
       !pushOpen.current &&
       !bonusOpen.current,
-    tutorialDone: tutorialDone(input.progress, input.wiring.legacyTutorialPassed),
-    chip: () => launchRef.current?.coinCount ?? null,
+  });
+  const signup = useSignupReward({
+    wiring: input.wiring,
+    idle,
     acceptBalance: (balance) => launchRef.current?.acceptServerBalance(balance),
   });
-  const guideOn = pushRewardGuideOn(input.progress, input.wiring.legacyTutorialPassed);
   const push = usePushReward({
     wiring: input.wiring,
     idle:
       idle &&
-      !signup.open &&
+      !notice.open &&
       !signup.holdsLaunch &&
       !launchOpen.current &&
       !updateOpen.current &&
@@ -109,7 +109,7 @@ export function useMapNotices(input: MapNoticesInput): {
     entitlements: input.wiring.plans?.entitlements ?? null,
     idle:
       idle &&
-      !signup.open &&
+      !notice.open &&
       !signup.holdsLaunch &&
       !push.holdsLater &&
       !launchOpen.current &&
@@ -125,7 +125,13 @@ export function useMapNotices(input: MapNoticesInput): {
     wiring: input.wiring,
     catalogProgress: input.progress,
     localCoins: input.localCoins,
-    idle: idle && !updateOpen.current && !lettersOpen.current && !signup.holdsLaunch && !later,
+    idle:
+      idle &&
+      !notice.open &&
+      !updateOpen.current &&
+      !lettersOpen.current &&
+      !signup.holdsLaunch &&
+      !later,
     onStartChatting: input.onStartChatting,
   });
   launchRef.current = launch;
@@ -134,7 +140,7 @@ export function useMapNotices(input: MapNoticesInput): {
     catalog: input.catalog,
     sections: input.sections,
     progress: input.progress,
-    ready: idle && !launch.open && !signup.open && !later && !lettersOpen.current,
+    ready: idle && !launch.open && !notice.open && !later && !lettersOpen.current,
   });
   useEffect(() => {
     updateOpen.current = updateNotice.open;
@@ -144,7 +150,7 @@ export function useMapNotices(input: MapNoticesInput): {
     trail: input.wiring.learningTrail,
     more: input.wiring.more,
     ready:
-      idle && !launch.open && !signup.open && !later && !updateNotice.open && !updateOpen.current,
+      idle && !launch.open && !notice.open && !later && !updateNotice.open && !updateOpen.current,
   });
   useEffect(() => {
     lettersOpen.current = letters.open;
@@ -156,7 +162,7 @@ export function useMapNotices(input: MapNoticesInput): {
     idle:
       input.idle &&
       !input.promptGate.shopOpen &&
-      !signup.open &&
+      !notice.open &&
       !later &&
       !launch.open &&
       !updateNotice.open &&
@@ -175,15 +181,15 @@ export function useMapNotices(input: MapNoticesInput): {
   useMessengerMediaHooks(launch.acceptServerBalance, input.wiring.messengerChat.eventSink);
   return {
     coinCount: ((count) => (count === null ? null : Math.max(0, count - streak.held)))(
-      bonus.coinCount(push.coinCount(signup.coinCount(launch.coinCount))),
+      bonus.coinCount(push.coinCount(launch.coinCount)),
     ),
     streakReward: streak.wiring,
-    blocking: updateNotice.open || letters.open || signup.open || push.open || bonus.open,
+    blocking: updateNotice.open || letters.open || notice.open || push.open || bonus.open,
     holdsHeader: promptAsking,
     ticketPass: laterTimedPass(push.ticketPass, welcomePass),
     layer: (
       <>
-        {signup.layer}
+        {notice.layer}
         {push.layer}
         {bonus.layer}
         {launch.layer}

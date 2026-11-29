@@ -103,9 +103,31 @@ test("UP9. 보상 이용권(timed)은 남은 시간(올림) · 전체 시간 · 
   expect(unlimitedPassView(pass, start + 6.5 * HOUR)).toEqual({
     kind: "timed",
     on: { year: 2026, month: 11, day: 22 },
-    hoursLeft: 18,
-    totalHours: 24,
+    unit: "hours",
+    left: 18,
+    total: 24,
     remaining: 17.5 / 24,
   });
-  expect(unlimitedPassView(pass, start + 30 * HOUR)).toMatchObject({ hoursLeft: 0, remaining: 0 });
+  // 한 시간보다 긴 이용권은 마지막 한 시간도 시간 단위(「1 hour left」).
+  expect(unlimitedPassView(pass, start + 23.5 * HOUR)).toMatchObject({ unit: "hours", left: 1 });
+  expect(unlimitedPassView(pass, start + 30 * HOUR)).toMatchObject({ left: 0, remaining: 0 });
+});
+
+test("UP10. 한 시간 이하 이용권(첫날 무제한 — ADR-0186 개정 5)은 분 단위 — 남은 분(올림) · 전체 60분", () => {
+  const MINUTE = 60 * 1000;
+  const start = at(2026, 11, 29, 21);
+  const pass = { kind: "timed", startedAtMs: start, endsAtMs: start + 60 * MINUTE } as const;
+  expect(unlimitedPassView(pass, start)).toEqual({
+    kind: "timed",
+    on: { year: 2026, month: 11, day: 29 },
+    unit: "minutes",
+    left: 60,
+    total: 60,
+    remaining: 1,
+  });
+  expect(unlimitedPassView(pass, start + 17.5 * MINUTE)).toMatchObject({ left: 43, total: 60 });
+  // 마지막 몇 초도 「0」이 아니라 1분.
+  expect(unlimitedPassView(pass, start + 60 * MINUTE - 1000)).toMatchObject({ left: 1 });
+  // 시계를 되돌려 시작 전이어도 전체를 넘지 않는다(「61 of 60」 없음).
+  expect(unlimitedPassView(pass, start - 90 * 1000)).toMatchObject({ left: 60, total: 60 });
 });

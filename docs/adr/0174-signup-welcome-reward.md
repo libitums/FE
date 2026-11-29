@@ -1,7 +1,8 @@
 # ADR-0174 — 가입 보상: 새 계정에 엽전 100을 한 번 · 손님 지도 카드 · 보상 모달 · 칩으로 날기
 
-- 상태: **채택 — 앱 · 서버 파일 구현, 서버 마이그레이션 운영 적용 전.** (`20261222120000_signup_welcome_reward.sql`은 사용자가 적용한다.)
-- 날짜: 2026-11-21.
+- 상태: **채택 — 앱 · 서버 파일 구현, 서버 마이그레이션 운영 적용됨**(2026-11-29 운영 SELECT: `signup_reward` 100 · `signup_reward_since` 2026-11-21). **2026-11-29 끄기 결정** — 아래 개정.
+- 날짜: 2026-11-21. **개정 2026-11-29(사용자 결정 「튜토리얼 클리어하면 100 주는 것 제거」)** — 손님 지도 카드 · 보상 모달 · 엽전 날기를
+  앱에서 걷어내고, 서버 설정 `signup_reward`는 다음 빌드 출시 때 0으로 끈다(코디네이터). 아래 「개정 — 가입 보상 끄기」가 D4 · D5 · D6 · D7을 대신한다.
 - **사용자 결정**
   - 시안 확정(2026-11-21) — 캔버스 [WYayACLFZcHN1MjCib8AZP](https://claude.ai/artifact/WYayACLFZcHN1MjCib8AZP)의 Main(손님 카드) · Reward(보상 모달) · Wallet(칩으로 날기).
   - 「새 그림을 그리지 않는다」 — 손으로 그린 CSS/SVG 주머니가 어색했다. 앱에 있는 그림만: 상점의 `coin-pouch.webp` · `big-pouch.webp`, `coinIcon` · `coinTextColor`.
@@ -139,3 +140,28 @@
   닫기 · 뒤로가기는 그대로다. 손님 이어받기 문장은 제목 아래 그대로 둔다. 적용되지 않으면 이 ADR의 창 그대로다.
 - D7 `signup_reward_shown`에 `unlimited`(shown · none)를 더했다(ADR-0029 적용 기록).
 - 이 ADR의 서버 · 지급 · 순서는 바뀌지 않는다. 결정과 끝 시각 표기는 [ADR-0186](0186-first-day-unlimited-tickets.md) D7.
+
+## 개정 — 가입 보상 끄기 (2026-11-29, 사용자 결정)
+
+- **사용자 결정**: 「튜토리얼 클리어하면 100 주는 것 제거」 — 다음 빌드 출시에 맞춰 끈다. 서버 설정 0은 출시 때 코디네이터가 한다(이 PR은 서버를 바꾸지 않는다).
+- **앱(이 PR, 브랜치 `feat/tutorial-reward-1h`)**
+  - 손님 지도의 「Get 100 Yeopjeon free — Sign up」 카드(`SignupRewardCard` · 앱 상수 `SIGNUP_REWARD_AMOUNT` · 자리 `signup-reward-layout`)를 지운다 — D4 폐기.
+  - 가입 보상 창(「WELCOME GIFT · You're signed up!」) · 엽전 줄 · 금액 오름 · 엽전 날기 · 선물 두 줄(`SignupRewardGifts`, ADR-0186 개정 3)을 지운다 — D5 · D6 폐기.
+    보상 모달 틀(`RewardModal`)은 푸시 보상 · 구독 보너스 · 첫날 무제한 시작 안내(ADR-0186 개정 5)가 그대로 쓴다.
+  - 지급 물음(D1 RPC)은 남긴다: 서버가 아직 100을 주는 동안 새 앱이 받으면 그 잔액이 지갑 칩에 들어가는 것으로 끝(모달 없이). 기록은 언제나
+    `{ amount, shown: true }`라 다시 묻지 않는다. 엽전 출시 지급(ADR-0140)은 첫 물음이 끝날 때까지만 미룬다(`signupRewardHoldsLaunch`) — 가입 모달이 없어 날기 대기도 없다.
+  - 이벤트 `signup_reward_card_shown` · `signup_reward_card_tapped` · `signup_reward_shown`(D7)은 더 내지 않는다. 이름은 분석 계약(AN1)에 남긴다(지난 자료를 읽기 위해).
+  - 문구 `cardTitle` · `cardBody` · `signUp` · `title` · `bodyGuest` · `coinsLine`(8개 언어)을 지운다. `tag`(WELCOME GIFT) · `unlimitedUntil`은 시작 안내가 쓴다.
+- **언제 무엇이 바뀌나**
+
+  | | 서버 `signup_reward` = 100(지금 · 출시 전) | 서버 = 0(출시 때 끔) |
+  | --- | --- | --- |
+  | 옛 앱 | 지금 그대로 — 손님 카드 · 튜토리얼 뒤 가입 보상 창(+100 · 날기) | 카드는 남지만(앱 상수) 지급 0 → 창이 서지 않음(D1 「0이면 끔」). 카드 문구 「Get 100」은 옛 앱에 남는다 |
+  | 새 앱 | 카드 · 창 없음. 새 계정이 받으면 100이 지갑 칩에만 | 카드 · 창 없음, 지급 0 |
+
+- **출시 때 서버 작업(코디네이터)**: `update companion.settings set signup_reward = 0 where id;` — 2026-11-29 운영 SELECT로 지금 100 확인.
+  끄면 `companion_claim_coins()`의 「새 계정은 출시 보너스 없음」(D8, `signup_reward_since` 기준)은 그대로다 — 새 계정은 엽전 100도 출시 보너스도 받지 않는다.
+- **대가**: 옛 앱의 손님 카드 「Get 100 Yeopjeon free」는 서버를 꺼도 남아, 가입해도 100이 오지 않는다(옛 앱이 강제 업데이트될 때까지). 서버를 끄지 않은 채
+  새 앱만 나가면 새 계정은 안내 없이 엽전 100이 생긴다(칩 숫자만 오름).
+- **테스트**: unit SR-U4 · SR-U6(기록 · 미룸) · SR-U9(문구), integration SR-I1 ~ I5(`App.signup-reward` — 손님 카드 없음 · 받으면 칩에만 · 지급 0 · 출시 모달 순서),
+  PR-I7(가입 보상을 받아도 푸시 보상 모달이 곧바로).

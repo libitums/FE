@@ -128,8 +128,9 @@ test("UM7. 보상 이용권(timed, ADR-0175) — 남은 시간 · 끝 날 · N o
   const { onClose, onManageSubscription } = renderModal({
     kind: "timed",
     on: { year: 2026, month: 11, day: 22 },
-    hoursLeft: 18,
-    totalHours: 24,
+    unit: "hours",
+    left: 18,
+    total: 24,
     remaining: 0.75,
   });
 
@@ -147,4 +148,30 @@ test("UM7. 보상 이용권(timed, ADR-0175) — 남은 시간 · 끝 날 · N o
   fireEvent.tap(id("got-it"));
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(onManageSubscription).not.toHaveBeenCalled();
+});
+
+test("UM8. 첫날 무제한(1시간, ADR-0186 개정 5)은 분 단위 — 「43 minutes left」 · 「43 of 60 minutes」, 1분이면 단수", () => {
+  renderModal({
+    kind: "timed",
+    on: { year: 2026, month: 11, day: 29 },
+    unit: "minutes",
+    left: 43,
+    total: 60,
+    remaining: 43 / 60,
+  });
+  expect(id("days-left")).toHaveTextContent("43 minutes left");
+  expect(id("day-progress")).toHaveTextContent("43 of 60 minutes");
+  expect(id("period").getAttribute("accessibility-label")).toBe(
+    "43 minutes left. Ends Nov 29. 43 of 60 minutes",
+  );
+  cleanup();
+  renderModal({
+    kind: "timed",
+    on: { year: 2026, month: 11, day: 29 },
+    unit: "minutes",
+    left: 1,
+    total: 60,
+    remaining: 1 / 60,
+  });
+  expect(id("days-left")).toHaveTextContent("1 minute left");
 });

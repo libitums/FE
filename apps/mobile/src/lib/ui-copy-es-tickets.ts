@@ -36,6 +36,9 @@ export const ticketsEs: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)} de ${String(total)} días`,
     hoursLeft: (hours) => (hours === 1 ? "Queda 1 hora" : `Quedan ${String(hours)} horas`),
     hourProgress: (left, total) => `${String(left)} de ${String(total)} horas`,
+    minutesLeft: (minutes) =>
+      minutes === 1 ? "Queda 1 minuto" : `Quedan ${String(minutes)} minutos`,
+    minuteProgress: (left, total) => `${String(left)} de ${String(total)} minutos`,
     activeMessage: "Empieza cualquier lección sin boleto.",
     endingMessage: "Después, las lecciones vuelven a usar boletos.\nConservas todo tu progreso.",
     manage: "Gestionar suscripción",
