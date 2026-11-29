@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { act, cleanup, render } from "@lynx-js/react/testing-library";
+import { act, cleanup, fireEvent, render } from "@lynx-js/react/testing-library";
 
 import { createFakeMissionSource } from "../screens/roleplay-mission/mission-fake-source";
 import {
@@ -43,6 +43,7 @@ test("MEH-UI1 모든 목표로 닫히면 「Mission complete!」 · 마무리 �
   tapButton("roleplay-mission-preview-start");
   await settle();
   for (const text of ["아이스 아메리카노 한 잔 주세요", "포장이요", "카드로 할게요", "얼마예요?"]) {
+    fireEvent.tap(id("roleplay-mission-type-button"), {});
     typeInto("roleplay-mission-input", text);
     typeInto("roleplay-mission-input", text, "confirm");
     await settle();
@@ -50,8 +51,8 @@ test("MEH-UI1 모든 목표로 닫히면 「Mission complete!」 · 마무리 �
   expect(id("roleplay-mission-talk")).toHaveAttribute("data-phase", "ended");
   expect(id("roleplay-mission-turns-left")).toHaveTextContent("Mission complete!");
   expect(id("roleplay-mission-status")).toHaveTextContent("Mission complete!");
-  expect(id("roleplay-mission-goal-price")).toHaveAttribute("data-done", "true");
-  expect(id("roleplay-mission-log")).toHaveTextContent("나오면 불러 드릴게요");
+  expect(id("roleplay-mission-goal-dot-price")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("나오면 불러 드릴게요");
   expect(maybe("roleplay-mission-report")).not.toBeInTheDocument();
   await act(async () => {
     vi.advanceTimersByTime(MISSION_END_HOLD_MS);

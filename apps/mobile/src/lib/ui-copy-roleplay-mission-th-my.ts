@@ -4,6 +4,7 @@
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { missionExtraMy, missionExtraTh } from "./ui-copy-roleplay-mission-extra-more";
 import type { RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
+import { missionSceneMy, missionSceneTh } from "./ui-copy-roleplay-mission-scene";
 
 export const roleplayMissionTh: RoleplayMissionCopy = {
   ...roleplayMissionListCopy.th,
@@ -73,6 +74,7 @@ export const roleplayMissionTh: RoleplayMissionCopy = {
     retryGrading: "ลองอีกครั้ง",
   },
   extra: missionExtraTh,
+  scene: missionSceneTh,
 };
 
 export const roleplayMissionMy: RoleplayMissionCopy = {
@@ -147,4 +149,5 @@ export const roleplayMissionMy: RoleplayMissionCopy = {
     retryGrading: "ထပ်စမ်းရန်",
   },
   extra: missionExtraMy,
+  scene: missionSceneMy,
 };

@@ -75,12 +75,12 @@ describe("미션 목록 항목", () => {
     expect(roleplayItemAccessibilityLabel(mission, false, uiCopyEn)).toBe(
       "Order a coffee, Mission · 4 goals · Best 73, Report ready",
     );
-    expect(roleplayItemAccessibilityLabel(story, false, uiCopyEn)).toBe(
-      "Coffee, Roleplay · 3 lines",
-    );
+    // 안 L1 — 미션이 켜지면 대본형 카드는 「Script」.
+    expect(story).toMatchObject({ script: true });
+    expect(roleplayItemAccessibilityLabel(story, false, uiCopyEn)).toBe("Coffee, Script · 3 lines");
   });
 
-  test("MR-U3 카드 둘째 줄 — 목표 수와 최고 기록(없으면 생략)", () => {
+  test("MR-U3 카드 둘째 줄(안 L1) — 목표 수 · 최고 기록, 기록이 없으면 값(엽전 정액 · 오늘 무료), 형태 낱말은 배지가 맡는다", () => {
     const base = {
       form: "mission",
       unitId: "mission-u06-cafe",
@@ -91,10 +91,16 @@ describe("미션 목록 항목", () => {
       imageUrl: null,
       reportBadge: null,
     } as const;
-    expect(roleplayItemSubtitle({ ...base, bestScore: 73 }, uiCopyEn)).toBe(
-      "Mission · 4 goals · Best 73",
+    expect(roleplayItemSubtitle({ ...base, bestScore: 73 }, uiCopyEn)).toBe("4 goals · Best 73");
+    expect(roleplayItemSubtitle({ ...base, bestScore: null }, uiCopyEn)).toBe("4 goals");
+    const priced = { ...base, bestScore: null, price: { cost: 5, free: false } };
+    expect(roleplayItemSubtitle(priced, uiCopyEn)).toBe("4 goals · 5 Yeopjeon");
+    expect(roleplayItemSubtitle({ ...priced, price: { cost: 5, free: true } }, uiCopyEn)).toBe(
+      "4 goals · Free today",
     );
-    expect(roleplayItemSubtitle({ ...base, bestScore: null }, uiCopyEn)).toBe("Mission · 4 goals");
+    expect(roleplayItemAccessibilityLabel(priced, false, uiCopyEn)).toBe(
+      "Order a coffee, Mission · 4 goals · 5 Yeopjeon",
+    );
   });
 
   test("MR-U4 선택 → route: 미션은 roleplay-mission, 대본형은 그대로 roleplay-story", () => {

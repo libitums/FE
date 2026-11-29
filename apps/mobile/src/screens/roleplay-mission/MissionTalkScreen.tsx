@@ -1,57 +1,46 @@
 import { useEffect, useState } from "@lynx-js/react";
 import type { ReactNode } from "@lynx-js/react";
 
-import { Dialog } from "@libitums/ui-lynx/dialog";
-
-import { ChatLog } from "../../components/chat/ChatLog";
 import { MicPermissionSheet } from "../../components/mic-permission/MicPermissionSheet";
-import { ChatIncomingRow, ChatTextBubble } from "../../components/chat/ChatMessageRow";
-import { ChatTypingRow } from "../../components/chat/ChatTypingRow";
 import { lightStatusBarIcons } from "../../lib/status-bar-icons";
 import { useUiCopy } from "../../lib/ui-copy";
-import type { UiCopy } from "../../lib/ui-copy.contract";
 import { useMissionCopy } from "../../lib/ui-copy-roleplay-mission-tables";
-import type { RoleplayMissionCopy } from "../../lib/ui-copy-roleplay-mission";
 import { useScreenBack } from "../../lib/use-back-handler";
 import { missionMicMode, missionMicUsable } from "./mission-mic";
+import { coverSceneArtOf, sceneLinesOf } from "./mission-scene";
 import { canAskHint, canFinishMission, canSendMission } from "./mission-session";
 import { missionTestIds as ids } from "./mission-test-ids";
-import { recordClock } from "./mission-voice";
-import type { MissionVoiceState } from "./mission-voice.contract";
 import { MissionComposer } from "./MissionComposer";
+import { MissionFeedbackCard } from "./MissionFeedbackCard";
+import { MissionHud } from "./MissionHud";
+import { MissionMicBar } from "./MissionMicBar";
+import {
+  MissionGoalToast,
+  MissionMyLine,
+  MissionSceneArtLayer,
+  MissionStatus,
+} from "./MissionSceneParts";
+import { MissionGoalsSheet } from "./MissionGoalsSheet";
+import { MissionLogSheet } from "./MissionSheets";
+import { MissionSubtitle } from "./MissionSubtitle";
 import { MissionHintCard, MissionSuccessCard } from "./MissionTalkCards";
-import { MissionTalkLine } from "./MissionTalkLine";
-import { MissionTopBar } from "./MissionTopBar";
 import type { MissionTalkScreenProps } from "./roleplay-mission.contract";
-import { loadMissionAutoPlay, saveMissionAutoPlay } from "./mission-autoplay-storage";
+import { useMissionAutoPlay } from "./use-mission-autoplay";
 import { useMissionMic } from "./use-mission-mic";
+import { missionVoiceNote } from "./mission-voice-note";
+import { MissionQuitDialog } from "./MissionQuitDialog";
+import { useGoalToast } from "./use-goal-toast";
 
-import "./roleplay-mission-talk.css";
+import "./roleplay-mission-scene.css";
 
-/**
- * 입력 줄 위 안내 — 녹음 중(시간) · 받아 적는 중 · 받아 적기 실패. 「Listening…」 · 기기 쪽 실패는 대본형 롤플레이와 같은 문구
- * (`speaking.listening` · ADR-0206의 `micPermission.listenFailed`)이고, 서버 받아 적기의 갈래는 미션 문구(파이프라인 문서 §6.5)입니다.
- */
-function voiceNote(voice: MissionVoiceState, copy: RoleplayMissionCopy, ui: UiCopy): string | null {
-  if (voice.rec === "recording") return `${ui.speaking.listening} ${recordClock(voice.seconds)}`;
-  if (voice.rec === "transcribing") return copy.extra.voice.transcribing;
-  switch (voice.notice) {
-    case null:
-      return null;
-    case "unavailable":
-      return copy.speechUnavailable;
-    case "failed":
-      return ui.micPermission.listenFailed;
-    default:
-      return copy.extra.voice[voice.notice];
-  }
-}
+type Typing = { readonly text: string; readonly key: number; readonly voice: boolean };
 
 /**
- * 미션 대화입니다(PRD §4.2 · 파이프라인 문서 §10.2) — 위 띠(장면 · 목표 · 남은 턴 · 성공 표시), 가운데 메신저 부품의 말풍선 ·
- * 입력 중 · 교정 카드(고치기 / 더 나은 표현), 아래 새 입력 줄(글 · 마이크 · 힌트 · 끝내기). 필수를 이루면 「Mission success!」
- * 카드(계속하기 / 끝내기)가 한 번 서고, 마지막 턴이 오면 끝 줄과 채점 중 줄이 서고 흐름이 리포트로 넘깁니다. 마이크는 서버 받아 적기,
- * 상대역 말은 서버 합성을 자동 재생합니다. 그만두기는 확인 뒤 — 필수 전이면 리포트 없이 나가고, 필수를 이뤘으면 끝내기입니다.
+ * 미션 대화 — 안 A 장면 몰입형 · 말하기 우선(2026-11-29 사용자 결정, 시안 Cazfs5rByU5HgruphBd9CH a01~a13). 장면 그림을 전면에 깔고
+ * 상대를 위 절반에, 계산대 위에 자막 상자(이름표 · 한국어 · 번역 · 다시 듣기 / 입력 중 점)와 직전 내 말 한 줄을 둡니다. 위는 작은
+ * HUD(목표 점 → 체크리스트 시트 · 남은 턴 · Next · 대화 기록), 아래는 큰 마이크 + Hint + Type. 글 칸은 「글로 쓰기 모드」에서만
+ * 섭니다. 힌트 · 교정 · 성공 카드는 단추 줄 위에 떠 있고, 대화 전체는 기록 시트(자동 재생 토글 포함)에서 봅니다. 그만두기 · 끝 · 채점 ·
+ * 보내지 못한 글 · 마이크 권한은 #705 그대로입니다.
  */
 export function MissionTalkScreen({
   insets,
@@ -68,73 +57,73 @@ export function MissionTalkScreen({
   const copy = useUiCopy();
   const mission = useMissionCopy();
   const [confirming, setConfirming] = useState(false);
-  const [prefill, setPrefill] = useState({ text: "", key: 0 });
-  // 받아 적은 글을 입력 칸에 넣었으면 학습자가 (고쳐서) 보낸 글도 음성 턴입니다.
-  const [heardPending, setHeardPending] = useState(false);
-  // 상대역 말 자동 재생(기기에 기억) — 꺼도 다시 듣기 · 힌트 예문 듣기는 됩니다.
-  const [autoPlay, setAutoPlay] = useState(loadMissionAutoPlay);
+  const [sheet, setSheet] = useState<"log" | "goals" | null>(null);
+  // 확신이 낮아 확인을 부탁하는 받아 적은 글 — Send(voice로 보냄) · Edit(글로 쓰기 모드) · Try again(다시 녹음).
+  const [heard, setHeard] = useState<string | null>(null);
+  const [typing, setTyping] = useState<Typing | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const enabled = canSendMission(state);
   const mic = useMissionMic(ports, state.conversationId);
   const { voice } = mic;
+  const toast = useGoalToast(state.goals, mission);
+  const autoPlay = useMissionAutoPlay(voice, state.lines);
+  const { theirs, mine } = sceneLinesOf(state.lines);
 
+  const openTyping = (text: string, viaVoice: boolean) =>
+    setTyping((value) => ({ text, key: (value?.key ?? 0) + 1, voice: viaVoice }));
   const tapMic = () => {
     "background only";
-    // 앞에서 받아 적어 입력 칸에 넣어 둔 글은 새로 말하면 지웁니다 — 실패 안내 옆에 앞 턴의 글이 남지 않게(QA 13).
-    if (heardPending && voice.state.rec === "idle") {
-      setHeardPending(false);
-      setPrefill((value) => ({ text: "", key: value.key + 1 }));
-    }
+    // 확인을 부탁하던 글은 새로 말하면 버립니다 — 실패 안내 옆에 앞 턴의 글이 남지 않게(QA 13).
+    if (heard !== null && voice.state.rec === "idle") setHeard(null);
     mic.tap((decision) => {
       if (decision.kind === "send") {
-        setHeardPending(false);
+        setHeard(null);
         onSend(decision.text, "voice");
         return;
       }
-      setHeardPending(true);
-      setPrefill((value) => ({ text: decision.text, key: value.key + 1 }));
+      setHeard(decision.text);
     });
   };
   const askQuit = () => {
     "background only";
     voice.cancelRecording();
     voice.stopPlayback();
+    setSheet(null);
     setConfirming(true);
   };
-  useScreenBack(confirming ? () => setConfirming(false) : askQuit);
+  useScreenBack(
+    confirming ? () => setConfirming(false) : sheet !== null ? () => setSheet(null) : askQuit,
+  );
 
   // 판이 끝나거나 답을 기다리는 동안에는 녹음을 버립니다(마이크 잠금, 문서 §6.1).
   useEffect(() => {
     if (!enabled && voice.state.rec === "recording") voice.cancelRecording();
   }, [enabled]);
-  // 상대역의 새 말(진입 대사 포함)을 한 번 자동 재생합니다 — 행동 지문은 서버가 읽지 않습니다.
-  const lastThem = [...state.lines].reverse().find((line) => line.kind === "them");
-  const lastMessageId = lastThem?.kind === "them" ? lastThem.messageId : null;
+  // 다음 내 말이 오면 펼친 교정은 접습니다(지난 교정은 대화 기록에서).
   useEffect(() => {
-    if (lastMessageId !== null && autoPlay)
-      voice.autoPlay(lastMessageId, { kind: "message", message_id: lastMessageId });
-  }, [lastMessageId]);
+    setFeedbackOpen(false);
+  }, [mine?.id]);
 
-  const avatar = { name: state.counterpartLabel || card.item.counterpartLabel, imageUrl: null };
-  const streaming = state.turn?.bubbles ?? [];
-  const status =
-    state.phase === "grading"
-      ? mission.grading
-      : state.phase === "ended" && state.endReason !== null
-        ? mission.ended[state.endReason]
-        : null;
+  const name = state.counterpartLabel || card.item.counterpartLabel;
+  const replay = (messageId: string) =>
+    voice.play(messageId, { kind: "message", message_id: messageId });
   const canFinish = canFinishMission(state);
-  // 힌트 카드가 열려 있으면 성공 카드는 접어 둡니다(한 번에 카드 하나 — 작은 화면에서 대화가 가려지던 것, QA 15).
-  const successShown =
-    state.successPrompt === "shown" && state.endReason === null && state.hint === null;
+  const endedLabel = state.endReason === null ? null : mission.ended[state.endReason];
+  const grading = state.phase === "grading";
   const check =
-    voice.state.check === null || voice.state.rec !== "idle"
+    heard === null || voice.state.check === null || voice.state.rec !== "idle"
       ? null
       : voice.state.check === "notKorean"
         ? mission.extra.voice.heardNotKorean
         : mission.extra.voice.heardCheck;
-  const dialog = state.requiredDone
-    ? { ...mission.extra.quitSuccess }
-    : { title: mission.quitTitle, body: mission.quitBody, confirm: mission.quitConfirm };
+  // 떠 있는 카드는 한 번에 하나 — 힌트 > 펼친 교정 > 성공(작은 화면에서 장면이 가려지지 않게, QA 15).
+  const feedback = feedbackOpen && mine !== null && !mine.failed ? mine.correction : null;
+  const successShown =
+    state.successPrompt === "shown" &&
+    state.endReason === null &&
+    state.hint === null &&
+    feedback === null;
+  const floating = state.hint !== null || feedback !== null || successShown;
 
   return (
     <view
@@ -143,64 +132,48 @@ export function MissionTalkScreen({
       data-statusbar={lightStatusBarIcons}
       data-phase={state.phase}
     >
-      <MissionTopBar
-        insetTop={insets.top}
-        title={card.item.title.en}
-        imageUrl={card.imageUrl}
-        goals={state.goals}
-        turnsLeft={state.turnsLeft}
-        success={state.requiredDone}
-        endedLabel={state.endReason === null ? null : mission.ended[state.endReason]}
-        autoPlay={autoPlay}
-        onToggleAutoPlay={() => {
-          const next = !autoPlay;
-          setAutoPlay(next);
-          saveMissionAutoPlay(next);
-          if (!next) voice.stopPlayback();
-        }}
-        onQuit={askQuit}
-      />
-      <view className="mission-talk-body" accessibility-elements-hidden={confirming}>
-        <ChatLog testId={ids.log} jumpKey={state.sentCount}>
-          {state.lines.map((line) => (
-            <MissionTalkLine
-              key={line.id}
-              line={line}
-              avatar={avatar}
-              playback={voice.state.playback}
-              onReplay={(messageId) =>
-                voice.play(messageId, { kind: "message", message_id: messageId })
-              }
-              onSend={onSend}
-            />
-          ))}
-          {state.phase === "awaiting" && streaming.length === 0 ? (
-            <ChatTypingRow
-              avatar={avatar}
-              label={mission.typing(avatar.name)}
-              testId={ids.typing}
-            />
-          ) : null}
-          {streaming.map((bubble, index) => (
-            <ChatIncomingRow
-              key={`streaming-${String(index)}`}
-              avatar={avatar}
-              testId={ids.line(`streaming-${String(index)}`)}
-            >
-              <ChatTextBubble
-                direction="incoming"
-                speaker={avatar.name}
-                message={bubble.ko}
-                translation={null}
-              />
-            </ChatIncomingRow>
-          ))}
-          {status === null ? null : (
-            <text className="mission-talk-status" data-testid={ids.status}>
-              {status}
-            </text>
-          )}
-        </ChatLog>
+      <MissionSceneArtLayer art={card.scene ?? coverSceneArtOf(card.imageUrl)} />
+      <view
+        className={`mission-stage${floating || check !== null || typing !== null ? "" : " mission-stage-open"}`}
+        style={{ paddingTop: `${String(insets.top)}px` }}
+        accessibility-elements-hidden={confirming || sheet !== null}
+      >
+        <MissionHud
+          goals={state.goals}
+          turnsLeft={state.turnsLeft}
+          success={state.requiredDone}
+          endedLabel={endedLabel}
+          logLines={state.lines.length}
+          onFinish={canFinish && state.successPrompt === "dismissed" ? onFinish : null}
+          finishEnabled={enabled}
+          onQuit={askQuit}
+          onLog={() => setSheet("log")}
+          onGoals={() => setSheet("goals")}
+          hideNext={toast !== null}
+        />
+        {toast === null ? null : <MissionGoalToast goal={toast} />}
+        <view className="mission-stage-gap" />
+        {mine === null ? null : (
+          <MissionMyLine
+            line={mine}
+            feedbackOpen={feedback !== null}
+            onToggleFeedback={() => setFeedbackOpen((value) => !value)}
+            onRetry={onSend}
+          />
+        )}
+        <MissionSubtitle
+          name={name}
+          theirs={theirs}
+          streaming={(state.turn?.bubbles ?? []).map((bubble) => bubble.ko)}
+          typing={state.phase === "awaiting"}
+          playback={voice.state.playback}
+          compact={floating || check !== null || typing !== null}
+          dim={voice.state.rec === "recording"}
+          onReplay={replay}
+        />
+        {endedLabel === null || grading ? null : (
+          <MissionStatus grading={false} title={endedLabel} body={null} />
+        )}
         {state.hint === null ? null : (
           <MissionHintCard
             hint={state.hint}
@@ -214,64 +187,108 @@ export function MissionTalkScreen({
                   }
             }
             onUse={() => {
-              if (state.hint !== null)
-                setPrefill((value) => ({ text: state.hint?.ko ?? "", key: value.key + 1 }));
-              setHeardPending(false);
+              openTyping(state.hint?.ko ?? "", false);
+              setHeard(null);
               voice.clearCheck();
               onDismissHint();
             }}
             onClose={onDismissHint}
           />
         )}
+        {feedback === null || mine === null || state.hint !== null ? null : (
+          <view className="mission-floating" bindtap={() => setFeedbackOpen(false)}>
+            <MissionFeedbackCard original={mine.ko} correction={feedback} />
+          </view>
+        )}
         {successShown ? (
           <MissionSuccessCard canFinish={canFinish} onKeepGoing={onKeepGoing} onFinish={onFinish} />
         ) : null}
-        <MissionComposer
-          enabled={enabled}
-          micMode={missionMicMode(voice.state)}
-          transcribing={voice.state.rec === "transcribing"}
-          micUsable={missionMicUsable(voice.state)}
-          hintsLeft={state.hintsLeft}
-          canHint={canAskHint(state)}
-          note={voiceNote(voice.state, mission, copy)}
-          check={check}
-          onFinish={canFinish && state.successPrompt === "dismissed" ? onFinish : null}
-          prefill={prefill}
-          bottomInset={insets.bottom}
-          onSend={(text) => {
-            onSend(text, heardPending ? "voice" : "text");
-            setHeardPending(false);
-            voice.clearCheck();
-          }}
-          onMic={tapMic}
-          onHint={onHint}
-        />
-      </view>
-      <MicPermissionSheet mic={mic.permission} />
-      {confirming ? (
-        <view data-testid={ids.quitDialog}>
-          <Dialog
-            title={dialog.title}
-            description={dialog.body}
-            // 필수 전 그만두기는 값을 돌려주지 않으므로 머무르기가 주 단추(첫째 — 주황)입니다(QA 12). 필수 뒤는 끝내기(채점)가 주 단추.
-            actions={
-              state.requiredDone
-                ? [
-                    { id: "quit", label: dialog.confirm },
-                    { id: "cancel", label: mission.quitCancel },
-                  ]
-                : [
-                    { id: "cancel", label: mission.quitCancel },
-                    { id: "quit", label: dialog.confirm },
-                  ]
-            }
-            phase="visible"
-            bindaction={(action) => {
-              setConfirming(false);
-              if (action === "quit") onQuit();
+        {typing === null ? (
+          <MissionMicBar
+            enabled={enabled}
+            micMode={missionMicMode(voice.state)}
+            transcribing={voice.state.rec === "transcribing"}
+            micUsable={missionMicUsable(voice.state)}
+            hintsLeft={state.hintsLeft}
+            canHint={canAskHint(state)}
+            note={missionVoiceNote(voice.state, mission, copy)}
+            heard={heard === null || check === null ? null : { text: heard, check }}
+            bottomInset={insets.bottom}
+            onMic={tapMic}
+            onHint={onHint}
+            onType={() => {
+              voice.stopPlayback();
+              openTyping("", false);
+            }}
+            onHeardSend={() => {
+              if (heard !== null) onSend(heard, "voice");
+              setHeard(null);
+              voice.clearCheck();
+            }}
+            onHeardEdit={() => {
+              openTyping(heard ?? "", true);
+              setHeard(null);
+              voice.clearCheck();
             }}
           />
-        </view>
+        ) : (
+          <MissionComposer
+            key={typing.key}
+            enabled={enabled}
+            hintsLeft={state.hintsLeft}
+            canHint={canAskHint(state)}
+            initialText={typing.text}
+            bottomInset={insets.bottom}
+            onSend={(text) => {
+              onSend(text, typing.voice ? "voice" : "text");
+              setTyping(null);
+            }}
+            onHint={onHint}
+            onSpeak={() => setTyping(null)}
+          />
+        )}
+      </view>
+      {grading ? (
+        <MissionStatus grading={true} title={mission.ended.finish} body={mission.grading} />
+      ) : null}
+      {sheet === "log" ? (
+        <MissionLogSheet
+          lines={state.lines}
+          avatar={{ name, imageUrl: null }}
+          playback={voice.state.playback}
+          autoPlay={autoPlay.on}
+          onToggleAutoPlay={autoPlay.toggle}
+          onReplay={replay}
+          onSend={onSend}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+      {sheet === "goals" ? (
+        <MissionGoalsSheet
+          title={card.item.title.en}
+          goals={state.goals}
+          turnsLeft={state.turnsLeft}
+          hintsLeft={state.hintsLeft}
+          requiredDone={state.requiredDone}
+          onFinish={
+            state.requiredDone && state.endReason === null
+              ? () => {
+                  setSheet(null);
+                  onFinish();
+                }
+              : null
+          }
+          finishEnabled={canFinish}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+      <MicPermissionSheet mic={mic.permission} />
+      {confirming ? (
+        <MissionQuitDialog
+          requiredDone={state.requiredDone}
+          onClose={() => setConfirming(false)}
+          onQuit={onQuit}
+        />
       ) : null}
     </view>
   );

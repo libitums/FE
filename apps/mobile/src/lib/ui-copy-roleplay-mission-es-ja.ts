@@ -3,6 +3,7 @@
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { roleplayMissionEn, type RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
 import { missionExtraEs, missionExtraJa } from "./ui-copy-roleplay-mission-extra";
+import { missionSceneEs, missionSceneJa } from "./ui-copy-roleplay-mission-scene";
 
 export const roleplayMissionEs: RoleplayMissionCopy = {
   ...roleplayMissionEn,
@@ -75,6 +76,7 @@ export const roleplayMissionEs: RoleplayMissionCopy = {
     retryGrading: "Reintentar",
   },
   extra: missionExtraEs,
+  scene: missionSceneEs,
 };
 
 export const roleplayMissionJa: RoleplayMissionCopy = {
@@ -147,4 +149,5 @@ export const roleplayMissionJa: RoleplayMissionCopy = {
     retryGrading: "もう一度試す",
   },
   extra: missionExtraJa,
+  scene: missionSceneJa,
 };

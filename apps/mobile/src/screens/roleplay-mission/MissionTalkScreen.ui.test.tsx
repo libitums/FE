@@ -22,9 +22,10 @@ import {
 } from "./mission-ui.test-support";
 import type { MissionInputMode, MissionSessionState } from "./roleplay-mission.contract";
 
-// `ui` 계층(MT-UI1 ~): 미션 대화 화면을 실제 컴포넌트로 — 국면별 렌더(진입 대사 · 입력 중 · 끝 · 채점 중), 목표 체크리스트의
-// 접근성 이름, 보내기 · 마이크(서버 받아 적기 → 바로 보냄) · 힌트 카드(그대로 쓰기) · 그만두기 확인, 계속하기 / 끝내기 · 성공 뒤
-// 그만두기 · 더 나은 표현 카드. 음성의 다른 가지는 `MissionTalkVoice.ui.test.tsx`. 상태는 순수 리듀서로 만든다.
+// `ui` 계층(MT-UI1 ~): 미션 대화 화면(안 A 장면 몰입형 · 말하기 우선)을 실제 컴포넌트로 — 국면별 렌더(자막 상자의 진입 대사 ·
+// 입력 중 점 · 끝 · 채점 중), HUD 목표 점과 체크리스트 시트의 접근성 이름, 글로 쓰기 모드 · 마이크(서버 받아 적기 → 바로 보냄) ·
+// 힌트 카드(그대로 쓰기) · 그만두기 확인, 계속하기 / 끝내기 · 성공 뒤 그만두기 · 접힌 교정 표 → 떠 있는 카드 · 대화 기록 시트.
+// 목표 토스트 · 받아 적은 글 확인 줄은 `MissionTalkScene.ui.test.tsx`. 음성의 다른 가지는 `MissionTalkVoice.ui.test.tsx`. 상태는 순수 리듀서로 만든다.
 
 afterEach(() => {
   cleanup();
@@ -57,46 +58,86 @@ function mount(state: MissionSessionState, voice = voicePorts()) {
 
 const talking = sessionAfter(startedActions);
 
-test("MT-UI1 대화 시작 — 진입 대사 말풍선 · 목표 넷(필수 둘) · 남은 턴 · 남은 힌트", () => {
+test("MT-UI1 대화 시작 — 자막 상자의 진입 대사 · HUD 목표 점(필수 둘 | 선택 둘) · 남은 턴 · Next · 힌트 배지, 목표 점을 누르면 체크리스트 시트", () => {
   mount(talking);
   expect(id("roleplay-mission-talk")).toHaveAttribute("data-phase", "talking");
-  expect(id("roleplay-mission-talk-title")).toHaveTextContent("Order a coffee");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("10 turns left");
-  expect(id("roleplay-mission-log")).toHaveTextContent("반가워요. 뭐 드릴까요?");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("10 turns");
+  expect(id("roleplay-mission-turns-left")).toHaveAttribute("accessibility-label", "10 turns left");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("반가워요. 뭐 드릴까요?");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("카페 직원");
+  expect(id("roleplay-mission-goals")).toHaveTextContent("0/2");
+  expect(id("roleplay-mission-goals")).toHaveAttribute(
+    "accessibility-label",
+    "Open goals, 0 of 2 required done",
+  );
+  expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "false");
+  expect(id("roleplay-mission-next-goal")).toHaveTextContent("Next · Order a drink · Required");
+  // 말하기 우선 — 글 칸은 Type을 눌러야 섭니다.
+  expect(maybe("roleplay-mission-input")).not.toBeInTheDocument();
+  expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-label", "Speak");
+  expect(id("roleplay-mission-mic-bar")).toHaveTextContent("Tap to speak");
+  expect(id("roleplay-mission-type-button")).toHaveAttribute("accessibility-label", "Type instead");
+  fireEvent.tap(id("roleplay-mission-goals"), {});
+  expect(id("roleplay-mission-goals-sheet")).toBeInTheDocument();
+  expect(id("roleplay-mission-goals-sheet")).toHaveTextContent("Order a coffee");
+  expect(id("roleplay-mission-goals-sheet")).toHaveTextContent("10 turns left");
+  expect(id("roleplay-mission-goals-sheet")).toHaveTextContent("3 hints left");
+  expect(id("roleplay-mission-goal-order")).toHaveAttribute("data-next", "true");
   expect(id("roleplay-mission-goal-order")).toHaveAttribute(
     "accessibility-label",
-    "Order a drink, required, not done",
+    "Order a drink, next goal, not done",
+  );
+  expect(id("roleplay-mission-goal-pay")).toHaveAttribute(
+    "accessibility-label",
+    "Say how you'll pay, required, not done",
   );
   expect(id("roleplay-mission-goal-price")).toHaveAttribute(
     "accessibility-label",
     "Ask how much it is, optional, not done",
   );
-  expect(id("roleplay-mission-hint-button")).toHaveTextContent("Hint · 3 left");
+  expect(id("roleplay-mission-hint-button")).toHaveTextContent("3");
+  expect(id("roleplay-mission-hint-button")).toHaveAttribute(
+    "accessibility-label",
+    "Hint, 3 left, minus 5 points",
+  );
   expect(id("roleplay-mission-talk-quit")).toBeInTheDocument();
 });
 
-test("MT-UI2 글을 치고 보내면 글 그대로 text로 보낸다 — 빈 글은 보내기가 잠긴다", () => {
+test("MT-UI2 Type을 누르면 글로 쓰기 모드 — 글을 치고 보내면 글 그대로 text로 보내고 말하기 줄로 돌아간다, 빈 글은 보내기가 잠긴다", () => {
   const { onSend } = mount(talking);
+  fireEvent.tap(id("roleplay-mission-type-button"), {});
+  expect(maybe("roleplay-mission-mic")).not.toBeInTheDocument();
+  expect(id("roleplay-mission-speak-instead")).toHaveAttribute(
+    "accessibility-label",
+    "Speak instead",
+  );
   expect(id("roleplay-mission-send")).toHaveAttribute("data-enabled", "false");
   typeInto("roleplay-mission-input", "아메리카노 한 잔 주세요");
   expect(id("roleplay-mission-send")).toHaveAttribute("data-enabled", "true");
   expect(id("roleplay-mission-send")).toHaveAttribute("accessibility-label", "Send");
   fireEvent.tap(id("roleplay-mission-send"), {});
   expect(onSend).toHaveBeenCalledWith("아메리카노 한 잔 주세요", "text");
+  expect(maybe("roleplay-mission-input")).not.toBeInTheDocument();
+  expect(id("roleplay-mission-mic")).toBeInTheDocument();
+  // 마이크(말하기로 돌아가기)는 쓰던 글 없이 단추 줄로 돌아갑니다.
+  fireEvent.tap(id("roleplay-mission-type-button"), {});
+  fireEvent.tap(id("roleplay-mission-speak-instead"), {});
+  expect(maybe("roleplay-mission-composer")).not.toBeInTheDocument();
 });
 
-test("MT-UI3 답 기다림 — 입력 중 줄이 서고 보내기 · 마이크가 잠긴다", () => {
+test("MT-UI3 답 기다림 — 자막 상자 안에 입력 중 점, 보낸 말은 한 줄로 남고 마이크 · Type이 잠긴다", () => {
   mount(sessionAfter([...startedActions, { type: "send", text: "안녕하세요", inputMode: "text" }]));
   expect(id("roleplay-mission-typing")).toHaveAttribute(
     "accessibility-label",
     "카페 직원 is typing",
   );
+  expect(id("roleplay-mission-subtitle")).toContainElement(id("roleplay-mission-typing"));
+  expect(id("roleplay-mission-my-line")).toHaveTextContent("안녕하세요");
   expect(id("roleplay-mission-mic")).toHaveAttribute("accessibility-traits", "disabled");
-  typeInto("roleplay-mission-input", "또");
-  expect(id("roleplay-mission-send")).toHaveAttribute("data-enabled", "false");
+  expect(id("roleplay-mission-type-button")).toHaveAttribute("data-enabled", "false");
 });
 
-test("MT-UI4 이룬 목표는 체크되고 낭독이 done, 교정 카드는 내 글 아래 선다", () => {
+test("MT-UI4 이룬 목표는 점이 체크되고 시트 낭독이 done, 교정은 접힌 표 — 누르면 떠 있는 카드로 연다", () => {
   const state = sessionAfter([
     ...startedActions,
     { type: "send", text: "가지고 가요", inputMode: "text" },
@@ -116,19 +157,31 @@ test("MT-UI4 이룬 목표는 체크되고 낭독이 done, 교정 카드는 내 
     event("done", { assistantMessageId: A1, creditsSpent: 0, balance: null }),
   ]);
   mount(state);
-  expect(id("roleplay-mission-goal-stay")).toHaveAttribute("data-done", "true");
-  expect(id("roleplay-mission-goal-stay")).toHaveAttribute(
-    "accessibility-label",
-    "Say for here or to go, optional, done",
-  );
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns left");
+  expect(id("roleplay-mission-goal-dot-stay")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("네, 포장해 드릴게요.");
+  expect(id("roleplay-mission-feedback-tag")).toHaveAttribute("data-kind", "better");
+  expect(id("roleplay-mission-feedback-tag")).toHaveTextContent("MORE NATURAL");
+  expect(maybe("roleplay-mission-better-card")).not.toBeInTheDocument();
+  fireEvent.tap(id("roleplay-mission-feedback-tag"), {});
+  expect(id("roleplay-mission-feedback-tag")).toHaveAttribute("data-open", "true");
   // 더 나은 표현 — 대본형 close와 같은 말(✓ · 초록 제목 · 점선 정답 상자), 제목 낱말은 메신저 교정과 같은 「MORE NATURAL」.
   expect(id("roleplay-mission-better-card")).toHaveAttribute("data-kind", "better");
   expect(id("roleplay-mission-better-card-title")).toHaveTextContent("MORE NATURAL");
   expect(id("roleplay-mission-better-card-answer-ko")).toHaveTextContent("포장이요");
   expect(id("roleplay-mission-better-card-answer-meaning")).toHaveTextContent("To go, please.");
   expect(maybe("roleplay-mission-fix-card")).not.toBeInTheDocument();
+  // 다시 누르면 접힙니다. 대화 기록 시트에는 지난 교정 카드 · 상대 말이 그대로 있습니다.
+  fireEvent.tap(id("roleplay-mission-feedback-tag"), {});
+  expect(maybe("roleplay-mission-better-card")).not.toBeInTheDocument();
+  tapRound("roleplay-mission-log-button");
   expect(id("roleplay-mission-log")).toHaveTextContent("네, 포장해 드릴게요.");
+  expect(id("roleplay-mission-log")).toContainElement(id("roleplay-mission-better-card"));
+  fireEvent.tap(id("roleplay-mission-goals"), {});
+  expect(id("roleplay-mission-goal-stay")).toHaveAttribute(
+    "accessibility-label",
+    "Say for here or to go, optional, done",
+  );
 });
 
 test("MT-UI5 보내지 못한 글은 Not sent와 다시 보내기 — 누르면 그 줄 id와 함께 같은 글을 다시 보낸다(실패 줄은 치움)", () => {
@@ -185,8 +238,10 @@ test("MT-UI7 힌트 단추 → 부름, 펼친 카드는 한국어 · 로마자 �
   expect(id("roleplay-mission-hint-card")).toHaveTextContent("카드로 할게요.");
   expect(id("roleplay-mission-hint-card")).toHaveTextContent("kadeuro halgeyo.");
   expect(id("roleplay-mission-hint-card")).toHaveTextContent("Each hint takes 5 points.");
-  expect(id("roleplay-mission-hint-button")).toHaveTextContent("Hint · 2 left");
+  expect(id("roleplay-mission-hint-button")).toHaveTextContent("2");
   tapButton("roleplay-mission-hint-use");
+  // Use this는 글로 쓰기 모드를 예문으로 채워 엽니다 — 거기서는 Hint가 작은 알약입니다.
+  expect(id("roleplay-mission-hint-button")).toHaveTextContent("Hint · 2 left");
   expect(second.onDismissHint).toHaveBeenCalledTimes(1);
   expect(id("roleplay-mission-send")).toHaveAttribute("data-enabled", "true");
   fireEvent.tap(id("roleplay-mission-send"), {});
@@ -259,7 +314,11 @@ test("MT-UI11 필수를 이루면 Mission success! 카드 · 위 띠의 성공 �
   const state = sessionAfter(requiredDoneTurn);
   const { onKeepGoing, onFinish } = mount(state);
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns left · Mission success");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns");
+  expect(id("roleplay-mission-turns-left")).toHaveAttribute(
+    "accessibility-label",
+    "7 turns left, Mission success",
+  );
   expect(maybe("roleplay-mission-finish-button")).not.toBeInTheDocument();
   tapButton("roleplay-mission-success-continue");
   expect(onKeepGoing).toHaveBeenCalledTimes(1);
@@ -267,7 +326,7 @@ test("MT-UI11 필수를 이루면 Mission success! 카드 · 위 띠의 성공 �
   expect(onFinish).toHaveBeenCalledTimes(1);
 });
 
-test("MT-UI12 카드를 닫으면 입력 줄 위에 Finish 글 단추가 남고, 누르면 끝내기", () => {
+test("MT-UI12 카드를 닫으면 HUD 오른쪽에 Finish 알약이 남고, 누르면 끝내기", () => {
   const { onFinish } = mount(sessionAfter([...requiredDoneTurn, { type: "continue" }]));
   expect(maybe("roleplay-mission-success-card")).not.toBeInTheDocument();
   expect(id("roleplay-mission-finish-button")).toHaveTextContent("Finish");

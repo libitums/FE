@@ -204,6 +204,16 @@ export type MissionSessionAction =
 
 // ------------------------------------------------------------------ 화면 props
 
+/**
+ * 대화 화면(안 A)의 장면 그림 — 주소와 크롭. 그림은 화면을 덮도록 채우고(`aspectFill`) `zoom`배로 키워 세로 `shiftY`(0 = 위 맞춤,
+ * 0.5 = 가운데) 자리를 남깁니다.
+ */
+export type MissionSceneArt = {
+  readonly imageUrl: string;
+  readonly zoom: number;
+  readonly shiftY: number;
+};
+
 /** 미리보기 · 대화 · 리포트가 함께 쓰는 미션 한 칸(목록 값 + 장면 그림). */
 export type MissionCard = {
   readonly item: MissionListItem;
@@ -212,6 +222,11 @@ export type MissionCard = {
   readonly imageUrl: string | null;
   /** 「Episode n.」의 n. 카탈로그에 없으면 `null`. */
   readonly ordinal: number | null;
+  /**
+   * 대화 화면(안 A)의 장면 그림 — 상대가 정면에 선 에피소드 컷과 크롭(`missionSceneArtOf`, 앱 쪽 표). 없으면(`undefined` · `null`)
+   * 표지 그림(`imageUrl`)을 가운데 맞춤으로 깝니다.
+   */
+  readonly scene?: MissionSceneArt | null;
 };
 
 export type MissionPreviewScreenProps = {

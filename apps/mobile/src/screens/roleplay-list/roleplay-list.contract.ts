@@ -19,6 +19,11 @@ export type StoryRoleplayItem = {
   readonly lineCount: number;
   /** 카드 바탕 그림 — 그 에피소드 표지의 첫 그림(절대 URL). 없으면 단색 면입니다. */
   readonly imageUrl: string | null;
+  /**
+   * 미션 스위치가 켜져 미션 카드와 나란히 설 때 참 — 둘째 줄 형태 낱말이 「Script」(문서 아이콘)가 됩니다(안 L1). 꺼져 있으면
+   * 없음(지금 「Roleplay」 그대로).
+   */
+  readonly script?: boolean;
 };
 
 /**
@@ -42,6 +47,8 @@ export type MissionRoleplayItem = {
    */
   readonly reportBadge: MissionReportBadgeState | null;
   readonly imageUrl: string | null;
+  /** 이번 판의 값(안 L1 둘째 줄) — 엽전 정액과 오늘 무료가 남았는가. 기록이 있으면 최고 기록이 대신 섭니다. */
+  readonly price?: { readonly cost: number; readonly free: boolean };
   /** 구획이 열렸어도 서버가 이 미션을 아직 열지 않았으면(`unlocked: false`) 참 — 대본형 잠김과 같은 표시로 섭니다. */
   readonly locked?: boolean;
 };

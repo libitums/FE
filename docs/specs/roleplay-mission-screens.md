@@ -190,3 +190,28 @@ main의 대본형 화면 코드는 고치지 않았다 — 가져다 쓰기만 �
   `#fail`(보내기 한 번 실패) · `#gradefail`(첫 채점 실패), 녹음 길이는 실제로 누른 시간. 절차는 [QA 시나리오](../e2e/roleplay-mission.md).
 - **확인**: unit `mission-mic` MMIC-U1 ~ U3 · `mission-fake-store` MF-S1 ~ S6 / ui `MissionTalkMic.ui` MM-UI1 ~ UI6 · `MissionFeedbackCard.ui` MT-UI15 ~ UI16 · `MissionTalkVoice.ui` MV-UI1 · UI2 · UI7(개정).
 
+
+## 13. v5 — 대화 화면 장면 몰입형 · 말하기 우선(사용자 결정, 시안 Cazfs5rByU5HgruphBd9CH 안 A a01~a15)
+
+대화 화면을 메신저형(#705)에서 **안 A 장면 몰입형**으로, 입력을 **2번 — 말하기 기본, 글은 「Type」을 눌러야 열리는 보조**로 바꿨다. 서버 · 리듀서 · 계약은 그대로이고 화면 배치만 바뀐다.
+
+| 자리 | 구성 | 주요 test id |
+|---|---|---|
+| 장면 | 에피소드 장면 컷(상대가 계산대 너머 정면)을 화면 전체에 `aspectFill`로 깔고 `zoom` · `shiftY`로 크롭(위 · 아래 그늘). 캐릭터 단독 그림이 없어 **앱 쪽 표**(`mission-scene.ts` `SCENE_ART`: u01-water → `pre-5` · u06-cafe → `pre-5-v2`, 콘텐츠 그림 포트로 원격 로드)로 정하고, 표에 없으면 미리보기 표지 그림을 가운데 맞춤 | `-scene-art` |
+| HUD | 그만두기 · 목표 점(필수 ● · 선택 ◌, 이루면 주황 체크) + 「n/필수 수 ⌄」(누르면 목표 시트, 낭독 「Open goals, n of m required done」) · 남은 턴 알약(성공 확정이면 주황 면, 낭독에 「Mission success」) · 대화 기록 단추. 둘째 줄 「Next · 다음 목표 · Required」, 성공 카드를 닫은 뒤 그 줄 오른쪽 끝에 Finish 알약. 제목 줄 · 목표 글 목록 · 자동 재생 토글은 걷었다 | `-talk-quit` · `-goals` · `-goal-dot-<id>`(`data-done`) · `-turns-left`(`data-success`) · `-next-goal` · `-finish-button` · `-log-button` |
+| 목표 토스트 | 목표를 새로 이루면 Next 줄 자리에 흰 알약 「GOAL DONE · Required + 목표」 2초 · 낭독. 어느 목표인지는 순수 함수 `justDoneGoals`(필수 먼저) | `-goal-toast` |
+| 자막 상자 | 계산대 위 VN 상자 — 주황 이름표(재생 중 물결) · 한국어 22/30 · 번역 · 다시 듣기. 답을 기다리면 같은 자리에 점 셋(「… is typing」), 받는 중이면 흐르는 글. 새 상대 말은 낭독(live region 몫). 카드 · 확인 상자 · 글로 쓰기 모드에서는 한국어만으로 접힌다 | `-subtitle`(`data-compact`) · `-subtitle-replay` · `-typing` |
+| 직전 내 말 | 자막 위 오른쪽 주황 한 줄 + 접힌 교정 표(MORE NATURAL 초록 / FIX · IN KOREAN 빨강). 표를 누르면 `MissionFeedbackCard`가 단추 줄 위에 떠 있는 카드로 열리고, 다음 내 말이 오면 접힌다. 보내지 못했으면 `UnsentMessage` | `-my-line` · `-feedback-tag`(`data-kind` · `data-open`) · `-fix-card` · `-better-card` |
+| 단추 줄 | 큰 마이크 76(주색 면 + 바깥 고리, 녹음 중 멈춤 · 진한 고리, 아래 「Tap to speak / Tap to stop」) · Hint(남은 수 배지) · Type. 마이크 위 한 줄에 녹음 시간 · 받아 적는 중 · 실패 안내. 녹음 · 받아 적는 동안 Hint · Type 잠김 | `-mic-bar` · `-mic`(`data-listening` · `data-mode`) · `-hint-button` · `-type-button` · `-composer-note` |
+| 받아 적은 글 확인 | 확신이 낮으면 점선 상자(「Did I hear that right?」/ 한국어 아님 + 글)와 Try again · Send · Edit. Send는 voice로 보내고, Edit은 그 글로 글로 쓰기 모드를 연다(보내면 voice) | `-heard-check` · `-heard-text` · `-heard-retry` · `-heard-send` · `-heard-edit` |
+| 글로 쓰기 모드 | Type · 힌트 Use this · Edit에서만 — 마이크(말하기로 돌아가기) · 글 칸(열 때 초점) · 보내기, 위 오른쪽 작은 Hint 알약. 키보드 높이 처리는 #705 그대로. 보내면 단추 줄로 돌아간다 | `-composer` · `-speak-instead` · `-input` · `-send` |
+| 떠 있는 카드 | 힌트 > 펼친 교정 > 성공 순으로 한 번에 하나(#705 카드 그대로) | `-hint-card` · `-success-card` |
+| 끝 · 채점 | 끝이면 자막 아래 「Out of turns」 등 알약, 채점 중이면 장면 위 짙은 막 가운데 「Mission complete! · Scoring your conversation…」 | `-status` |
+| 대화 기록 시트 | `AppBottomSheet`(「Conversation」) 안에 #705 `MissionTalkLine` 목록, 머리에 자동 재생 켜기/끄기 | `-log-sheet` · `-log` · `-auto-play`(`data-on`) |
+| 목표 시트 | `AppBottomSheet`(「Goals」 + 미션 이름) — 남은 턴 · 힌트 칩, REQUIRED / OPTIONAL · BONUS 구획(n/m), 이룸 초록 체크 · 흐린 글 · 「Done」(목표별 이룬 턴은 서버가 주지 않아 「Turn n」은 뺌), 다음 목표 옅은 주황 면 · 「Next」. 필수를 다 이루면 맨 위 초록 「Required complete」 띠와 「Finish and see report」(성공 카드 · HUD Finish와 같은 끝내기), 그 전에는 아래 안내 한 줄 | `-goals-sheet` · `-goal-<id>`(`data-done` · `data-next`) · `-goals-complete` · `-goals-finish` |
+
+- **그대로**: 힌트 · 성공 카드, 그만두기 · 끝내기 대화상자(`MissionQuitDialog`로 옮김), 끝 · 채점 상태, 보내지 못한 글, 마이크 권한 시트, `use-mission-mic` · 30초 상한, 자동 재생 규칙(`use-mission-autoplay.ts`로 옮김).
+- **문구**: `useMissionCopy().scene`(`ui-copy-roleplay-mission-scene.ts`, 8개 언어 — 영어 정본, 나머지 번역 초안) · 목록 카드 몫(`badge` · `cost` · `freeToday` · `script`). 미션 화면만 import해 스위치가 꺼진 release에서 함께 빠진다.
+- **목록 카드 안 L1**: 미션 카드에 주황 테 · 아래 띠 · 왼쪽 위 「MISSION」 배지(과녁), 둘째 줄 「n goals · Best n」(기록이 없으면 「n Yeopjeon」 · 오늘 무료면 「Free today」), Report ready는 초록 알약. 미션이 켜졌을 때만 대본형 둘째 줄이 「Script · n lines」(문서 아이콘) — 꺼진 release는 지금 「Roleplay · n lines」 그대로. 테스트 id `roleplay-list-item-decor-mission-<id>`.
+- **시안과 다른 점**: 남은 턴 알약은 성공 뒤에도 글이 「n turns」뿐(「· Mission success」는 낭독에만 — 390 폭에서 기록 단추를 밀어냄), Finish 알약은 둘째 줄 오른쪽, 자동 재생 토글은 시트 제목 줄이 아니라 그 아래 줄, 목표 시트의 「Turn n」 없음, 힌트 카드의 Close hint는 #705 그대로 짙은 면.
+- **확인**: unit `mission-scene` MS-U1 ~ U7 / ui `MissionTalkScene.ui` MSC-UI1 ~ UI8 · `RoleplayCard.mission.ui` RCM-UI1 ~ UI4 · `MissionTalkScreen.ui` · `MissionTalkVoice.ui` · `MissionTalkMic.ui`(개정) / integration `App.roleplay-mission` MI1 · MI2 · MI8(개정).

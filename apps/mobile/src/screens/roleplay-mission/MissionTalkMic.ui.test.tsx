@@ -4,7 +4,6 @@ import { act, cleanup, fireEvent, render, screen, within } from "@lynx-js/react/
 import { stubSpeechHost } from "../../lib/speech-host.test-support";
 import type { SpeechHostOptions } from "../../lib/speech-host.test-support";
 import { MissionTalkScreen } from "./MissionTalkScreen";
-import { MISSION_FIXTURE_IDS } from "./mission-fixture";
 import {
   cafeCard,
   id,
@@ -85,7 +84,7 @@ test("MM-UI2 사전 안내의 Not now는 시트만 닫는다 — 글 입력은 �
   tapSheet("not-now");
   await settle();
   expect(sheet()).not.toBeInTheDocument();
-  expect(id("roleplay-mission-input")).toBeInTheDocument();
+  expect(id("roleplay-mission-type-button")).toHaveAttribute("data-enabled", "true");
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   expect(sheet()).not.toBeInTheDocument();
@@ -170,7 +169,7 @@ test("MM-UI6 한 번에 한 목소리 — 녹음 중에는 다시 듣기가 재�
   const voice = voicePorts();
   mount(voice);
   await settle();
-  const replay = `roleplay-mission-replay-${MISSION_FIXTURE_IDS.opening}`;
+  const replay = "roleplay-mission-subtitle-replay";
   fireEvent.tap(id("roleplay-mission-mic"), {});
   await settle();
   const played = voice.device.played.length;

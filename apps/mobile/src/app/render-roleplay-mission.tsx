@@ -23,6 +23,7 @@ export function renderRoleplayMission(
       source={roleplayMissionSource()}
       device={roleplayMissionAudioDevice()}
       imageUrlOf={(episodeId) => firstCoverImageOf(wiring.episodeContent, episodeId)}
+      contentImageUrlOf={wiring.episodeContent.imageUrlOf}
       ordinalOf={(episodeId) =>
         wiring.catalogSections.find((section) => section.episodeId === episodeId)?.ordinal ?? null
       }
