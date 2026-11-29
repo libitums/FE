@@ -4,6 +4,7 @@ import type { OutboundRequest } from "./delete-account.contract.ts";
 import type { MissionVoiceDeps, MissionVoiceLog } from "./mission-voice-http.ts";
 import { missionVoiceEnvFrom, type MissionVoiceEnv } from "./mission-voice-env.ts";
 import { silentWav } from "./mission-voice-wav.ts";
+import { quietSpeechPcm } from "./speech-audio.test-support.ts";
 
 export const voiceUser = "00000000-0000-4000-8000-0000000000aa";
 export const voiceConversation = "00000000-0000-4000-8000-0000000000cc";
@@ -97,7 +98,7 @@ export function fakeVoice(
       const next = tts.shift() ?? { status: 500 };
       if ("throws" in next) throw thrown(next.throws);
       return next.status === 200
-        ? new Response(new Uint8Array([0xff, 0xfb, 1, 2]), { status: 200 })
+        ? new Response(quietSpeechPcm() as BodyInit, { status: 200 })
         : new Response("busy", { status: next.status });
     }
     const sign = /\/storage\/v1\/object\/sign\/companion-media\/(.+)$/.exec(url);

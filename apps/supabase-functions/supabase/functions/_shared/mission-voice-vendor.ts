@@ -6,14 +6,15 @@ import type { MissionSttWord } from "./companion-contract/index.ts";
 import {
   ELEVEN_URL,
   EngineError,
-  elevenSpeech,
   type Fetch,
   objectUrl,
   type StorageEnv,
   uploadMedia,
 } from "./companion-media-engines.ts";
 import { MEDIA_BUCKET } from "./companion-media-purge.ts";
+import { elevenSpeech, type SpeechAudio } from "./eleven-speech.ts";
 import { serviceKeyHeaders } from "./service-key.ts";
+import { speechAudioVersion } from "./speech-mp3.ts";
 
 /** 벤더 실패의 두 갈래 — `busy`(429) · `server`(5xx · 시간 초과 · 연결 실패 · 알 수 없는 응답). `retryable`은 한 번 다시 해도 되는가. */
 export class VoiceVendorError extends Error {
@@ -113,13 +114,13 @@ export async function scribeTranscribe(
 
 // ------------------------------------------------------------------ TTS
 
-/** 1단계 `elevenSpeech`(mp3 44.1kHz 128kbps)를 부르고 오류를 두 갈래로 바꾼다. */
+/** 1단계 `elevenSpeech`(크기를 맞춘 mp3, ADR-0220)를 부르고 오류를 두 갈래로 바꾼다. */
 export async function missionSpeech(
   fetchImpl: Fetch,
   apiKey: string,
   input: { readonly voiceId: string; readonly model: string; readonly text: string },
   timeoutMs: number,
-): Promise<Uint8Array> {
+): Promise<SpeechAudio> {
   try {
     return await elevenSpeech(fetchImpl, apiKey, input, timeoutMs);
   } catch (error) {
@@ -135,10 +136,14 @@ export async function missionSpeech(
 const hex = (bytes: ArrayBuffer) =>
   [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-/** 같은 (모델 · 음성 · 읽는 글)은 같은 파일 — 사용자 사이에서 공유하는 캐시 자리. 글은 경로에 넣지 않고 SHA-256으로. */
+/**
+ * 같은 (후처리 판 · 모델 · 음성 · 읽는 글)은 같은 파일 — 사용자 사이에서 공유하는 캐시 자리. 글은 경로에 넣지 않고 SHA-256으로.
+ * 후처리 판(`speechAudioVersion`, ADR-0220)이 맨 앞이라, 판이 오르면 옛 파일(`mission-tts/<모델>/…`, 날것 mp3)을 다시 주지 않는다.
+ * 옛 파일은 `mission-tts/` 아래라 고아 정리에서 빠진 채 남지만 더는 서명하지 않는다.
+ */
 export async function missionTtsPath(model: string, voice: string, spoken: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(spoken));
-  return `mission-tts/${model.replace(/[^A-Za-z0-9_.-]/g, "_")}/${voice}/${hex(digest)}.mp3`;
+  return `mission-tts/${speechAudioVersion}/${model.replace(/[^A-Za-z0-9_.-]/g, "_")}/${voice}/${hex(digest)}.mp3`;
 }
 
 /**

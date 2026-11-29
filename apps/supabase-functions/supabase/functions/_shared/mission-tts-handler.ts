@@ -2,8 +2,8 @@
 //
 // 흐름: 인증 → 본문(`missionTtsRequestSchema` — 메시지 id 또는 힌트 번호만, 글은 받지 않는다) →
 //   `companion_mission_voice_begin`(소유 · 판당 · 하루 상한 · 서버가 DB에서 읽을 글을 꺼냄: 말 조각만, 행동 지문 제외) →
-//   읽기 글 정규화(`spokenText` — 숫자를 한국어 수로) → 캐시 자리(`mission-tts/<모델>/<음성>/<sha256>.mp3`)에 서명 → 있으면 끝(캐시 적중) →
-//   없으면 ElevenLabs(1단계 `elevenSpeech`, 연결 실패 · 5xx만 한 번 다시) → 비공개 버킷 `companion-media`에 올림 → 서명 → `_finish`.
+//   읽기 글 정규화(`spokenText` — 숫자를 한국어 수로) → 캐시 자리(`mission-tts/v2/<모델>/<음성>/<sha256>.mp3`)에 서명 → 있으면 끝(캐시 적중) →
+//   없으면 ElevenLabs(1단계 `elevenSpeech` — PCM을 받아 −16 LUFS로 맞춘 mp3, ADR-0220. 연결 실패 · 5xx만 한 번 다시) → 비공개 버킷 `companion-media`에 올림 → 서명 → `_finish`.
 // 돌려주기: 서명 주소(1단계 음성과 같은 버킷 · mp3). 응답 본문으로 스트리밍하지 않는 까닭은 README 미션 음성 절.
 // 실패는 가벼운 오류 `tts_unavailable`(503) — 앱은 조용히 글자만 둔다. 대화는 막지 않는다.
 
@@ -20,6 +20,7 @@ import {
   voiceErrorResponse,
   voiceRejection,
 } from "./mission-voice-http.ts";
+import type { SpeechAudio } from "./eleven-speech.ts";
 import { spokenText } from "./mission-voice-spoken.ts";
 import {
   missionSpeech,
@@ -120,7 +121,7 @@ export function createMissionTtsHandler(
     }
 
     const started = deps.nowMs();
-    let audio: { value: Uint8Array; retries: number };
+    let audio: { value: SpeechAudio; retries: number };
     try {
       audio = await withOneRetry(() =>
         missionSpeech(
@@ -136,7 +137,7 @@ export function createMissionTtsHandler(
     }
     const vendorMs = deps.nowMs() - started;
     try {
-      await uploadMissionAudio(deps.fetch, env, path, audio.value, storageTimeout);
+      await uploadMissionAudio(deps.fetch, env, path, audio.value.bytes, storageTimeout);
       url = await signMissionAudio(deps.fetch, env, path, missionTtsSignSeconds, storageTimeout);
     } catch {
       url = null;
@@ -146,7 +147,8 @@ export function createMissionTtsHandler(
       ...meta,
       vendorMs,
       retries: audio.retries,
-      bytes: audio.value.length,
+      bytes: audio.value.bytes.length,
+      loudness: audio.value.loudness,
     });
     return respond(ok({ url, expiresAt: expiresAt(), cached: false, mime: "audio/mpeg" }), "ok", {
       chars: spoken.length,

@@ -233,7 +233,7 @@ es · ja · id · vi 번역은 필요. 점수 항 구역을 앱에 낼지는 사
 | ② 받아 적기 | WAV → STT | ElevenLabs Scribe v3: `model_id=scribe_v3` · `language_code=kor` · `tag_audio_events=false` · `timestamps_granularity=word`(낱말 시각 · logprob → 확신도 보존) | 빈 결과 → 다시 말하기 · 글자 입력 안내. 429 → 몇 초 뒤 다시. 5xx · 타임아웃 → 다시 말하기 · 글자 입력. 턴은 세지 않음 |
 | ③ 받아 적은 글 | 기본: **입력 칸에 넣고 학습자가 고치거나 그대로 보냄**. 설정 「바로 보내기」를 켜면 곧장 보냄 | — | — |
 | ④ 턴 | 상대역 답 · 교정 · 판정(A · C 담당) | 앱 서버 SSE 순서 `start → delta → correction → mission → done` | 「Not sent」 + 다시 보내기 |
-| ⑤ 듣기 | 상대역 답의 **말 조각만** TTS → 자동 재생(진입 대사 포함). 행동 지문은 읽지 않음 | ElevenLabs `eleven_v4_turbo`, `/v1/text-to-speech/<voice>/stream`, `output_format=mp3_44100_128`. 읽는 글은 숫자를 한국어 수로(「1잔」 → 「한잔」) | 글자만 보이고 대화는 이어짐(작은 안내) |
+| ⑤ 듣기 | 상대역 답의 **말 조각만** TTS → 자동 재생(진입 대사 포함). 행동 지문은 읽지 않음 | ElevenLabs `eleven_v4_turbo`, `/v1/text-to-speech/<voice>`, `output_format=pcm_24000` → 서버가 −16 LUFS로 맞춘 24kHz 64kbps mp3(ADR-0220). 읽는 글은 숫자를 한국어 수로(「1잔」 → 「한잔」) | 글자만 보이고 대화는 이어짐(작은 안내) |
 
 - **끊고 말하기(barge-in)**: 재생 중에 마이크를 누르면 재생을 멈추고 녹음.
 - **자동 재생 정책**: 첫 사용자 동작(「Start mission」) 안에서 오디오를 열어 둔다. 막히면 조용히 넘어가고 재생 단추로 듣는다. 화면이 가려지면(백그라운드) 멈춘다.
@@ -311,8 +311,8 @@ es · ja · id · vi 번역은 필요. 점수 항 구역을 앱에 낼지는 사
 | 200 | `MissionTtsResponse` `{url, expiresAt, cached, mime: "audio/mpeg"}` — 비공개 버킷 `companion-media`의 서명 주소(1시간). 만료되면 같은 요청(캐시 적중, 비용 없음) |
 | 오류 | `tts_unavailable` 503(`detail.reason` busy · server · failed — 조용히 글자만) · `voice_target_not_found` 404 · `mission_not_found` 404 · `voice_limit` 429 · `voice_not_configured` 503 |
 | 글 | SQL이 메시지의 말 조각(speech)만 이어 붙인다(행동 지문 · 서술 제외) → 숫자 읽기 정규화(`spokenText`) → ≤ 400자 |
-| 벤더 | `eleven_v4_turbo`, 음성 = 미션 파일 `counterpart.voice`(u01 점원 `l6fNdLYgoqjfTIPUeFc9` · u06 도윤 `rCm09Tf1yMYbOyCRLDyB`), mp3 44.1kHz 128kbps(1단계 `elevenSpeech`) |
-| 캐시 | 파일 `mission-tts/<모델>/<음성>/<읽는 글 sha256>.mp3` — 판 · 사용자와 무관(진입 대사 · 같은 문장은 한 번만 합성). 판 상태와 무관하게 자기 판이면 된다(끝난 턴의 마지막 답 · 다시 듣기) |
+| 벤더 | `eleven_v4_turbo`, 음성 = 미션 파일 `counterpart.voice`(u01 점원 `l6fNdLYgoqjfTIPUeFc9` · u06 도윤 `rCm09Tf1yMYbOyCRLDyB`), PCM 24kHz → −16 LUFS · 트루 피크 −1.5 dBTP 안쪽으로 맞춘 mp3 24kHz 64kbps(1단계 `elevenSpeech`, ADR-0220) |
+| 캐시 | 파일 `mission-tts/v2/<모델>/<음성>/<읽는 글 sha256>.mp3`(`v2` = 소리 크기 맞추기 판, ADR-0220) — 판 · 사용자와 무관(진입 대사 · 같은 문장은 한 번만 합성). 판 상태와 무관하게 자기 판이면 된다(끝난 턴의 마지막 답 · 다시 듣기) |
 
 **상한 · 기록**(엽전은 따로 받지 않는다 — 판 단위 과금, 원가 절감은 나중): 판당 받아 적기 ≤ 턴 상한 × 3, 합성 ≤ (턴 상한 + 1 + 힌트 상한) × 3, 사용자 하루(UTC) 받아 적기 1800초 ·
 합성 20000자(값은 `companion.settings`의 `mission_voice_per_turn` · `mission_stt_daily_seconds` · `mission_tts_daily_chars`, 배수 0 = 음성 끔). 호출마다 `companion.mission_voice_calls`
