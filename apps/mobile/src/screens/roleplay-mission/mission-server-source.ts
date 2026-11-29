@@ -160,18 +160,14 @@ export function createMissionRemote(deps: MissionRemoteDeps): MissionSource {
       try {
         const token = await deps.token();
         const config = deps.config();
-        if (deps.upload === null) return failed("voice_not_configured");
+        const upload = deps.upload;
+        if (upload === null) return failed("voice_not_configured");
         if (token === null || config === null) return failed("invalid_session");
         const headers = { apikey: config.anonKey, Authorization: `Bearer ${token}` };
-        const result = await deps.upload(
-          clip.uri,
-          `${config.url}/functions/v1/mission-stt`,
-          headers,
-          {
-            contract_version: String(MISSION_CONTRACT_VERSION),
-            conversation_id: conversationId,
-          },
-        );
+        const result = await upload(clip.uri, `${config.url}/functions/v1/mission-stt`, headers, {
+          contract_version: String(MISSION_CONTRACT_VERSION),
+          conversation_id: conversationId,
+        });
         if (result.kind !== "response") return failed("speech_unavailable");
         if (isSuccessStatus(result.status)) {
           const value = missionSttOf(result.body);
