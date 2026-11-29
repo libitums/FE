@@ -58,9 +58,12 @@
 		7C1D0A862E1000010086AB03 /* NetworkStatusModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AB04 /* NetworkStatusModuleTests.swift */; };
 		7C1D0A872E1000010087AB03 /* ChatStreamModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */; };
 		7C1D0A892E1000010089AB01 /* StoryPhotoModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A892E1000010089AB02 /* StoryPhotoModule.swift */; };
+		7C1D0A8A2E100001008AAB05 /* MissionRecorderFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A8A2E100001008AAB06 /* MissionRecorderFiles.swift */; };
+		7C1D0A8A2E100001008AAB01 /* MissionRecorderModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A8A2E100001008AAB02 /* MissionRecorderModule.swift */; };
 		AD7E0A1A2F0000010000B001 /* RewardedAdModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E0A1A2F0000010000B002 /* RewardedAdModule.swift */; };
 		7C1D0A892E1000010089AB05 /* StoryPhotoFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A892E1000010089AB06 /* StoryPhotoFiles.swift */; };
 		7C1D0A892E1000010089AB03 /* StoryPhotoModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A892E1000010089AB04 /* StoryPhotoModuleTests.swift */; };
+		7C1D0A8A2E100001008AAB03 /* MissionRecorderModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A8A2E100001008AAB04 /* MissionRecorderModuleTests.swift */; };
 		7C1D0A882E1000010088AB03 /* ExternalLinkModuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A882E1000010088AB04 /* ExternalLinkModuleTests.swift */; };
 		7C1D0A862E1000010086AA05 /* AppVersionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1D0A862E1000010086AA06 /* AppVersionTests.swift */; };
 		4C1D0C5E0A1F2B3C4DAE0000 /* PushNotificationModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C1D0C5E0A1F2B3C4D9E0000 /* PushNotificationModule.swift */; };
@@ -152,6 +155,8 @@
 		7C1D0A862E1000010086AB02 /* NetworkStatusModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusModule.swift; sourceTree = "<group>"; };
 		7C1D0A872E1000010087AB02 /* ChatStreamModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStreamModule.swift; sourceTree = "<group>"; };
 		7C1D0A892E1000010089AB02 /* StoryPhotoModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryPhotoModule.swift; sourceTree = "<group>"; };
+		7C1D0A8A2E100001008AAB06 /* MissionRecorderFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionRecorderFiles.swift; sourceTree = "<group>"; };
+		7C1D0A8A2E100001008AAB02 /* MissionRecorderModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionRecorderModule.swift; sourceTree = "<group>"; };
 		AD7E0A1A2F0000010000B002 /* RewardedAdModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardedAdModule.swift; sourceTree = "<group>"; };
 		7C1D0A892E1000010089AB06 /* StoryPhotoFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryPhotoFiles.swift; sourceTree = "<group>"; };
 		7C1D0A882E1000010088AB02 /* ExternalLinkModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkModule.swift; sourceTree = "<group>"; };
@@ -169,6 +174,7 @@
 		7C1D0A862E1000010086AB04 /* NetworkStatusModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkStatusModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStreamModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A892E1000010089AB04 /* StoryPhotoModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryPhotoModuleTests.swift; sourceTree = "<group>"; };
+		7C1D0A8A2E100001008AAB04 /* MissionRecorderModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MissionRecorderModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A882E1000010088AB04 /* ExternalLinkModuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkModuleTests.swift; sourceTree = "<group>"; };
 		7C1D0A862E1000010086AA06 /* AppVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersionTests.swift; sourceTree = "<group>"; };
 		4C1D0C5E0A1F2B3C4D9E0000 /* PushNotificationModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationModule.swift; sourceTree = "<group>"; };
@@ -305,6 +311,8 @@
 				7C1D0A872E1000010087AB02 /* ChatStreamModule.swift */,
 				7C1D0A882E1000010088AB02 /* ExternalLinkModule.swift */,
 				7C1D0A892E1000010089AB02 /* StoryPhotoModule.swift */,
+				7C1D0A8A2E100001008AAB06 /* MissionRecorderFiles.swift */,
+				7C1D0A8A2E100001008AAB02 /* MissionRecorderModule.swift */,
 				AD7E0A1A2F0000010000B002 /* RewardedAdModule.swift */,
 				7C1D0A892E1000010089AB06 /* StoryPhotoFiles.swift */,
 				9E5C0A1A2F0000010000A002 /* PurchasesModule.swift */,
@@ -336,6 +344,7 @@
 				7C1D0A872E1000010087AB04 /* ChatStreamModuleTests.swift */,
 				7C1D0A882E1000010088AB04 /* ExternalLinkModuleTests.swift */,
 				7C1D0A892E1000010089AB04 /* StoryPhotoModuleTests.swift */,
+				7C1D0A8A2E100001008AAB04 /* MissionRecorderModuleTests.swift */,
 				7C1D0A862E1000010086AA06 /* AppVersionTests.swift */,
 				5E27C0DE2F00000100000009 /* CrashReportingTests.swift */,
 				4C1D0C5E0A1F2B3C4DBE0000 /* PushNotificationModuleTests.swift */,
@@ -605,6 +614,8 @@
 				7C1D0A872E1000010087AB01 /* ChatStreamModule.swift in Sources */,
 				7C1D0A882E1000010088AB01 /* ExternalLinkModule.swift in Sources */,
 				7C1D0A892E1000010089AB01 /* StoryPhotoModule.swift in Sources */,
+				7C1D0A8A2E100001008AAB05 /* MissionRecorderFiles.swift in Sources */,
+				7C1D0A8A2E100001008AAB01 /* MissionRecorderModule.swift in Sources */,
 				AD7E0A1A2F0000010000B001 /* RewardedAdModule.swift in Sources */,
 				7C1D0A892E1000010089AB05 /* StoryPhotoFiles.swift in Sources */,
 				9E5C0A1A2F0000010000A001 /* PurchasesModule.swift in Sources */,
@@ -633,6 +644,7 @@
 				7C1D0A872E1000010087AB03 /* ChatStreamModuleTests.swift in Sources */,
 				7C1D0A882E1000010088AB03 /* ExternalLinkModuleTests.swift in Sources */,
 				7C1D0A892E1000010089AB03 /* StoryPhotoModuleTests.swift in Sources */,
+				7C1D0A8A2E100001008AAB03 /* MissionRecorderModuleTests.swift in Sources */,
 				7C1D0A862E1000010086AA05 /* AppVersionTests.swift in Sources */,
 				5E27C0DE2F0000010000000A /* CrashReportingTests.swift in Sources */,
 				4C1D0C5E0A1F2B3C4DCE0000 /* PushNotificationModuleTests.swift in Sources */,

@@ -42,6 +42,7 @@ public final class MainActivity extends Activity {
   private AudioPlaybackController audioPlayback;
   private SoundEffectsController soundEffects;
   private SpeechRecognitionController speechRecognition;
+  private MissionRecorder missionRecorder;
   PushNotificationController pushNotifications;
   StatusBarIconSync statusBarIcons;
   private LynxView lynxView;
@@ -99,6 +100,22 @@ public final class MainActivity extends Activity {
       args.pushInt(percent);
       sendChatStreamEvent("speechKoreanPackProgress", args);
     });
+    // 롤플레이 미션 음성 입력 녹음(16kHz mono WAV) · 올리기. 권한은 묻지 않는다 — 묻기는 SpeechRecognitionModule 흐름.
+    // 진행(tick · 30초 상한)은 SSE와 같은 출구로 JS에 보낸다.
+    missionRecorder = new MissionRecorder(this);
+    missionRecorder.setSink(new MissionRecorder.Sink() {
+      @Override public void tick(double seconds, double level) {
+        JavaOnlyArray args = new JavaOnlyArray();
+        args.pushDouble(seconds);
+        args.pushDouble(level);
+        sendChatStreamEvent("missionRecorderTick", args);
+      }
+
+      @Override public void limit() {
+        sendChatStreamEvent("missionRecorderLimit", new JavaOnlyArray());
+      }
+    });
+    builder.registerModule("MissionRecorderModule", MissionRecorderModule.class, missionRecorder);
     builder.registerModule("HandwritingTraceModule", HandwritingTraceModule.class);
     builder.registerModule("ContentFileModule", ContentFileModule.class);
     // 분석 이벤트에 싣는 연결 종류(ADR-0096). 이미 있는 ACCESS_NETWORK_STATE만 쓴다.
@@ -431,6 +448,7 @@ public final class MainActivity extends Activity {
     if (audioPlayback != null) audioPlayback.stop();
     if (soundEffects != null) soundEffects.release();
     if (speechRecognition != null) speechRecognition.destroy();
+    if (missionRecorder != null) missionRecorder.destroy();
     if (pushNotifications != null) pushNotifications.destroy();
     if (storyPhotos != null) storyPhotos.destroy();
     super.onDestroy();

@@ -71,6 +71,7 @@ test id 정본은 `screens/roleplay-mission/mission-test-ids.ts`(접두 `rolepla
 | 그만두기 확인 | ui-lynx `Dialog` — `Quit` · `Keep going`. 리포트 없이 목록으로, 값은 돌려주지 않는다(PRD §3.6) | `-quit-dialog` · `ui-lynx-dialog-action-quit` · `-cancel` |
 | 리포트 | 결과 · 점수 · 최고 기록 / 목표 n/N · 목표 표현 n/N · 정확도 · 힌트 / 고친 문장 · 다시 해 볼 표현 · 총평. 단추 묶음은 스크롤 밖 | `-report` · `-report-outcome`(`data-outcome`) · `-report-score` · `-report-best` · `-report-goal-<id>` · `-report-expression-<id>` · `-report-accuracy` · `-report-hints` · `-report-corrections` · `-report-retry` · `-report-summary` · `-report-play-again` · `-report-exit` |
 | 채점 실패 | 「We couldn't score this」 · 저장됐다는 안내 · (돌려줬으면) 환불 안내 · `Try again`. 다시 채점 중이면 같은 자리에 채점 중 | `-report-failed` · `-report-retry-grading` |
+| 불러오기 실패 | (2026-11-30, 서버 출처) 미션 칸을 읽지 못함 — 「Couldn't open this mission」 · 연결 확인 안내 · `Try again`(다시 읽기) · `Back to list`. 목록은 읽었는데 그 미션이 없으면 전처럼 목록으로 | `-load-failed` · `-load-retry` · `-load-exit` |
 
 문구는 문구표 `roleplayMission`(`lib/ui-copy-roleplay-mission*.ts`, ADR-0031) — 영어가 정본, es · ja · id · vi는 번역 초안(원어민 검수 필요). 상대역 호칭 · 목표 표현 · 대사(한국어)는 학습 내용이라 서버 값 그대로 그린다.
 

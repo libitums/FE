@@ -2,6 +2,7 @@
 // 이 파일은 모양과 영어 정본이고 번역 초안은 `-es-ja` · `-id-vi` 파일입니다 — 원어민 검수 필요. 엽전은 「Yeopjeon」(ADR-0116 — 화면 문구에 한글을 쓰지 않음).
 // 미션은 스위치(`ROLEPLAY_MISSION_READY`) 뒤라 지금 사용자에게 보이지 않습니다.
 
+import { missionLoadCopy, type MissionLoadCopy } from "./ui-copy-roleplay-mission-load";
 import {
   roleplayMissionListCopy,
   type RoleplayMissionListCopy,
@@ -77,6 +78,8 @@ export type RoleplayMissionCopy = RoleplayMissionListCopy & {
     readonly refunded: string;
     readonly retryGrading: string;
   };
+  /** 미션 칸을 읽지 못했을 때(route 불러오기 실패) — 단추는 리포트의 다시 시도 · 목록으로(`ui-copy-roleplay-mission-load.ts`). */
+  readonly loadFailed: MissionLoadCopy;
   /** 2026-11-23 서버 계약 뒤 더한 칸 — 계속하기 / 끝내기 · 성공 뒤 그만두기 · 음성 · 리포트 새 구역(`ui-copy-roleplay-mission-extra.ts`). */
   readonly extra: MissionExtraCopy;
   /** 2026-11-29 대화 화면 안 A(장면 몰입형 · 말하기 우선) — 마이크 중심 단추 줄 · HUD · 목표 토스트 · 대화 기록 시트. */
@@ -152,6 +155,7 @@ export const roleplayMissionEn: RoleplayMissionCopy = {
     refunded: "We gave back what you paid for this play.",
     retryGrading: "Try again",
   },
+  loadFailed: missionLoadCopy.en,
   extra: missionExtraEn,
   scene: missionSceneEn,
 };

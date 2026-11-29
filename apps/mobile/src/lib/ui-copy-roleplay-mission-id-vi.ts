@@ -1,5 +1,6 @@
 // 롤플레이 미션 문구의 번역 초안(인도네시아어 · 베트남어) — 원어민 검수 필요. 모양과 영어 정본은 `ui-copy-roleplay-mission.ts`입니다.
 
+import { missionLoadCopy } from "./ui-copy-roleplay-mission-load";
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { roleplayMissionEn, type RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
 import { missionExtraId, missionExtraVi } from "./ui-copy-roleplay-mission-extra-more";
@@ -75,6 +76,7 @@ export const roleplayMissionId: RoleplayMissionCopy = {
     refunded: "Kami mengembalikan pembayaran untuk permainan ini.",
     retryGrading: "Coba lagi",
   },
+  loadFailed: missionLoadCopy.id,
   extra: missionExtraId,
   scene: missionSceneId,
 };
@@ -149,6 +151,7 @@ export const roleplayMissionVi: RoleplayMissionCopy = {
     refunded: "Chúng tôi đã hoàn lại khoản bạn trả cho lượt này.",
     retryGrading: "Thử lại",
   },
+  loadFailed: missionLoadCopy.vi,
   extra: missionExtraVi,
   scene: missionSceneVi,
 };

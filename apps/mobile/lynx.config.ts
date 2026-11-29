@@ -43,11 +43,24 @@ function roleplayMissionReady(): boolean {
   return match[1] === "true";
 }
 
+// 내부 테스터 빌드의 미션 스위치 — 빌드 변수 `ROLEPLAY_MISSION_BUILD`(`server` 서버 출처 · `fake` 가짜 출처, dev 빌드만).
+// 비우면 `off` — 출시 빌드의 기본값입니다(미션 코드 0). 운영 서버는 시험 계정(`duru_tester`)에게만 미션 목록을 줍니다.
+// 사용법은 `docs/operations/roleplay-mission-tester-build.md`.
+export function roleplayMissionBuild(raw: string | undefined): "off" | "server" | "fake" {
+  if (raw === undefined || raw === "" || raw === "off") return "off";
+  if (raw === "server" || raw === "fake") return raw;
+  throw new Error(`ROLEPLAY_MISSION_BUILD는 server · fake · off 중 하나입니다: ${raw}`);
+}
+
 export default defineConfig(({ command }): Config => {
   const dev = command === "dev";
-  const missionInBundle = dev || roleplayMissionReady();
+  const missionBuild = roleplayMissionBuild(process.env.ROLEPLAY_MISSION_BUILD);
+  const missionInBundle = dev || roleplayMissionReady() || missionBuild !== "off";
   const missionDefineDCE = {
-    define: { __ROLEPLAY_MISSION_IN_BUNDLE__: JSON.stringify(missionInBundle) },
+    define: {
+      __ROLEPLAY_MISSION_IN_BUNDLE__: JSON.stringify(missionInBundle),
+      __ROLEPLAY_MISSION_BUILD__: JSON.stringify(missionBuild),
+    },
   };
   return {
     source: {

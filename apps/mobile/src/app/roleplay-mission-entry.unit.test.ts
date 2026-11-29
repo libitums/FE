@@ -92,7 +92,11 @@ describe("ME 스위치가 꺼진 release에서 미션 코드는 입구 하나로
 
   test("ME-S3. lynx.config.ts는 스위치 파일을 읽어 빌드 상수를 정한다(dev이거나 스위치가 켜졌을 때)", () => {
     const config = readFileSync(join(srcDir, "..", "lynx.config.ts"), "utf8");
-    expect(config).toContain("const missionInBundle = dev || roleplayMissionReady();");
+    expect(config).toContain(
+      'const missionInBundle = dev || roleplayMissionReady() || missionBuild !== "off";',
+    );
+    // 테스터 빌드 변수(`ROLEPLAY_MISSION_BUILD`) — 비우면 off(출시와 같음).
+    expect(config).toContain("roleplayMissionBuild(process.env.ROLEPLAY_MISSION_BUILD)");
     expect(config).toContain("__ROLEPLAY_MISSION_IN_BUNDLE__: JSON.stringify(missionInBundle)");
   });
 });

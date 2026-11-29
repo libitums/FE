@@ -40,12 +40,13 @@ export type AuthRequestOutcome =
 async function raceRequest(
   call: () => Promise<HttpResponseLike>,
   readBody: boolean,
+  timeoutMs: number = authRequestTimeoutMs,
 ): Promise<AuthRequestOutcome> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<AuthRequestOutcome>((resolve) => {
     timeoutId = setTimeout(() => {
       resolve({ ok: false, reason: "network" });
-    }, authRequestTimeoutMs);
+    }, timeoutMs);
   });
 
   const request = (async (): Promise<AuthRequestOutcome> => {
@@ -71,9 +72,11 @@ async function raceRequest(
 }
 
 // 설정 확인 → 전송 함수 해석 → 전송과 제한 시간의 경주. **어떤 경우에도 던지지 않습니다.**
+// `timeoutMs`는 모델을 부르는 함수(미션 채점 · 힌트)처럼 10초를 넘길 수 있는 요청만 넘깁니다.
 export async function send(
   build: (config: SupabaseConfig) => { url: string; init: HttpRequestInit },
   readBody: boolean,
+  timeoutMs?: number,
 ): Promise<AuthRequestOutcome> {
   const config = supabaseConfig();
   if (config === null) {
@@ -86,7 +89,7 @@ export async function send(
   }
 
   const { url, init } = build(config);
-  return raceRequest(() => transport(url, init), readBody);
+  return raceRequest(() => transport(url, init), readBody, timeoutMs);
 }
 
 export function isSuccessStatus(status: number): boolean {

@@ -9,6 +9,7 @@ import type { SafeAreaInsets } from "../lib/safe-area";
 import { useScreenBack } from "../lib/use-back-handler";
 import { missionCardOf } from "../screens/roleplay-mission/mission-model";
 import { missionSceneArtOf } from "../screens/roleplay-mission/mission-scene";
+import { MissionLoadFailed } from "../screens/roleplay-mission/MissionLoadFailed";
 import { MissionPreviewScreen } from "../screens/roleplay-mission/MissionPreviewScreen";
 import { MissionReportScreen } from "../screens/roleplay-mission/MissionReportScreen";
 import { MissionTalkScreen } from "../screens/roleplay-mission/MissionTalkScreen";
@@ -144,7 +145,7 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
   const [list, setList] = useState<MissionList | null>(null);
   // 처음 읽은 채점 대기 판 — 리포트 뒤 목록을 다시 읽어도 흐름이 다시 열리지 않게 처음 값만 씁니다.
   const [pendingAtOpen, setPendingAtOpen] = useState<string | null | undefined>(undefined);
-  // 처음 읽기에 실패했는가 — 실패 화면 · 다시 시도는 시안을 기다리므로 지금은 목록으로 돌아갑니다(#705 리뷰, 갇힘 풀기).
+  // 처음 읽기에 실패했는가 — 까닭과 다시 시도 · 목록으로(`MissionLoadFailed`, 2026-11-30 서버 출처).
   const [loadFailed, setLoadFailed] = useState(false);
   const alive = useRef(true);
   const load = () => {
@@ -178,14 +179,27 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
       ? listed
       : { ...listed, scene: missionSceneArtOf(missionId, contentImageUrlOf) };
   // 읽는 동안에도 뒤로가기는 목록으로 — 짙은 바탕에는 보이는 닫기가 없습니다.
-  useScreenBack(card === null ? rest.onExit : null);
-  const stuck = (list === null && loadFailed) || (list !== null && card === null);
+  useScreenBack(card === null && !loadFailed ? rest.onExit : null);
+  // 목록은 읽었는데 이 미션이 없으면(서버에서 꺼짐) 갇히지 않게 목록으로 나갑니다.
+  const stuck = list !== null && card === null;
   // 최신 나가기를 ref로 읽습니다 — 갇힌 순간 한 번만 나가고, 렌더마다 새로 오는 콜백 때문에 다시 부르지 않습니다.
   const exit = useRef(rest.onExit);
   exit.current = rest.onExit;
   useEffect(() => {
     if (stuck) exit.current();
   }, [stuck]);
+  if (card === null && list === null && loadFailed) {
+    return (
+      <MissionLoadFailed
+        insets={rest.insets}
+        onRetry={() => {
+          setLoadFailed(false);
+          load();
+        }}
+        onExit={rest.onExit}
+      />
+    );
+  }
   if (card === null) {
     return (
       <view className="roleplay-story-screen-backdrop" data-testid="roleplay-mission-loading" />
