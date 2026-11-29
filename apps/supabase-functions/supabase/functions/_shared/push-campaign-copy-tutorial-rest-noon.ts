@@ -41,7 +41,7 @@ export const tutorialRestNoon: Copy[] = [
     ],
     [
       "Phần hướng dẫn còn {steps} bước 🏁",
-      "{name}, xong là mở Episode 1: ngày đầu tiên của bạn ở Seoul.",
+      "{name}, xong là mở Tập 1: ngày đầu tiên của bạn ở Seoul.",
     ],
     [
       "Langkah tersisa di tutorial: {steps} 🏁",
@@ -49,17 +49,17 @@ export const tutorialRestNoon: Copy[] = [
     ],
     [
       "Langkah berbaki dalam tutorial: {steps} 🏁",
-      "{name}, habiskan dan Episode 1 dibuka: hari pertama anda di Seoul.",
+      "{name}, habiskan dan Episod 1 dibuka: hari pertama anda di Seoul.",
     ],
     [
       "Pasos que faltan del tutorial: {steps} 🏁",
-      "{name}, termínalos y se abre el Episode 1: tu primer día en Seúl.",
+      "{name}, termínalos y se abre el Episodio 1: tu primer día en Seúl.",
     ],
     [
       "チュートリアル残り{steps}ステップ 🏁",
-      "{name}さん、終えるとEpisode 1が開きます。ソウルでの最初の日です。",
+      "{name}さん、終えるとエピソード1が開きます。ソウルでの最初の日です。",
     ],
-    ["新手教學還剩 {steps} 步 🏁", "{name}，完成後就開啟 Episode 1：你在首爾的第一天。"],
+    ["新手教學還剩 {steps} 步 🏁", "{name}，完成後就開啟第 1 集：你在首爾的第一天。"],
   ),
   // C1
   copyOf(
