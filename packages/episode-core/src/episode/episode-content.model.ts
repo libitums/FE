@@ -189,6 +189,10 @@ export type Word = {
   role: "target" | "exposure" | "contrast" | "prereq";
   grade?: string;
   example?: Text;
+  /** 낱말 표의 낱말 소리 id(ADR-0214) — 카드가 없는 낱말의 단어장 소리. */
+  audioUrl?: string;
+  /** 낱말 표의 예문 소리 id(ADR-0214). */
+  exampleAudioUrl?: string;
 };
 export type Pattern = { id: string; ko: string; roman: string; glossEn: string };
 

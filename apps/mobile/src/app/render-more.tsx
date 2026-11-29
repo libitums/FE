@@ -14,7 +14,7 @@ import { loadCurrentWordbook, todayLocal } from "./learning-trail-port";
 import type { MoreWiring } from "./more-wiring";
 import type { Screen } from "./nav-state";
 import type { ScreenWiring } from "./screen-wiring";
-import { meaningPoolOf, wordbookEntriesOf } from "./wordbook-entries";
+import { isReviewableEntry, meaningPoolOf, wordbookEntriesOf } from "./wordbook-entries";
 
 type MoreScreen = Extract<
   Screen,
@@ -89,7 +89,12 @@ function WordbookRoute({
   const [book, setBook] = useStoredWordbook();
   const catalog = wiring.episodeContent.catalog;
   const today = todayLocal();
-  const entries = useMemo(() => wordbookEntriesOf(book, catalog, today), [book, catalog, today]);
+  // 낱말 표의 소리는 음성 정보 파일에 있을 때만 켭니다(ADR-0214 — 운영 버킷에 올라가기 전에는 회색 재생 단추).
+  const audioTimingOf = wiring.episodeContent.audioTimingOf;
+  const entries = useMemo(
+    () => wordbookEntriesOf(book, catalog, today, (id) => audioTimingOf(id) !== null),
+    [book, catalog, today, audioTimingOf],
+  );
   // 복습 줄은 열 때 한 번 고정합니다 — 답하며 기록이 바뀌어도 문항이 빠지지 않습니다.
   const [queueKeys, setQueueKeys] = useState<readonly string[] | null>(null);
   useEffect(() => {
@@ -104,7 +109,9 @@ function WordbookRoute({
     return (
       <WordbookScreen
         entries={entries}
-        dueCount={entries.filter((entry) => entry.status === "review").length}
+        dueCount={
+          entries.filter((entry) => entry.status === "review" && isReviewableEntry(entry)).length
+        }
         sound={more.wordSound}
         onOpenWord={more.onOpenWord}
         onReview={() => more.onReview(null)}
@@ -126,7 +133,8 @@ function WordbookRoute({
   }
   const queue = (queueKeys ?? [])
     .map((key) => entries.find((entry) => entry.key === key))
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== undefined)
+    .filter(isReviewableEntry);
   if (queue.length === 0) return null;
   return (
     <WordbookReviewScreen

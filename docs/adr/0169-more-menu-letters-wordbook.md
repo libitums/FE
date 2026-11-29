@@ -231,3 +231,10 @@ daysSinceFirstOpen(영역 이벤트와 같은 방식, `emitCompanionEvent`). 이
   카드 활동 때 적힌 것만 있다. 세션마다 진행이 바뀔 때 단어장 칸을 한 번 읽어 비교한다(쓰기는 바뀔 때만).
 - **여전히 범위 밖**: 단어장 서버 동기화(별 · 복습 기록은 다른 기기로 넘어가지 않는다 — 다른 기기에서는 끝낸 레슨의 단어만 New로 다시 선다).
 - 검사: unit WB1 ~ WB7(`wordbook-backfill.unit.test.ts`, WB6 · WB7 = 나눠 잡기), integration WBI1 · WBI2(`App.wordbook-backfill.integration.test.tsx`), e2e [수동 절차](../e2e/wordbook-backfill.md) WBF-E1 ~ E4(2026-11-25 iOS 시뮬레이터 · Android assembleBundled에서 고치기 전 0개 재현 → 고친 뒤 8개 · 별 유지 통과). 번들 origin/main 5,801,585 B → 5,802,257 B(+672 B, .env.local 없음, 나눠 잡기 포함), 천장 5,850,000 B 그대로.
+
+## 개정(2026-11-29) — 문항에서 만난 낱말 · 검색 ([ADR-0214](0214-wordbook-lexicon-audio.md) D3 · D4)
+
+- **사용자 결정 B**: 단어장의 단어 = 단어 카드로 만난 `voca:` **+ 카드 없이 채점 문항 `ref`로 만난 `voca:`**. 위 「단어 = 단어 카드 활동을 끝낸 `voca:` ref」를 넓힌다. 별 조건(`voca:`만)은 그대로다.
+- 처음 만난 날 = 그 문항의 첫 판정 날(건너뜀 포함). 끝낸 레슨 채움도 같은 규칙으로 넓혔다(unit WB1 · LT7 · LT8, integration WBI3 · TI2).
+- 카드가 없는 낱말의 소리 · 예문은 낱말 표(`words[]`)에서 읽고, 소리는 음성 정보 파일에 있을 때만 켠다(unit WE6 ~ WE8).
+- My words 목록에 검색 칸을 더했다(ui WSR1 ~ WSR5, unit WF-S1).

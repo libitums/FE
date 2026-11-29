@@ -96,7 +96,10 @@ export function WordbookWordScreen({
                 <text className="wordbook-word-story-label">{copy.fromStory}</text>
                 <text className="wordbook-word-story-ko">{entry.example.ko}</text>
                 <text className="wordbook-word-story-sub">
-                  {`${entry.example.roman} · ${entry.example.meaning}`}
+                  {/* 낱말 표 예문은 영어가 빌 수 있어(ADR-0214 빈 칸) 빈 쪽은 뺍니다. */}
+                  {[entry.example.roman, entry.example.meaning]
+                    .filter((part) => part !== "")
+                    .join(" · ")}
                 </text>
                 <text className="wordbook-word-story-sub">
                   {copy.episodeLong(entry.episodeOrder, entry.episodeTitle)}

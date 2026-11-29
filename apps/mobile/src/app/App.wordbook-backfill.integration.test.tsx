@@ -101,3 +101,57 @@ test("WBI2. 이미 있는 단어의 별 · 맞힘은 그대로 두고 없는 단
   expect(words[`${lesson.episodeId}|${lesson.refs[0] as string}`]?.starred).toBe(true);
   expect(Object.keys(words)).toHaveLength(lesson.refs.length);
 });
+
+/** 실제 내장 카탈로그에서 카드 없이 문항으로만 만나는 voca 낱말(카탈로그 단어)이 있는 첫 유닛(ADR-0214 B). */
+function lessonWithCardlessWord(): {
+  readonly episodeId: string;
+  readonly unitKey: string;
+  readonly ref: string;
+} {
+  const catalog = buildEpisodeCatalog({
+    bundled: bundledCatalogInput,
+    cache: { manifest: null, episodes: {} },
+  });
+  for (const entry of catalog) {
+    if (entry.status !== "ready") continue;
+    const cards = new Set<string>();
+    for (const unit of entry.episode.units)
+      for (const item of unit.items)
+        if (item.type === "VOCAB_CARD" && item.ref) cards.add(item.ref);
+    for (const unit of entry.episode.units)
+      for (const item of unit.items) {
+        const ref = item.ref ?? "";
+        if (item.type === "VOCAB_CARD" || ref.indexOf("voca:") !== 0 || cards.has(ref)) continue;
+        if (entry.episode.words.some((word) => word.id === ref))
+          return { episodeId: entry.id, unitKey: unit.id, ref };
+      }
+  }
+  throw new Error("no card-less voca item in bundled catalog");
+}
+
+test("WBI3. 카드 없이 문항에서 만난 낱말도 끝낸 레슨 채움으로 들어오고, 낱말 표 소리가 없으면 재생 단추는 꺼진다(ADR-0214 B)", async () => {
+  const lesson = lessonWithCardlessWord();
+  const store = new Map<string, string>();
+  store.set(authSessionStorageKey, serializeAuthSession(signedInBootSession));
+  store.set(learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue);
+  const storageModule = {
+    get: (key: string) => store.get(key) ?? null,
+    set: (key: string, value: string) => void store.set(key, value),
+    remove: (key: string) => void store.delete(key),
+  };
+  vi.stubGlobal("NativeModules", { StorageModule: storageModule });
+  await renderSignedInApp(
+    <App
+      progressSeed={{
+        legacyTutorial: legacyPassedRecord,
+        catalogProgress: { [lesson.episodeId]: [lesson.unitKey] },
+      }}
+    />,
+    { storageModule },
+  );
+  expect(savedWords(store)[`${lesson.episodeId}|${lesson.ref}`]).toBeDefined();
+  fireEvent.tap(screen.getByTestId("ui-lynx-bottom-navigator-item-more"), {});
+  fireEvent.tap(screen.getByTestId("more-menu-row-wordbook"), { eventType: "catchEvent" });
+  const plays = screen.queryAllByTestId(/^wordbook-row-\d+-play$/);
+  expect(plays.some((play) => play.getAttribute("accessibility-traits") === "disabled")).toBe(true);
+});

@@ -2,6 +2,7 @@
 // 태국어는 성별 없는 존댓말(ครับ · ค่ะ 없이), 미얀마어는 유니코드 문자만 씁니다(Zawgyi 아님). 번역 초안 — 원어민 검수 필요(ADR-0158 개정).
 
 import type { MoreCopy } from "./ui-copy-more.contract";
+import { wordbookSearchCopy } from "./ui-copy-wordbook-search";
 
 // 날짜 칸의 월 약칭입니다(Intl 없이 — Android PrimJS에 없습니다).
 const thMonthsShort = "ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค.".split(",");
@@ -71,6 +72,7 @@ export const moreCopyTh: MoreCopy = {
     star: (word) => `ติดดาว ${word}`,
     emptyStarred: "ยังไม่มีคำที่ติดดาว",
     emptyStarredBody: "แตะดาวที่คำเพื่อเก็บคำนั้นไว้ที่นี่",
+    search: wordbookSearchCopy.th,
   },
   review: {
     badge: "ทบทวนคำศัพท์",
@@ -166,6 +168,7 @@ export const moreCopyMy: MoreCopy = {
     star: (word) => `ကြယ်ပွင့် ${word}`,
     emptyStarred: "ကြယ်ပွင့်တပ်ထားသော စကားလုံး မရှိသေးပါ",
     emptyStarredBody: "စကားလုံးရဲ့ ကြယ်ပွင့်ကို နှိပ်ရင် ဒီမှာ သိမ်းထားပေးပါမယ်။",
+    search: wordbookSearchCopy.my,
   },
   review: {
     badge: "စကားလုံး ပြန်လေ့ကျင့်ခြင်း",
