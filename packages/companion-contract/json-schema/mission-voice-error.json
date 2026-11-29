@@ -35,7 +35,9 @@
             "mission_not_ended",
             "hint_limit",
             "no_goal_left",
-            "hint_unavailable"
+            "hint_unavailable",
+            "mission_turn_cap",
+            "grading_in_progress"
           ]
         },
         {

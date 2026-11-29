@@ -1308,9 +1308,11 @@ Edge Function `companion-stories`(새) · `chat-send`(`story_id`) · `send-push`
   `status`(active · finished · abandoned) · `mission_state` · `ended_at` · `end_reason`(goals · turn_limit · finish · user · stale) — 미션 행은 `character_id`를
   비울 수 있다(단역). `credit_holds`의 reason `mission` · `conversation_id`. `messages.origin` `mission`(상대역 메시지 — 컴패니언 평가 · 미디어 대상이
   아니다). `plans.daily_free_missions`(free 1, 나머지는 임시 — M1). `settings`의 `missions_enabled`(기본 false) · `missions_testers_only`(기본 true) ·
-  `mission_cost`(임시 10) · 가중치 셋(0.5 · 0.3 · 0.2) · `mission_hint_penalty`(5) · `mission_hint_limit`(3) · `mission_stale_after`(30분).
+  `mission_cost`(임시 10) · 가중치 셋(0.5 · 0.3 · 0.2) · `mission_hint_penalty`(5) · `mission_hint_limit`(3) · `mission_stale_after`(30분) ·
+  `mission_wasted_turn_limit`(10 — 판당 빈 턴(입력 검사에 막힘 · 실패) 상한, 넘으면 `begin_turn`이 `mission_turn_cap`).
 - 서버 RPC(`service_role`, 첫 인수 `p_user_id`): `companion_mission_start` · `companion_mission_begin_turn` · `companion_mission_finish_turn` ·
-  `companion_mission_take_hint` · `companion_mission_close` · `companion_mission_save_result` · `companion_mission_grading_failed`. 그 밖에
+  `companion_mission_take_hint` · `companion_mission_hint_failed`(힌트 만들기 실패 — 감점에서 뺌) · `companion_mission_close` · `companion_mission_save_result` ·
+  `companion_mission_grading_failed`. 그 밖에
   `companion_upsert_mission(p_definition)`(미션 파일 → 표, 판을 올리지 않은 변경은 거절) · `companion_close_stale_missions(p_now)`(pg_cron) ·
   운영 조회 `companion_inspect_missions(p_user_id)` · `companion_inspect_mission(p_conversation_id)`.
 - 앱 RPC(`authenticated`): `companion_list_missions()` · `companion_list_mission_results(p_mission_id)`.
@@ -1320,27 +1322,37 @@ Edge Function `companion-stories`(새) · `chat-send`(`story_id`) · `send-push`
   돌려줌), 채점 다시 시도가 성공하면 다시 받는다(잔액이 모자라면 리포트만). 판 단위 예약은 `companion_release_stale_holds`가 건드리지 않는다
   (`reason <> 'mission'` 한 줄).
 - **다시 정의한 기존 함수 · 제약**(ADR-0193 「다시 정의한 기존 함수」 — 모두 main 최신 정의에서 출발해 미션 몫만 더함): `companion_release_stale_holds`(위 한 줄) ·
-  `companion_media_orphans`(합성 캐시 `mission-tts/` 제외) · `companion_proactive_push_gate`(`hasRoom`에 `c.kind = 'companion'`) · 제약 `messages_origin_check` ·
+  `companion_media_orphans`(합성 캐시 `mission-tts/` 제외) · `companion_proactive_push_gate`(`hasRoom`에 `c.kind = 'companion'`) ·
+  `companion_story_push_candidates`(운영 정의의 대화 고르기 한 줄에 `cv.kind = 'companion'` — 20270115처럼 한 줄만 바꿈) · 제약 `messages_origin_check` ·
   `credit_holds_reason_check` · `conversations_kind_check`(각각 `mission` 더함). 그래서 이 파일은 main의 마이그레이션보다 뒤 번호여야 한다.
 - 점수는 `companion_mission_save_result`가 계산한다: 과업 = 달성 목표 ÷ 전체(턴 ∪ 채점자) · 목표 표현 = 쓴 것 ÷ 목표 표현(없으면 100) ·
-  최종 = max(0, round(가중치 합) − 감점 × 힌트). 성공 = 필수 목표 모두.
+  최종 = max(0, round(가중치 합) − 감점 × 힌트). 감점하는 힌트는 만들기에 성공한 것만(`hints − hintsFailed`, 상태의 `hintsCharged` ·
+  리포트의 `hintsUsed`) — 실패한 힌트도 상한(`hintsLeft`)에는 센다. 성공 = 필수 목표 모두.
 - 끝: `companion_mission_finish_turn`은 모든 목표면 `goals`, 턴 상한이면 `turn_limit`을 적는다(필수만이면 적지 않고 상태의 `requiredDone`만 참).
   `companion_mission_close`(abandon 없이)는 끝나지 않은 판이라도 필수를 모두 이뤘으면 `finish`로 적고 채점 재료를 준다. 판이 길어져도 값은
-  판 단위 예약 하나 그대로다(턴마다 빼지 않는다). 필수를 이룬 채 방치된 판도 `stale`(리포트 없음)로 닫힌다.
+  판 단위 예약 하나 그대로다(턴마다 빼지 않는다). 이미 끝난 판(`end_reason`)이나 필수를 이룬 판에 `abandon`이 와도 그만두지 않고 채점한다.
+  방치 정리는 필수를 이룬 판 · 이미 끝난 판(턴 상한 · 모든 목표)을 그만둠이 아니라 채점 대기(`pending`)로 닫는다 — 다음 `mission-finish`가 채점한다(리포트 유실 없음).
+  채점 중복 막기: `close`가 채점 재료를 줄 때 `mission_state.gradingStartedAt`을 적고, 2분 안의 다시 닫기는 `grading_in_progress`
+  (`mission-finish` 202)로 답한다. 채점 실패(`grading_failed`)는 이 표시를 지운다.
 - 예약 작업: `cron/companion-mission.sql`(방치 판 닫기, 5분마다).
 - 테스트: `migrations/companion-mission.integration.test.ts`(정상 흐름(필수 뒤 끝내기) · 과금 · 열림 · 턴 상한 · 힌트 · 필수 뒤 계속(선택으로 닫힘 · 필수 뒤 턴 상한) · 선택 없는 미션 · 그만둠 · 채점 실패와 다시 시도 · 방치 정리 ·
-  새 판 · 남의 판 · 계정 삭제 · 권한 · 정의 올리기 · 격리 · 운영 조회, 테스트마다 「지갑 잔액의 합 = 원장 delta의 합」).
+  새 판 · 남의 판 · 계정 삭제 · 권한 · 정의 올리기 · 격리 · 운영 조회 · 끝난 판의 abandon · 끝난 판의 방치 · 비상 스위치 · 빈 턴 상한 · 채점 중복 ·
+  실패한 힌트 감점, 테스트마다 「지갑 잔액의 합 = 원장 delta의 합」). 선톡 · 스토리 알림 후보의 격리는 `companion-mission-push-gate.integration.test.ts`.
 
 **운영 적용은 사람이 한다. 1단계 마이그레이션 기록이 정리될 때까지 운영 DB에는 적용하지 않는다(PRD §0.9).** 정리된 뒤의 순서:
 
 1. 앞의 마이그레이션 모두(20261108 ~ 20270121, 특히 20261129 구독 · 20261130 사진 · 음성 예약 사유 · 20261229 ~ 20261230 미디어 표본) **뒤에** 적용한다. 이 파일 하나만
    `supabase db query --linked -f supabase/migrations/20270122120000_companion_mission.sql`로 실행한다(`db push` 금지 — 운영의 마이그레이션 기록이
-   실제와 어긋나 있어 다른 파일까지 다시 돈다). 실행 전에 위 「다시 정의한 기존 함수 · 제약」이 운영에서 main 최신 정의와 같은지 본다. 스위치 `missions_enabled`가 기본 false라 적용만으로는 아무것도 열리지 않는다.
+   실제와 어긋나 있어 다른 파일까지 다시 돈다). 파일 전체가 `begin; … commit;` 한 트랜잭션이라 중간에 실패하면 아무것도 남지 않는다.
+   실행 전에 위 「다시 정의한 기존 함수 · 제약」이 운영에서 main 최신 정의와 같은지 본다. 스위치 `missions_enabled`가 기본 false라 적용만으로는 아무것도 열리지 않는다.
+   실행이 성공하면 마이그레이션 기록에 적는다 — `supabase migration repair --status applied 20270122120000 --linked`(안 하면 다음 `db push`가 이 파일을 다시 돌린다).
 2. 미션 파일을 올리는 스크립트로 `companion_upsert_mission`을 부른다(파일마다 한 번, 다시 불러도 같다).
 3. `cron/companion-mission.sql`을 SQL 편집기에서 한 번 실행한다.
 4. `mission-start` · `mission-finish` · `mission-hint` · 새 `chat-send`를 배포한 뒤 `update companion.settings set missions_enabled = true`(시험 계정 한정은 그대로).
 
-되돌리기: `select cron.unschedule('companion-close-stale-missions')`, 스위치를 끈다. 표 · 칸은 지우지 않는다(판 · 결과가 원장과 이어져 있다).
+되돌리기: `select cron.unschedule('companion-close-stale-missions')`, 스위치를 끈다(`update companion.settings set missions_enabled = false`). 표 · 칸은 지우지 않는다(판 · 결과가 원장과 이어져 있다).
+스위치를 끄면 새 판 시작 · 목록만이 아니라 **이미 연 판의 턴(`begin_turn`) · 힌트(`take_hint`) · 음성(`voice_begin` — 받아 적기 · 합성)도** `not_available`(`reason: disabled`, 403)로 막는다.
+끝내기 · 그만두기 · 채점(`close` · `save_result` · `grading_failed`)은 막지 않는다 — 이미 받은 값의 환불 · 리포트 · 정리를 위해서다. 방치 정리 cron도 그대로 돈다.
 
 ## 롤플레이 미션 함수 — mission-start · chat-send 미션 갈래 · mission-hint · mission-finish (ADR-0193)
 
@@ -1372,8 +1384,11 @@ LLM 계층은 `companion-llm-mission.ts`(`missionLlmFor`) — 기존 `CompanionL
 - 진입 대사는 상대역 메시지로 대화 맨 앞에 그대로 둔다(앞에 고정 user 글 없음, 1단계 첫 인사 뒤 턴과 같음). 지난 상대역 답은 `@speech …` 줄로
   돌려주고 상태 줄 · 번역은 넣지 않는다(`historyMessages`). 실험실 번들의 `prompts.sceneStart` · `historyAssistantFormat`이 같은 설명이다.
 - 오류: 계정 단위 거절은 1단계 표(`PRE_STREAM_ERRORS`), 미션 전용은 계약의 `MISSION_ERRORS` — `mission_not_found` 404 · `mission_closed` ·
-  `mission_ended` · `mission_not_ended` · `hint_limit` · `no_goal_left` 409 · `hint_unavailable` 503. **힌트 수는 SQL이 문장을 만들기 전에 센다** —
-  만들기가 실패하면 503(`detail.hintsLeft`)으로 알리지만 그 힌트는 이미 쓴 것이다.
+  `mission_ended` · `mission_not_ended` · `hint_limit` · `no_goal_left` 409 · `hint_unavailable` 503 · `mission_turn_cap` 429(빈 턴 상한) ·
+  `grading_in_progress` 202(같은 판의 채점이 돌고 있음 — 잠시 뒤 같은 요청). **힌트 수는 SQL이 문장을 만들기 전에 센다** —
+  만들기가 실패하면 503(`detail.hintsLeft`)으로 알리고 그 힌트는 상한에는 쓴 것이지만 감점에서는 뺀다(`companion_mission_hint_failed`).
+- 미션 턴의 LLM 계층은 `missionTurnLlm`(`mission-turn-handler.ts`) — 답 · 교정은 `missionTurn`(미션 모델), 목표 판정(`judgeMission`)은 미션 계층의 것을 붙인다
+  (`missionTurn`은 컴패니언 계층이라 판정이 없다). `mission-stt`는 본문을 읽으면서 바이트를 세어 `content-length`가 없어도 1 MiB + 여유에서 멈춘다.
 - `mission` 이벤트의 `requiredDone`이 참이고 `ended`가 null이면 판은 이어진다 — 앱은 「미션 성공 — 계속하기 / 끝내기」를 띄우고, 끝내기는
   `mission-finish`(abandon 없이)로 `finish` 채점을 받는다. 프롬프트는 그동안 장면을 이어 가 남은 선택 목표의 기회를 준다(가변부 `required_status`).
 - `mission-finish`는 몇 번 불러도 같은 결과다(채점이 있으면 그대로). 채점 호출이 실패(시간 초과 · 거절 · 깨진 출력)하면 값을 돌려주고

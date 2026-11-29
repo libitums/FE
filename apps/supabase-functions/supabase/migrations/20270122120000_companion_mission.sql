@@ -15,11 +15,15 @@
 --   결과 저장 → 확정 · 그만둠 · 새 판 · 방치 → 확정(돌려주지 않음) · 채점 실패 → 해제(돌려줌) · 채점 다시 시도 성공 → 다시 받는다(모자라면 안 받음).
 --   정책(무료 횟수 · 정액 · 열림)은 `companion.mission_gate` · `companion.mission_price` · `companion.mission_bill` 셋에만 있다.
 --
--- 기존 함수 가운데 다시 정의하는 것은 `companion_release_stale_holds` · `companion_media_orphans` · `companion_proactive_push_gate` 셋이다(각 정의 위 주석).
+-- 기존 함수 가운데 다시 정의하는 것은 `companion_release_stale_holds` · `companion_media_orphans` · `companion_proactive_push_gate` ·
+-- `companion_story_push_candidates` 넷이다(각 정의 위 주석).
 -- 첫째: 판 단위 예약(reason 'mission')은 판이 끝날 때까지 열려 있어야 해서
 -- 「10분 넘은 열린 예약 해제」 작업에서 뺀다. 메시지 · 사진 · 음성 예약의 동작은 그대로다.
 --
 -- **운영 적용은 사람이 한다. 운영 DB에는 1단계 마이그레이션 기록이 정리될 때까지 적용하지 않는다(PRD §0.9).**
+-- 파일 전체가 한 트랜잭션이다(`db query -f`로 실행해도 중간에 실패하면 아무것도 남지 않는다).
+
+begin;
 
 -- ------------------------------------------------------------------ 정의 검사
 
@@ -227,6 +231,8 @@ alter table companion.settings
   add column mission_weight_expression numeric not null default 0.2 check (mission_weight_expression between 0 and 1),
   add column mission_hint_penalty integer not null default 5 check (mission_hint_penalty between 0 and 100),
   add column mission_hint_limit integer not null default 3 check (mission_hint_limit between 0 and 20),
+  -- 판당 「빈 턴」(입력 검사에 막힘 blocked · 실패 failed) 상한. 학습자 턴 수에는 세지 않지만 LLM은 부르므로 따로 막는다(비용 남용).
+  add column mission_wasted_turn_limit integer not null default 10 check (mission_wasted_turn_limit between 1 and 100),
   -- 방치된 판을 닫는 시간(마지막 메시지 뒤, M8).
   add column mission_stale_after interval not null default interval '30 minutes' check (mission_stale_after >= interval '5 minutes');
 
@@ -506,6 +512,12 @@ returns boolean language sql immutable as $$
   )
 $$;
 
+-- 감점하는 힌트 수 = 받은 힌트(hints) − 만들기에 실패한 힌트(hintsFailed). 0 아래로 내려가지 않는다.
+create function companion.mission_hints_charged(p_state jsonb)
+returns integer language sql immutable as $$
+  select greatest(0, coalesce((p_state->>'hints')::integer, 0) - coalesce((p_state->>'hintsFailed')::integer, 0))
+$$;
+
 -- 목표 진척 · 남은 턴 · 남은 힌트(앱 · 서버가 함께 쓰는 모양).
 create function companion.mission_progress_json(c companion.conversations, d jsonb)
 returns jsonb language sql stable as $$
@@ -525,6 +537,8 @@ returns jsonb language sql stable as $$
     'hintsUsed', coalesce((c.mission_state->>'hints')::integer, 0),
     'hintLimit', s.mission_hint_limit,
     'hintsLeft', greatest(0, s.mission_hint_limit - coalesce((c.mission_state->>'hints')::integer, 0)),
+    -- 감점하는 힌트 수 — 만들기에 실패한 힌트(hintsFailed)는 상한에는 세되 감점에서는 뺀다.
+    'hintsCharged', companion.mission_hints_charged(c.mission_state),
     'offTask', coalesce((c.mission_state->>'offTask')::integer, 0),
     -- 새 목표 없이 이어진 학습자 턴 수 — 연출 지시의 「막힘」(mission-direction.ts).
     'stall', coalesce((c.mission_state->>'stall')::integer, 0),
@@ -886,20 +900,30 @@ declare
   v_notice record;
   v_usage record;
   v_message_id uuid;
+  s companion.settings;
 begin
   if p_text is null or char_length(p_text) not between 1 and 1000 or p_input_mode is null or p_input_mode not in ('text', 'voice')
     or p_client_message_id is null then
     raise exception 'invalid turn' using errcode = '22023';
   end if;
+  select * into s from companion.settings;
   c := companion.mission_conversation(p_user_id, p_conversation_id, true);
   if c.id is null then
     return jsonb_build_object('result', 'mission_not_found');
+  end if;
+  -- 비상 스위치: 꺼지면 이미 연 판의 턴도 막는다(끝내기 · 채점은 환불 · 정리를 위해 열어 둔다 — companion_mission_close).
+  if not s.missions_enabled then
+    return jsonb_build_object('result', 'not_available', 'detail', jsonb_build_object('reason', 'disabled'));
   end if;
   if c.status <> 'active' then
     return jsonb_build_object('result', 'mission_closed', 'detail', jsonb_build_object('status', c.status, 'endReason', c.end_reason));
   end if;
   if c.end_reason is not null then
     return jsonb_build_object('result', 'mission_ended', 'detail', jsonb_build_object('endReason', c.end_reason));
+  end if;
+  -- 빈 턴(차단 · 실패) 상한 — 학습자 턴 수에는 세지 않지만 검사 · 답 LLM은 돌았다.
+  if coalesce((c.mission_state->>'wasted')::integer, 0) >= s.mission_wasted_turn_limit then
+    return jsonb_build_object('result', 'mission_turn_cap', 'detail', jsonb_build_object('limit', s.mission_wasted_turn_limit));
   end if;
 
   select id, status, created_at, conversation_id into v_existing from companion.messages
@@ -1099,6 +1123,13 @@ begin
     where id = c.id
     returning * into c;
   end if;
+  -- 빈 턴(차단 · 실패)은 학습자 턴 수에 세지 않지만 판당 상한(settings.mission_wasted_turn_limit)에는 센다 — begin_turn이 막는다.
+  if p_status in ('blocked', 'failed') then
+    update companion.conversations
+    set mission_state = mission_state || jsonb_build_object('wasted', coalesce((mission_state->>'wasted')::integer, 0) + 1)
+    where id = c.id
+    returning * into c;
+  end if;
 
   if p_status <> 'failed' then
     update companion.conversations set last_message_at = p_now where id = c.id returning * into c;
@@ -1149,6 +1180,10 @@ begin
   if c.id is null then
     return jsonb_build_object('result', 'mission_not_found');
   end if;
+  -- 비상 스위치: 꺼지면 이미 연 판의 힌트도 막는다.
+  if not s.missions_enabled then
+    return jsonb_build_object('result', 'not_available', 'detail', jsonb_build_object('reason', 'disabled'));
+  end if;
   if c.status <> 'active' then
     return jsonb_build_object('result', 'mission_closed', 'detail', jsonb_build_object('status', c.status, 'endReason', c.end_reason));
   end if;
@@ -1189,7 +1224,9 @@ $$;
 
 -- ③ 닫기(mission-finish). 몇 번 불러도 같은 결과.
 --   결과가 이미 있으면 { result: 'graded', report }. 그만둔 판이면 { result: 'abandoned' }.
---   p_abandon이면 그만둠(예약 확정, 환불 없음) → { result: 'abandoned' }.
+--   p_abandon이면 그만둠(예약 확정, 환불 없음) → { result: 'abandoned' }. 단 이미 끝난 판(end_reason)이나 필수를 이룬 판은 채점으로 간다.
+--   같은 판의 채점이 2분 안에 시작됐으면 { result: 'grading_in_progress' }(mission-finish가 202로 답한다).
+--   비상 스위치(missions_enabled)가 꺼져도 닫기 · 채점은 막지 않는다(환불 · 정리).
 --   아니면 끝난 판(end_reason goals · turn_limit · finish)이어야 하고 채점 재료 { result: 'grade', … }를 돌려준다.
 --   끝나지 않았어도 필수 목표를 모두 이뤘으면 학습자의 끝내기다 — end_reason finish로 적고 채점 재료를 준다. 필수를 못 이뤘으면 not_ended.
 create function public.companion_mission_close(p_user_id uuid, p_conversation_id uuid, p_abandon boolean, p_now timestamptz)
@@ -1217,7 +1254,9 @@ begin
   end if;
   v_def := companion.mission_definition_of(c);
   -- 그만두기(abandon)라도 필수 목표를 이뤘으면 끝내기와 같다 — 채점 · 리포트 · 성공 기록(2026-11-23 사용자 결정).
-  if coalesce(p_abandon, false) and c.status = 'active' and not companion.mission_required_done(c.mission_state, v_def) then
+  -- 이미 끝난 판(end_reason — 턴 상한 · 모든 목표)도 그만두지 않고 채점한다. 값은 이미 판 단위로 받았고 리포트를 잃지 않게.
+  if coalesce(p_abandon, false) and c.status = 'active' and c.end_reason is null
+    and not companion.mission_required_done(c.mission_state, v_def) then
     perform companion.mission_abandon(c.id, 'user', p_now);
     return jsonb_build_object('result', 'abandoned', 'endReason', 'user',
       'balance', (select sub_balance + grant_balance + paid_balance from companion.credit_wallets where user_id = p_user_id));
@@ -1228,6 +1267,16 @@ begin
   if c.end_reason is null or c.end_reason not in ('goals', 'turn_limit', 'finish') then
     return jsonb_build_object('result', 'not_ended', 'state', companion.mission_progress_json(c, v_def));
   end if;
+  -- 채점 중복 막기: 같은 판의 채점이 2분 안에 시작됐으면 다시 채점 재료를 주지 않는다(앱 연타 · 재시도가 채점 LLM을 두 번 부르지 않게).
+  -- 채점 호출의 제한 시간(45초)보다 넉넉하다. 채점 실패(companion_mission_grading_failed)는 이 표시를 지워 바로 다시 시도할 수 있게 한다.
+  if (c.mission_state->>'gradingStartedAt') is not null
+    and (c.mission_state->>'gradingStartedAt')::timestamptz > p_now - interval '2 minutes' then
+    return jsonb_build_object('result', 'grading_in_progress', 'detail', jsonb_build_object(
+      'startedAt', c.mission_state->>'gradingStartedAt'));
+  end if;
+  update companion.conversations
+  set mission_state = mission_state || jsonb_build_object('gradingStartedAt', p_now)
+  where id = c.id returning * into c;
   select * into v_profile from companion.profiles where user_id = p_user_id;
   return jsonb_build_object(
     'result', 'grade',
@@ -1350,7 +1399,8 @@ begin
   v_task := round(100.0 * v_achieved / v_total_goals);
   v_accuracy := round((p_result->>'accuracy')::numeric);
   v_expression := case when v_targets = 0 then 100 else round(100.0 * v_used / v_targets) end;
-  v_hints := coalesce((c.mission_state->>'hints')::integer, 0);
+  -- 감점은 만들기에 성공한 힌트만(실패한 힌트는 상한에만 센다).
+  v_hints := companion.mission_hints_charged(c.mission_state);
   v_score := greatest(0, least(100, round(round(s.mission_weight_task * (100.0 * v_achieved / v_total_goals)
     + s.mission_weight_accuracy * least(100, greatest(0, (p_result->>'accuracy')::numeric))
     + s.mission_weight_expression * (case when v_targets = 0 then 100 else 100.0 * v_used / v_targets end), 6))
@@ -1462,7 +1512,8 @@ begin
   else
     v_hold := null;
   end if;
-  update companion.conversations set mission_state = mission_state || jsonb_build_object('gradingFailed', true)
+  update companion.conversations
+  set mission_state = (mission_state - 'gradingStartedAt') || jsonb_build_object('gradingFailed', true)
   where id = c.id returning * into c;
   return jsonb_build_object(
     'result', 'released',
@@ -1499,7 +1550,7 @@ $$;
 
 -- 방치된 판 닫기(pg_cron). 마지막 메시지 뒤 settings.mission_stale_after가 지난 진행 중인 판 → abandoned · stale, 예약 확정.
 -- 채점이 실패해 값을 이미 돌려준 판(gradingFailed)은 그대로 둔다 — 채점만 다시 부를 수 있다. 닫은 판 수.
--- 필수 목표를 이룬 채 방치된 판은 그만둠이 아니라 채점 대기(pending)로 닫는다 — LLM은 여기서 부르지 않고 다음 mission-finish가 채점한다.
+-- 필수 목표를 이룬 채 · 이미 끝난(end_reason) 채 방치된 판은 그만둠이 아니라 채점 대기(pending)로 닫는다 — LLM은 여기서 부르지 않고 다음 mission-finish가 채점한다.
 create function public.companion_close_stale_missions(p_now timestamptz)
 returns integer
 language plpgsql
@@ -1515,9 +1566,15 @@ begin
     where kind = 'mission' and status = 'active' and coalesce(last_message_at, created_at) < p_now - v_after
       and not coalesce((mission_state->>'gradingFailed')::boolean, false)
     for update skip locked loop
-    -- 성공 확정 판은 채점 대기(pending, closedBy stale) — 채점은 다음 mission-finish가 한다. 아니면 그만둠 · stale.
-    if companion.mission_required_done((select mission_state from companion.conversations where id = v_id),
-        companion.mission_definition_of((select x from companion.conversations x where x.id = v_id))) then
+    -- 이미 끝난 판(end_reason — 턴 상한 · 모든 목표, 채점 전에 앱이 닫힘)과 성공 확정 판은 채점 대기(pending, closedBy stale) —
+    -- 채점은 다음 mission-finish가 한다(리포트를 잃지 않게). 아니면 그만둠 · stale.
+    if exists (
+      select 1 from companion.conversations c
+      where c.id = v_id and (
+        c.end_reason is not null
+        or companion.mission_required_done(c.mission_state, companion.mission_definition_of(c))
+      )
+    ) then
       perform companion.mission_pend(v_id, 'stale', p_now);
     else
       perform companion.mission_abandon(v_id, 'stale', p_now);
@@ -1829,6 +1886,30 @@ begin
 end;
 $$;
 
+-- 힌트 만들기 실패(mission-hint가 문장을 못 만듦). 힌트 수(hints · 상한)는 그대로 두고 hintsFailed +1 — 점수 감점에서 뺀다.
+-- 받은 힌트 수보다 커지지 않는다. 그 판의 주인만. 반환: { result: 'ok', hintsFailed }.
+create function public.companion_mission_hint_failed(p_user_id uuid, p_conversation_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  c companion.conversations := companion.mission_conversation(p_user_id, p_conversation_id, true);
+begin
+  if c.id is null then
+    return jsonb_build_object('result', 'mission_not_found');
+  end if;
+  update companion.conversations
+  set mission_state = mission_state || jsonb_build_object('hintsFailed', least(
+    coalesce((mission_state->>'hints')::integer, 0), coalesce((mission_state->>'hintsFailed')::integer, 0) + 1))
+  where id = c.id returning * into c;
+  return jsonb_build_object('result', 'ok', 'hintsFailed', (c.mission_state->>'hintsFailed')::integer);
+end;
+$$;
+revoke all on function public.companion_mission_hint_failed(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.companion_mission_hint_failed(uuid, uuid) to service_role;
+
 -- 음성 호출 하나의 시작. 판 확인 → (tts) 읽을 글 꺼내기 → 상한 → 기록 줄. 판을 잠가 같은 판의 동시 호출이 상한을 넘지 않게 한다.
 --   p_kind 'stt': 열린 판(active · 끝나지 않음)만. p_seconds = 녹음 길이.
 --   p_kind 'tts': 그 사용자의 판이면 상태와 무관(끝난 턴의 마지막 답 · 리포트에서 다시 듣기). p_target = { kind: message, id } | { kind: hint, no }.
@@ -1863,6 +1944,10 @@ begin
   c := companion.mission_conversation(p_user_id, p_conversation_id, true);
   if c.id is null then
     return jsonb_build_object('result', 'mission_not_found');
+  end if;
+  -- 비상 스위치: 꺼지면 받아 적기 · 합성(다시 듣기 포함)도 막는다 — 벤더 비용이 드는 호출이다.
+  if not s.missions_enabled then
+    return jsonb_build_object('result', 'not_available', 'detail', jsonb_build_object('reason', 'disabled'));
   end if;
   if p_kind = 'stt' and c.status <> 'active' then
     return jsonb_build_object('result', 'mission_closed', 'detail', jsonb_build_object('status', c.status, 'endReason', c.end_reason));
@@ -2001,3 +2086,25 @@ revoke all on function public.companion_mission_voice_finish(uuid, text, jsonb, 
 grant execute on function public.companion_mission_save_hint(uuid, uuid, integer, text, text) to service_role;
 grant execute on function public.companion_mission_voice_begin(uuid, uuid, text, numeric, jsonb, timestamptz) to service_role;
 grant execute on function public.companion_mission_voice_finish(uuid, text, jsonb, timestamptz) to service_role;
+
+-- ------------------------------------------------------------------ 스토리 알림 후보 — 미션 판을 메신저 방으로 세지 않는다
+
+-- 원본: 20261228120000_friend_stories.sql(+ 20270115120000이 「오늘 받은 알림」 셈 한 줄을 바꾼 운영 정의).
+-- 바꾼 것: 「그 인물과 대화가 있다」의 대화 고르기에 `cv.kind = 'companion'` 한 조건(선톡 푸시 문과 같은 까닭). 20270115처럼 운영 정의의
+-- 그 한 줄만 바꾼다 — 다른 조건은 운영 정의 그대로다. 이미 바뀌어 있으면 그대로 둔다(다시 실행해도 같다).
+do $$
+declare
+  v_def text := pg_get_functiondef('public.companion_story_push_candidates(timestamptz,integer)'::regprocedure);
+  v_old text := 'where cv.user_id = d.user_id and cv.character_id = l.character_id and m.created_at >= d.created_at';
+  v_new text := 'where cv.user_id = d.user_id and cv.character_id = l.character_id and cv.kind = ''companion'' and m.created_at >= d.created_at';
+begin
+  if position(v_new in v_def) > 0 then
+    return;
+  end if;
+  if position(v_old in v_def) = 0 then
+    raise exception 'companion_story_push_candidates: conversation filter not found';
+  end if;
+  execute replace(v_def, v_old, v_new);
+end $$;
+
+commit;

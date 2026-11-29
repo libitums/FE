@@ -107,6 +107,8 @@ export type DbMissionState = {
   readonly hintsUsed: number;
   readonly hintLimit: number;
   readonly hintsLeft: number;
+  /** 감점하는 힌트 수(받은 힌트 − 만들기에 실패한 힌트). 옛 행에는 없다 — 없으면 hintsUsed. */
+  readonly hintsCharged?: number;
   readonly offTask: number;
   /** 새 목표 없이 이어진 학습자 턴 수(연출 지시의 「막힘」). 옛 행에는 없다. */
   readonly stall?: number;
