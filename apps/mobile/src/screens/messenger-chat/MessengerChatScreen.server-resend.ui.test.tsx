@@ -31,7 +31,7 @@ afterEach(() => {
   clearBackHandlers();
 });
 
-function serverRoom() {
+function serverRoom(actionReply = false) {
   const turns: { request: Parameters<ChatRemote["openTurn"]>[0]; handlers: RemoteTurnHandlers }[] =
     [];
   const remote: ChatRemote = {
@@ -45,6 +45,18 @@ function serverRoom() {
           from: "them",
           text: { ko: "그래요?", en: "Really?" },
         },
+        ...(actionReply
+          ? [
+              { id: `${A1}#1`, at: 2, kind: "action" as const, text: { ko: "(웃으며)", en: "" } },
+              {
+                id: `${A1}#2`,
+                at: 2,
+                kind: "text" as const,
+                from: "them" as const,
+                text: { ko: "저도 좋아해요", en: "" },
+              },
+            ]
+          : []),
       ],
       corrections: {
         [U1]: {
@@ -73,8 +85,8 @@ function serverRoom() {
   return { source, turns };
 }
 
-async function openWithCard() {
-  const server = serverRoom();
+async function openWithCard(actionReply = false) {
+  const server = serverRoom(actionReply);
   const events: AnalyticsEvent[] = [];
   mountChat({
     source: server.source,
@@ -109,6 +121,20 @@ describe("서버 방 다시 보내기", () => {
     expect(named("chat_message_sent")).toHaveLength(1);
     // 이름 · 글은 싣지 않는다.
     expect(JSON.stringify(named("chat_correction_resend_tapped"))).not.toContain(FIXED);
+  });
+
+  test("RS-UI6 답에 지문(action)이 섞여 있어도 다시 보내기가 서고, 누르면 지문 줄까지 옛 턴이 빠진다", async () => {
+    const { turns } = await openWithCard(true);
+    expect(screen.getByTestId(fb.resend)).toBeTruthy();
+    tapButtonIn(fb.resend);
+    await flush();
+    expect(turns).toHaveLength(1);
+    expect(turns[0]?.request).toMatchObject({ text: FIXED, replacesMessageId: U1 });
+    const text = logText();
+    expect(text).not.toContain("그래요?");
+    expect(text).not.toContain("(웃으며)");
+    expect(text).not.toContain("저도 좋아해요");
+    expect(text).toContain(FIXED);
   });
 
   test("RS-UI2 같은 렌더 안에서 두 번 눌러도 관문 · 턴 · 이벤트는 한 번", async () => {

@@ -61,6 +61,37 @@ describe("규칙", () => {
     ).toBeNull();
   });
 
+  test("CR-U5 답에 지문(action) 줄이 섞여 있어도 다시 보낼 수 있다 — 평가 자리는 캐릭터 글만", () => {
+    const action = (id: string): ChatMessage => ({
+      id,
+      at: 0,
+      kind: "action",
+      text: { ko: "(웃으며)", en: "(smiling)" },
+    });
+    const messages = [me("m1", "저 커피"), them("r#0"), action("r#1"), them("r#2")];
+    const thread = { messages, typing: false };
+    expect(resendableMessageId(thread, false)).toBe("m1");
+    expect(resendableMessageId({ messages: [...messages.slice(0, 3)], typing: false }, false)).toBe(
+      "m1",
+    );
+    expect(latestReplyId({ messages: [...messages.slice(0, 3)], typing: false })).toBe("r#0");
+    const ready = {
+      ...thread,
+      awaitingReply: false,
+      notes: {
+        m1: {
+          meaning: { status: "idle" as const },
+          correction: {
+            kind: "available" as const,
+            seen: true,
+            detail: { status: "ready" as const, value: card() },
+          },
+        },
+      },
+    };
+    expect(readyResend(ready, "m1")).toEqual(card());
+  });
+
   test("CR-U2 평가 자리 — 가장 최근 캐릭터 글, 없으면 null", () => {
     expect(
       latestReplyId({ messages: [them("t1"), me("m1", "a"), them("t2")], typing: false }),
