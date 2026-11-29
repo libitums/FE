@@ -1,97 +1,12 @@
-/* 가입 권유 카드 · 가입 보상 모달(ADR-0174, 시안 Main · Reward). 모달의 틀은 엽전 출시 모달(`launch.css`)을 그대로 쓰고, 여기는 카드와
-   모달 안 무대(주머니 · 빛 · 톡 튀는 엽전) · 금액 줄만 둡니다. 움직임은 토큰 길이 · 가속만(d1 배수 지연), 움직임 줄이기(`signup-still`)면 없음.
+/* 보상 모달(처음은 가입 보상 ADR-0174 시안 Reward — 가입 권유 카드 · 선물 두 줄은 2026-11-29 걷어냄). 모달의 틀은 엽전 출시 모달
+   (`launch.css`)을 그대로 쓰고, 여기는 모달 안 무대(주머니 · 빛 · 톡 튀는 엽전) · 금액 줄만 둡니다. 움직임은 토큰 길이 · 가속만(d1 배수 지연), 움직임 줄이기(`signup-still`)면 없음.
    Lynx는 시간 값의 `calc(var(…))`를 0으로 읽어(단축 속성 길이면 애니메이션이 아예 서지 않음) 쓰지 않습니다 — 토큰과 같은 값은 토큰,
-   토큰에 없는 값(500 · 750 ~ 950ms 지연, 통 튐 한 주기 3000ms)은 리터럴입니다(ADR-0212 개정 1).
+   토큰에 없는 값(750 ~ 950ms 지연)은 리터럴입니다(ADR-0212 개정 1).
 
    황동 면 #FFF4E0 · 테두리 #F3DDB3 · 금액 글자 #9A5E12는 색 토큰 패키지에 없습니다 — 상점 보유 카드 · 보너스 알약(`coin-shop-screen.css`)과
-   엽전 칩 숫자색(`coinTextColor`)의 값을 그대로 씁니다. 그림 칸 크기(64 × 72 · 128 × 136)와 톡 튀는 끝 자리는 시안 실측입니다. */
+   엽전 칩 숫자색(`coinTextColor`)의 값을 그대로 씁니다. 그림 칸 크기(128 × 136)와 톡 튀는 끝 자리는 시안 실측입니다. */
 
-/* ---- A. 카드: 셸 기준 바텀 내비 위(`bottom`은 인라인 — `signupCardBottom`). 바(z 1) 위, 대화상자 아래 ---- */
-.signup-card {
-  position: absolute;
-  left: var(--libitum-spacing-16);
-  right: var(--libitum-spacing-16);
-  z-index: var(--libitum-elevation-z-floating);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  column-gap: var(--libitum-spacing-12);
-  padding: var(--libitum-spacing-12) var(--libitum-spacing-16) var(--libitum-spacing-12)
-    var(--libitum-spacing-12);
-  border-width: 1px;
-  border-style: solid;
-  border-color: #f3ddb3;
-  border-radius: var(--libitum-radius-xl);
-  background-color: #fff4e0;
-  box-shadow: var(--libitum-elevation-shadow-s3);
-  animation: signup-card-in var(--libitum-motion-duration-d7)
-    var(--libitum-motion-easing-enter-expressive) both;
-}
-
-.signup-card-art {
-  width: var(--libitum-spacing-64);
-  height: 72px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-/* 가끔 통 튐 — 한 주기(d9 × 3) 앞 62%는 가만히 있고 뒤에서 튀었다 앉습니다. 바닥을 축으로 기웁니다. */
-.signup-card-pouch {
-  width: var(--libitum-spacing-64);
-  height: 72px;
-  transform-origin: 50% 100%;
-  animation: signup-hop 3000ms var(--libitum-motion-easing-easing) infinite;
-  animation-delay: var(--libitum-motion-duration-d9);
-}
-
-.signup-card-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--libitum-spacing-2);
-}
-
-.signup-card-title {
-  white-space: normal;
-  color: var(--libitum-color-fg-neutral);
-  font-family: var(--libitum-typography-label-l-font-family);
-  font-size: var(--libitum-typography-label-l-font-size);
-  font-weight: var(--libitum-font-weight-bold);
-  line-height: var(--libitum-typography-label-l-line-height);
-}
-
-.signup-card-body {
-  white-space: normal;
-  color: var(--libitum-color-fg-neutral-muted);
-  font-family: var(--libitum-typography-body-s-font-family);
-  font-size: var(--libitum-typography-body-s-font-size);
-  line-height: var(--libitum-typography-body-s-line-height);
-}
-
-/* 알약 — brand-primary-pressed 면에 흰 글(5.5 : 1). brand-primary(#F46B18)는 흰 작은 글에 3 : 1이라 쓰지 않습니다. */
-.signup-card-pill {
-  flex-shrink: 0;
-  min-height: 36px;
-  padding: var(--libitum-spacing-6) 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--libitum-radius-full);
-  background-color: var(--libitum-color-brand-primary-pressed);
-}
-
-.signup-card-pill-label {
-  color: var(--libitum-color-white);
-  font-family: var(--libitum-typography-label-m-font-family);
-  font-size: var(--libitum-typography-label-m-font-size);
-  font-weight: var(--libitum-font-weight-bold);
-  line-height: var(--libitum-typography-label-m-line-height);
-}
-
-/* ---- B. 모달 무대: 빛 · 톡 튀는 엽전 · 주머니(위로 겹침 순서대로) ---- */
+/* ---- 모달 무대: 빛 · 톡 튀는 엽전 · 주머니(위로 겹침 순서대로) ---- */
 .signup-reward-stage {
   position: relative;
   align-self: center;
@@ -190,109 +105,15 @@
   line-height: var(--libitum-typography-heading-l-line-height);
 }
 
-/* ---- C. 선물 두 줄(ADR-0186 개정 3, 시안 GiftA) — 첫날 무제한이 적용될 때 무대 · 금액 줄 대신. 줄 면 · 테두리 · 제목색은 카드 · 금액 줄과 같은
-   황동 값, 그림 칸 56은 시안 실측. 줄은 카드처럼 아래에서 올라오며 차례로(d1 × 6 · × 10) 나타납니다. ---- */
-.signup-gifts {
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--libitum-spacing-8);
-}
-.signup-gift {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  column-gap: 14px;
-  padding: var(--libitum-spacing-12) 14px;
-  border-width: 1px;
-  border-style: solid;
-  border-color: #f3ddb3;
-  border-radius: var(--libitum-radius-lg);
-  background-color: #fff4e0;
-  animation: signup-card-in var(--libitum-motion-duration-d7)
-    var(--libitum-motion-easing-enter-expressive) both;
-  animation-delay: var(--libitum-motion-duration-d6);
-}
-.signup-gift-unlimited {
-  animation-delay: 500ms;
-}
-.signup-gift-art {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-}
-/* 무한 기호 칸 — 브랜드 주황 면에 흰 선(무제한 칩 · 모달과 같은 기호). */
-.signup-gift-infinity-tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--libitum-radius-lg);
-  background-color: var(--libitum-color-brand-primary);
-}
-.signup-gift-infinity {
-  width: 36px;
-  height: 18px;
-}
-.signup-gift-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  row-gap: var(--libitum-spacing-2);
-}
-.signup-gift-title {
-  white-space: normal;
-  color: #9a5e12;
-  font-family: var(--libitum-typography-label-l-font-family);
-  font-size: var(--libitum-typography-label-l-font-size);
-  font-weight: var(--libitum-font-weight-bold);
-  line-height: var(--libitum-typography-label-l-line-height);
-}
-.signup-gift-line {
-  white-space: normal;
-  color: var(--libitum-color-fg-neutral-muted);
-  font-family: var(--libitum-typography-body-s-font-family);
-  font-size: var(--libitum-typography-body-s-font-size);
-  line-height: var(--libitum-typography-body-s-line-height);
-}
 /* ---- 움직임 줄이기 ---- */
 .signup-still,
-.signup-still .signup-card-pouch,
 .signup-still .signup-reward-glow,
-.signup-still .signup-reward-pouch,
-.signup-still .signup-gift {
+.signup-still .signup-reward-pouch {
   animation: none;
 }
 
 .signup-still .signup-reward-pop {
   display: none;
-}
-
-@keyframes signup-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes signup-hop {
-  0%,
-  62%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  70% {
-    transform: translateY(-10px) rotate(-5deg);
-  }
-  78% {
-    transform: translateY(0) rotate(3deg);
-  }
-  86% {
-    transform: translateY(-4px) rotate(0deg);
-  }
 }
 
 @keyframes signup-glow {

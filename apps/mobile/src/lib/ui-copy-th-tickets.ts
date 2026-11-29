@@ -50,6 +50,8 @@ export const ticketsTh: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)}/${String(total)} วัน`,
     hoursLeft: (hours) => `เหลือ ${String(hours)} ชั่วโมง`,
     hourProgress: (left, total) => `${String(left)}/${String(total)} ชั่วโมง`,
+    minutesLeft: (minutes) => `เหลือ ${String(minutes)} นาที`,
+    minuteProgress: (left, total) => `${String(left)}/${String(total)} นาที`,
     activeMessage: "เริ่มทุกบทเรียนได้โดยไม่ต้องใช้ตั๋ว",
     endingMessage: "หลังจากนั้น บทเรียนจะกลับมาใช้ตั๋วอีกครั้ง\nความคืบหน้าของคุณยังอยู่ครบ",
     manage: "จัดการการสมัครสมาชิก",

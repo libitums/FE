@@ -414,13 +414,22 @@ test("[IT14] 사는 중에 또 눌러도 서버에는 한 번만 보낸다", asy
   expect(screen.getByTestId("out-of-tickets-more-notice")).toHaveTextContent("1 ticket added.");
 });
 
-// 첫날 무제한 티켓 — 회원만(ADR-0186 개정 1). 기준은 계정 생성 시각 — 부팅 갱신 응답의 `user.created_at`. 무대의 지금은
-// 2027-01-15 09:00이고, 저장소에는 세션(생성 시각 없음)과 안내 표시뿐이다 — 지웠다 깔고 로그인한 기기와 같다.
+// 첫날 무제한 티켓 — 회원만(ADR-0186 개정 1 · 개정 5). 계정 생성 시각은 부팅 갱신 응답의 `user.created_at`이고, 시작은 「회원 ·
+// 튜토리얼 끝냄」을 처음 본 때부터 1시간이다. 무대의 지금은 2027-01-15 09:00이고 튜토리얼은 이미 끝낸 진행이다 — 부팅하면 그때 시작한다.
 const createdHoursAgo = (hours: number): string =>
   new Date(new Date(2027, 0, 15, 9).getTime() - hours * ticketRefillMs).toISOString();
+/** 튜토리얼 뒤 첫날 무제한 시작 안내(보상 모달의 무제한 티켓 판)를 닫습니다. */
+const closeWelcomeNotice = async () => {
+  expect(screen.getByTestId("signup-reward-amount")).toHaveTextContent("1h");
+  fireEvent.tap(within(screen.getByTestId("signup-reward-got-it")).getByText(/./), {});
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
+  });
+};
 
-test("[IT15] 계정을 만든 지 24시간 안이면 0장이어도 새 레슨이 열린다 — 저장소가 비어도(재설치) 생성 시각 기준, 칩은 남은 시간 판", async () => {
+test("[IT15] 계정을 만든 지 48시간 안에 튜토리얼을 끝냈으면 1시간 — 0장이어도 새 레슨이 열리고, 칩은 분 단위 남은 시간 판", async () => {
   await boot(async () => ok(drainedProgressOf([])), {}, createdHoursAgo(1));
+  await closeWelcomeNotice();
   tap(catalogNodeTestId(u01, "S1"));
   expect(screen.queryByTestId("step-sheet-ticket-cost")).not.toBeInTheDocument();
   fireEvent.tap(screen.getByTestId("step-sheet-start"), {});
@@ -434,22 +443,27 @@ test("[IT15] 계정을 만든 지 24시간 안이면 0장이어도 새 레슨이
   );
   await flush();
   tap("top-bar-tickets");
-  expect(screen.getByTestId("unlimited-ticket-modal-days-left")).toHaveTextContent("23 hours left");
+  expect(screen.getByTestId("unlimited-ticket-modal-days-left")).toHaveTextContent(
+    /^(60|59) minutes left$/,
+  );
 });
 
-test("[IT16] 계정을 만든 지 24시간이 지났으면 지금 규칙 그대로 — 0장이면 대화상자", async () => {
-  await boot(async () => ok(drainedProgressOf([])), {}, createdHoursAgo(25));
+test("[IT16] 계정을 만든 지 48시간이 지났으면 지금 규칙 그대로 — 안내 없이 0장이면 대화상자", async () => {
+  await boot(async () => ok(drainedProgressOf([])), {}, createdHoursAgo(49));
+  expect(screen.queryByTestId("signup-reward-modal")).not.toBeInTheDocument();
   expect(chip()).toHaveTextContent("0");
   expect(startStep("S1")).toBe(false);
   expect(screen.getByTestId("out-of-tickets")).toBeInTheDocument();
 });
 
-test("[IT17] 앱을 켜 둔 채 24시간이 끝나면 칩이 숫자로 돌아오고 레슨이 다시 티켓을 쓴다", async () => {
-  await boot(async () => ok(progressOf([])), {}, createdHoursAgo(23.5));
+test("[IT17] 앱을 켜 둔 채 1시간이 끝나면 칩이 숫자로 돌아오고 레슨이 다시 티켓을 쓴다", async () => {
+  await boot(async () => ok(progressOf([])), {}, createdHoursAgo(0.5));
+  await closeWelcomeNotice();
   tap(catalogNodeTestId(u01, "S1"));
   expect(screen.queryByTestId("step-sheet-ticket-cost")).not.toBeInTheDocument();
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(ticketRefillMs);
+    // 시작(부팅 중 튜토리얼 끝냄을 본 때) + 1시간 + 다시 그리기 여유 1초.
+    await vi.advanceTimersByTimeAsync(ticketRefillMs + 5_000);
   });
   expect(chip()).toHaveTextContent("3");
   expect(screen.getByTestId("step-sheet-ticket-cost")).toBeInTheDocument();

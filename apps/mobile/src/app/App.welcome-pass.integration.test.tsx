@@ -18,10 +18,10 @@ import {
   tapButtonIn,
 } from "./test-helpers/guest-entry";
 import { goToTabRoot } from "./test-helpers/more-menu";
-import { welcomePassShownStorageKey } from "./welcome-pass-record";
+import { welcomePassNoticedStorageKey, welcomePassStartedStorageKey } from "./welcome-pass-record";
 
-// `integration` 계층: 첫날 무제한 티켓은 회원에게만(ADR-0186 개정 1) — 비회원은 새 기기여도 없고, 가입하면 가입 보상 창을 본 때부터
-// 24시간(개정 4), 로그아웃하면 사라진다. 대역은 경계뿐입니다(`test-helpers/guest-entry` — 저장소 · 인증 · RPC).
+// `integration` 계층: 첫날 무제한 티켓은 회원에게만(ADR-0186 개정 1) — 비회원은 새 기기여도 없고, 가입하면 튜토리얼을 끝낸 때부터
+// 1시간(개정 5), 로그아웃하면 사라진다. 대역은 경계뿐입니다(`test-helpers/guest-entry` — 저장소 · 인증 · RPC).
 
 afterEach(() => {
   cleanup();
@@ -40,7 +40,7 @@ test("[WP-I1] 새 기기의 비회원은 첫날 무제한이 없다 — 칩은 �
   expect([...host.store.keys()].some((key) => key.includes("welcome-pass"))).toBe(false);
 });
 
-test("[WP-I2] 비회원이 튜토리얼 중에 설정에서 가입(기록 이어받기)하면 가입 보상 창을 보기 전까지는 아직 없다(개정 4) — 칩은 숫자", async () => {
+test("[WP-I2] 비회원이 튜토리얼 중에 설정에서 가입(기록 이어받기)하면 튜토리얼을 끝내기 전까지는 아직 없다(개정 5) — 칩은 숫자", async () => {
   const host = installGuestHost({ accountCreatedAt: isoHoursAgo(0) });
   await bootGuestAfterFirstUnit(host);
   expect(ticketsUnlimited()).toBe(false);
@@ -50,7 +50,7 @@ test("[WP-I2] 비회원이 튜토리얼 중에 설정에서 가입(기록 이어
   goToTabRoot("journey");
   await flushRounds(2);
 
-  // 튜토리얼은 티켓을 쓰지 않고, 창이 서는 순간부터 24시간이 시작한다(App.welcome-pass-start WS-I1).
+  // 튜토리얼은 티켓을 쓰지 않고, 튜토리얼을 끝낸 순간부터 1시간이 시작한다(App.welcome-pass-start WH-I1).
   expect(ticketsUnlimited()).toBe(false);
   expect(chip()).toHaveTextContent(/^\d+$/);
   expect([...host.store.keys()].some((key) => key.includes("welcome-pass"))).toBe(false);
@@ -79,8 +79,9 @@ test("[WP-I4] 새 회원이 로그아웃하면 무제한도 사라진다", async
       }),
     ],
     [learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue],
-    // 가입 보상 창을 한 시간 전에 본 계정(개정 4 — 시작은 창이 선 때).
-    [welcomePassShownStorageKey("u1"), String(Date.now() - HOUR)],
+    // 10분 전에 튜토리얼을 끝내 1시간이 시작됐고 시작 안내도 본 계정(개정 5).
+    [welcomePassStartedStorageKey("u1"), String(Date.now() - 10 * 60_000)],
+    [welcomePassNoticedStorageKey("u1"), "1"],
   ]);
   // 이름 · 나라가 있는 계정입니다 — 없으면 다시 켤 때 ① 이름이 섭니다(QA F1-1).
   const host = installGuestHost({
