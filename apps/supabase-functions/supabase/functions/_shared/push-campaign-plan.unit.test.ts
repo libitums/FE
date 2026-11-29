@@ -224,6 +224,27 @@ describe("PCA3 설정 — 결정대로(ADR-0208)", () => {
     ]);
   });
 
+  test("튜토리얼 넷은 묶음 「빈도 · tutorial」 하나, 문구는 하위 단계마다(ADR-0208 개정 ⟨2026-11-29 문구⟩)", () => {
+    for (const segment of TUTORIAL)
+      expect(pushCampaignConfig.stages[segment], segment).toBe("tutorial");
+    expect(Object.keys(pushCampaignConfig.copy).sort()).toEqual([
+      "mid",
+      "next",
+      "tutorial-cover",
+      "tutorial-lesson1",
+      "tutorial-lesson2",
+      "tutorial-rest",
+    ]);
+    for (const segment of TUTORIAL) {
+      const copy = pushCampaignConfig.copy[segment]!;
+      expect(copy.noon, segment).toHaveLength(7);
+      expect(copy.evening, segment).toHaveLength(6);
+      const winback = copy.winback.map((entry) => entry.en!.title);
+      expect(winback, segment).not.toContain("Is this goodbye? 😢");
+      expect(winback[0], segment).toBe("Duru still remembers you 🥺");
+    }
+  });
+
   test("단계마다 점심 · 저녁 문구가 둘 이상(이틀 연속 같은 말이 가지 않게), 모든 문구는 일곱 언어", () => {
     for (const [stage, copy] of Object.entries(pushCampaignConfig.copy)) {
       expect(copy.noon.length, stage).toBeGreaterThanOrEqual(2);
@@ -232,5 +253,117 @@ describe("PCA3 설정 — 결정대로(ADR-0208)", () => {
     }
     for (const [id, copy] of allCampaignCopy(pushCampaignConfig))
       expect(Object.keys(copy).sort(), id).toEqual(["en", "es", "id", "ja", "ms", "vi", "zh-TW"]);
+  });
+});
+
+const TUTORIAL = [
+  "tutorial-cover",
+  "tutorial-lesson1",
+  "tutorial-lesson2",
+  "tutorial-rest",
+] as const;
+const PROGRESS: Record<(typeof TUTORIAL)[number], string[] | null> = {
+  "tutorial-cover": null,
+  "tutorial-lesson1": ["intro"],
+  "tutorial-lesson2": ["intro", "S1"],
+  "tutorial-rest": ["intro", "S1", "S2"],
+};
+const real = (learners: CampaignLearner[], nowMs: number) =>
+  planCampaign({ learners, catalog, config: pushCampaignConfig, nowMs });
+const people = (count: number, over: Partial<CampaignLearner>) =>
+  Array.from({ length: count }, (_, n) => learner(n, over));
+
+describe("PCA4 튜토리얼 7일 풀 · 복귀 순번(ADR-0208 개정 ⟨2026-11-29 문구⟩)", () => {
+  // 마지막 사용은 첫 점심 회차 13시간 전 — d일째 점심 · 저녁의 쉰 날수가 d입니다.
+  const lastActiveMs = NOON - 13 * HOUR;
+
+  test.each(TUTORIAL)(
+    "%s — 쉰 지 7일 동안 같은 문구가 다시 오지 않고, 그 하위 단계 문구다",
+    (segment) => {
+      const over = { lastActiveMs, catalogProgress: { "u00-tutorial": PROGRESS[segment] } };
+      const pool = pushCampaignConfig.copy[segment]!;
+      const vars = { name: "ana maria", episode: "Tutorial", character: "", steps: 2 };
+      const own = new Set(
+        [...pool.noon, ...pool.evening].map((copy) => renderCopy(copy.en!.title, vars)),
+      );
+      const titles = new Map<string, string[]>();
+      for (let day = 0; day < 7; day += 1)
+        for (const at of [NOON, NOW]) {
+          const { rows } = real(people(40, over), at + day * 24 * HOUR);
+          expect(rows, `${day}`).toHaveLength(40);
+          for (const row of rows) {
+            expect(row.segment).toBe(segment);
+            expect(row.series).toBe("빈도 · tutorial");
+            titles.set(row.userId, [...(titles.get(row.userId) ?? []), row.storyStep!, row.title]);
+            if (row.storyStep !== "daily:last") expect(own.has(row.title), row.title).toBe(true);
+          }
+        }
+      for (const [user, sent] of titles) {
+        const steps = sent.filter((_, index) => index % 2 === 0);
+        const texts = sent.filter((_, index) => index % 2 === 1);
+        expect(steps.at(-1), user).toBe("daily:last");
+        expect(new Set(texts).size, `${user} ${texts.join(" | ")}`).toBe(14);
+      }
+    },
+  );
+
+  test.each([...TUTORIAL, "episode-next", "episode-mid"] as const)(
+    "%s — 복귀 알림은 몇 번째 복귀인지로 골라 연달아 같은 문구가 가지 않는다",
+    (segment) => {
+      const progress =
+        segment === "episode-next"
+          ? { "u00-tutorial": ["intro", "S1", "S2", "S3", "RP"] }
+          : segment === "episode-mid"
+            ? { "u00-tutorial": ["intro", "S1", "S2", "S3", "RP"], "u01-water": ["S1"] }
+            : { "u00-tutorial": PROGRESS[segment] };
+      const sent = new Map<string, string[]>();
+      for (const days of pushCampaignConfig.winbackDays) {
+        const at = NOW + days * 24 * HOUR;
+        const { rows } = real(people(40, { lastActiveMs, catalogProgress: progress }), at);
+        expect(rows, `${days}`).toHaveLength(40);
+        for (const row of rows) {
+          expect(row.segment).toBe(segment);
+          expect(row.storyStep).toMatch(/^winback:\d$/);
+          sent.set(row.userId, [...(sent.get(row.userId) ?? []), row.title]);
+        }
+      }
+      for (const [user, titles] of sent)
+        titles
+          .slice(1)
+          .forEach((title, index) => expect(title, `${user} ${index}`).not.toBe(titles[index]));
+    },
+  );
+
+  test("튜토리얼 · 마지막 알림 문구 — 일곱 언어 모두 영어와 같은 자리표시, {name} · {steps}만, 점심 · 저녁 · 마지막은 영어 제목 ≤ 40 · 본문 ≤ 90", () => {
+    const vars = { name: "Alex", episode: "Tutorial", character: "승무원", steps: 2 };
+    const marks = (text: string) => (text.match(/\{[a-z]+\}/g) ?? []).sort();
+    const checked = allCampaignCopy(pushCampaignConfig).filter(
+      ([id]) => id === "last" || id.startsWith("tutorial-"),
+    );
+    expect(checked).toHaveLength(1 + 4 * 13 + 2 * 4);
+    for (const [id, copy] of checked) {
+      const en = copy.en!;
+      // 복귀 대안은 시안 5절 문구 그대로라 길이 규칙(시안 1절, 매일 풀) 밖입니다 — 「The flight attendant still has a question 🛫」 43자.
+      const daily = !id.includes(":winback:");
+      if (daily) {
+        expect([...renderCopy(en.title, vars)].length, `${id} ${en.title}`).toBeLessThanOrEqual(40);
+        expect([...renderCopy(en.body, vars)].length, `${id} ${en.body}`).toBeLessThanOrEqual(90);
+      }
+      for (const [lang, entry] of Object.entries(copy)) {
+        expect(entry.title.trim(), `${id} ${lang}`).not.toBe("");
+        expect(entry.body, `${id} ${lang}`).toContain("{name}");
+        expect(marks(entry.title), `${id} ${lang}`).toEqual(marks(en.title));
+        expect(marks(entry.body), `${id} ${lang}`).toEqual(marks(en.body));
+        for (const mark of [...marks(entry.title), ...marks(entry.body)])
+          expect(["{name}", "{steps}"], `${id} ${lang}`).toContain(mark);
+      }
+    }
+  });
+
+  test("7일째 「멈춘다」 알림은 한 문장 줄인 본문", () => {
+    expect(pushCampaignConfig.lastCopy.en).toEqual({
+      title: "Duru will stop bothering you 😢",
+      body: "{name}, Duru will go quiet for now. Your Korean story stays saved on the map.",
+    });
   });
 });
