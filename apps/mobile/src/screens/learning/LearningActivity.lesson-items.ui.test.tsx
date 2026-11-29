@@ -97,7 +97,7 @@ describe.each(cases)("$name — 레슨 안의 위치", (item) => {
   test("UL-I1. 카운터와 진행 막대가 레슨 전체 기준이다(오프셋 + 순번 / 전체)", () => {
     render(item.mount(middle, () => {}));
 
-    expect(chapter()).toHaveTextContent("Lesson 4 / 12");
+    expect(chapter()).toHaveTextContent("Question 4 / 12");
     expect(Number(progress().getAttribute("data-progress"))).toBeCloseTo((4 / 12) * 100, 5);
   });
 
@@ -106,7 +106,7 @@ describe.each(cases)("$name — 레슨 안의 위치", (item) => {
 
     item.solveFirst();
 
-    expect(chapter()).toHaveTextContent("Lesson 5 / 12");
+    expect(chapter()).toHaveTextContent("Question 5 / 12");
     expect(Number(progress().getAttribute("data-progress"))).toBeCloseTo((5 / 12) * 100, 5);
   });
 
@@ -170,7 +170,7 @@ test("UL-I4b. 마지막 활동인 짝 맞추기는 완료 카드를 보이고 Se
   const onFinish = vi.fn<Finish>();
   render(pairCase.mount(final, onFinish));
 
-  expect(chapter()).toHaveTextContent("Lesson 11 / 12");
+  expect(chapter()).toHaveTextContent("Question 11 / 12");
   pairCase.solveFirst();
   pairCase.solveLast();
 
@@ -178,7 +178,7 @@ test("UL-I4b. 마지막 활동인 짝 맞추기는 완료 카드를 보이고 Se
   expect(screen.getByTestId("pair-match-complete")).toBeInTheDocument();
   expect(screen.getByTestId("learning-activity-complete-lesson")).toHaveTextContent("Lesson 2");
   expect(screen.getByTestId("learning-activity-complete-activities")).toHaveTextContent("4");
-  expect(chapter()).toHaveTextContent("Lesson 12 / 12");
+  expect(chapter()).toHaveTextContent("Question 12 / 12");
   expect(actionLabel()).toBe("See results");
 
   tap("learning-shell-action");

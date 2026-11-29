@@ -14,7 +14,6 @@ import { useListenAudio } from "../../components/use-listen-audio";
 import {
   answeredResultOf,
   choiceAccessibilityLabel,
-  choiceResultAt,
   hasAnswered,
   initialListeningSessionState,
   isSessionComplete,
@@ -28,7 +27,12 @@ import type { LessonAudio } from "../../lib/question-audio";
 import type { ItemAnswerReporter } from "../../lib/item-answer";
 import { choiceReport } from "../../lib/item-answer";
 import { choiceRomanizationOf, type SessionOptions } from "../../lib/session-options";
-import { questionOptionsOf } from "../../components/question-options";
+import {
+  choiceMarkAt,
+  judgedOptionsState,
+  questionOptionsOf,
+} from "../../components/question-options";
+import { advanceDelayAfter } from "../learning/answer-advance";
 import { handsOffAfter, lessonCounter } from "../learning/activity-finish";
 import { useLearningDensity } from "../learning/use-learning-density";
 import type { ActivityFinish, LessonPosition } from "../learning/activity-finish";
@@ -139,17 +143,13 @@ export function ListeningActivity({
         handsOff
           ? onFinish(sessionAnswerResults(questions, [...state.answeredChoiceIndexes, selected]), 0)
           : dispatch({ type: "nextQuestion" }),
-      delayMs: 2500,
+      // 틀리면 정답 보기를 함께 보이고 Continue를 기다립니다(D1-C).
+      delayMs: advanceDelayAfter(answeredResultOf(state, question), 2500),
     };
   }, [question, state.selectedChoiceIndex, copy]);
   const optionsState: QuestionOptionsState =
     question !== null && state.selectedChoiceIndex !== null
-      ? {
-          kind: "judged",
-          index: state.selectedChoiceIndex,
-          result: answeredResultOf(state, question),
-          rest: "disabled",
-        }
+      ? judgedOptionsState(state.selectedChoiceIndex, question.answerIndex, "disabled")
       : { kind: "open" };
   const counter = lessonCounter(
     lesson,
@@ -194,10 +194,10 @@ export function ListeningActivity({
             groupLabel={question.instruction ?? copy.listening.instruction}
             options={options}
             accessibilityLabels={options.map((option, choiceIndex) =>
-              // 판정을 지는 보기는 고른 하나뿐입니다 — 고르지 않은 정답 보기는 null입니다.
+              // 고른 보기는 판정, 틀렸을 때 드러난 정답 보기는 「correct answer」를 덧붙입니다(D1-C).
               choiceAccessibilityLabel(
                 option.text,
-                choiceResultAt(state, question, choiceIndex),
+                choiceMarkAt(state.selectedChoiceIndex, question.answerIndex, choiceIndex),
                 copy,
                 option.romanization,
               ),

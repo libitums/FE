@@ -27,6 +27,7 @@ import type { AppSessionContent } from "./episode-content";
 import { shellHeaderTop } from "./full-bleed-screens";
 import { appHeaderVisibleOn, shellInsetsOf } from "./shell-edges";
 import { renderAppContent } from "./render-app-content";
+import { withHeaderCoinCount } from "./header-coin-wiring"; // 화면 엽전 = 머리 칩(QA F2-2)
 import { screenWiring } from "./screen-wiring";
 import { useMessengerWalletSync } from "./use-messenger-wallet-sync";
 import { useSurfaceSessions } from "./use-surface-sessions";
@@ -53,6 +54,7 @@ import { useTesterAccess } from "./use-tester-access";
 import { usePlans } from "./use-plans";
 import { useShop } from "./use-shop";
 import { SessionProviders } from "./session-providers";
+import { AppShellFrame } from "./app-shell-frame";
 import { headerPlansOf } from "./header-plans";
 import type { AppProgressSeed, AppProps } from "./app-props";
 import type { AppSessionControl } from "./leave-app.contract";
@@ -237,24 +239,15 @@ export function AppSession({
       coinBalance={notices.coinCount ?? 0}
       platform={appVersion?.platform ?? null}
     >
-      <view
+      <AppShellFrame
         className={appShellClassName(screenNow.name === "splash", entryLanguage)}
-        data-testid="app-shell"
-        style={{
-          paddingTop: `${shellInsets.top}px`,
-          paddingBottom: `${bottomLayout.shellPaddingBottom}px`,
-          paddingLeft: `${shellInsets.left}px`,
-          paddingRight: `${shellInsets.right}px`,
-        }}
-      >
-        <view
-          className="app-content"
-          data-testid="app-content"
-          accessibility-elements-hidden={shop.request !== null || moreOpen}
-        >
-          {renderAppContent(screenNow, wiring)}
-          {/* 탭 루트에서는 전역 머리가 콘텐츠 위에 겹칩니다. */}
-          {showsNavigator && appHeaderVisibleOn(screenNow) ? (
+        insets={shellInsets}
+        paddingBottom={bottomLayout.shellPaddingBottom}
+        contentHidden={shop.request !== null || moreOpen}
+        content={renderAppContent(screenNow, withHeaderCoinCount(wiring, notices.coinCount))}
+        // 탭 루트에서는 전역 머리가 콘텐츠 위에 겹칩니다.
+        header={
+          showsNavigator && appHeaderVisibleOn(screenNow) ? (
             <AppHeader
               top={shellHeaderTop(screenNow, insets)}
               streakDays={progress.streakDays}
@@ -276,25 +269,31 @@ export function AppSession({
               onOpenShop={shop.open}
               plans={headerPlansOf(plans, screenNow.name === "journey-map")}
             />
-          ) : null}
-        </view>
-        {/* 로그인 뒤 탭 루트에만 바를 겹칩니다. 하단 여백은 각 화면이 집니다. */}
-        {showsNavigator ? (
-          <AppBottomBar
-            {...{ nav, dispatch }}
-            more={wiring.more}
-            badges={messengerTabBadge}
-            obscured={covered}
-            onOpenChange={setMoreOpen}
-            floorHeight={bottomLayout.navigatorFloorHeight}
-          />
-        ) : null}
-        {/* 티켓 없이 새 레슨을 열려 하면 어느 화면 위에서든 가운데 대화상자가 뜹니다(시안 E6m · 요금제 카드 ADR-0144). */}
-        <OutOfTicketsLayer dialog={tickets.outOfTickets} offerFor={plans?.ticketsOffer} />
-        {downloadGate.layer}
-        {notices.layer}
-        {replyToast}
-      </view>
+          ) : null
+        }
+        // 로그인 뒤 탭 루트에만 바를 겹칩니다. 하단 여백은 각 화면이 집니다.
+        bottomBar={
+          showsNavigator ? (
+            <AppBottomBar
+              {...{ nav, dispatch }}
+              more={wiring.more}
+              badges={messengerTabBadge}
+              obscured={covered}
+              onOpenChange={setMoreOpen}
+              floorHeight={bottomLayout.navigatorFloorHeight}
+            />
+          ) : null
+        }
+        // 티켓 없이 새 레슨을 열려 하면 어느 화면 위에서든 가운데 대화상자가 뜹니다(시안 E6m · 요금제 카드 ADR-0144).
+        layers={
+          <>
+            <OutOfTicketsLayer dialog={tickets.outOfTickets} offerFor={plans?.ticketsOffer} />
+            {downloadGate.layer}
+            {notices.layer}
+            {replyToast}
+          </>
+        }
+      />
     </SessionProviders>
   );
 }

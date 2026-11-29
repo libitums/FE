@@ -24,6 +24,7 @@ test("SB-UI3a 티켓 — 카드 하나, Go unlimited → onSelect(unlimited_tick
   render(<TicketsPlanOffer offer={offer} />);
   expect(screen.getByTestId(ids.offer)).toHaveTextContent("Unlimited Tickets");
   expect(screen.queryByTestId(ids.offerCard("premium"))).toBeNull();
+  expect(screen.getByTestId(`${ids.offerCard("unlimited_tickets")}-chevron`)).toBeTruthy();
   fireEvent.tap(screen.getByTestId(ids.offerGo), {});
   expect(offer.onSelect).toHaveBeenCalledWith("unlimited_tickets");
   expect(screen.getByTestId(ids.offerGo)).toHaveTextContent("Go unlimited");
@@ -37,6 +38,9 @@ test("SB-UI3b 대화 — Chat Plus · Premium(BEST) 카드 둘, 누르면 그 �
   render(<ChatPlanOffer offer={offer} />);
   expect(screen.getByTestId(ids.offerCard("chat_plus"))).toHaveTextContent("30 chats a day");
   expect(screen.getByTestId(ids.offerCard("premium"))).toHaveTextContent("BEST");
+  // D2-B — 두 카드 모두 가격 칸 오른쪽에 꺾쇠 ›.
+  expect(screen.getByTestId(`${ids.offerCard("chat_plus")}-chevron`)).toBeTruthy();
+  expect(screen.getByTestId(`${ids.offerCard("premium")}-chevron`)).toBeTruthy();
   fireEvent.tap(screen.getByTestId(ids.offerCard("premium")), {});
   expect(offer.onSelect).toHaveBeenCalledWith("premium");
   expect(screen.queryByTestId(ids.offerGo)).toBeNull();

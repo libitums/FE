@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { micAnswerOf, micGateOf, micSheetOnOpen } from "./mic-permission";
-import type { MicGate } from "./mic-permission";
+import { micAnswerOf, micDeniedOf, micGateOf, micSheetOnOpen } from "./mic-permission";
+import type { MicDenied, MicGate } from "./mic-permission";
 import type { SpeechPermissionState, SpeechStatus } from "./speech-recognition";
 
 // `unit` 계층: 마이크 권한 상태 → 띄울 시트의 순수 규칙입니다(ADR-0206 D1 · D2).
@@ -29,7 +29,17 @@ describe("micGateOf", () => {
     ["둘 다 허용 · 인식기 있음", statusOf("granted", "granted"), "ready"],
     ["둘 다 허용 · 인식기 없음", statusOf("granted", "granted", false), "unavailable"],
     ["마이크 미요청", statusOf("not-determined", "granted"), "ask"],
-    ["인식 미요청(마이크 거부여도 묻기가 먼저)", statusOf("denied", "not-determined"), "ask"],
+    ["인식 미요청 · 마이크 허용", statusOf("granted", "not-determined"), "ask"],
+    [
+      "마이크 거부 · 인식 미요청 — 인식은 묻지 않고 거부(QA I4-1)",
+      statusOf("denied", "not-determined"),
+      "denied",
+    ],
+    [
+      "마이크 미요청 · 인식 거부 — 마이크를 먼저 묻는다",
+      statusOf("not-determined", "denied"),
+      "ask",
+    ],
     ["마이크 거부", statusOf("denied", "granted"), "denied"],
     ["인식만 거부(iOS)", statusOf("granted", "denied"), "denied"],
     ["거부 + 제한 — 되돌릴 수 있는 쪽이 있으면 거부", statusOf("denied", "restricted"), "denied"],
@@ -69,8 +79,24 @@ describe("micAnswerOf", () => {
     expect(micAnswerOf(statusOf("granted", "restricted"))).toBe("denied");
   });
 
+  test("MP-U6b. 마이크가 거부면 인식이 미요청이어도 denied다 — 인식은 묻지 않는다(QA I4-1)", () => {
+    expect(micAnswerOf(statusOf("denied", "not-determined"))).toBe("denied");
+  });
+
   test("MP-U7. 아직 미요청 · 모름이 남아 있으면 답이 없다(이벤트를 내지 않음)", () => {
     expect(micAnswerOf(statusOf("not-determined", "granted"))).toBeNull();
     expect(micAnswerOf(statusOf("granted", "unknown"))).toBeNull();
+  });
+});
+
+describe("micDeniedOf", () => {
+  const table: readonly (readonly [string, SpeechStatus, MicDenied])[] = [
+    ["마이크만 거부", statusOf("denied", "granted"), "microphone"],
+    ["마이크 거부 · 인식 미요청", statusOf("denied", "not-determined"), "microphone"],
+    ["인식만 거부(iOS)", statusOf("granted", "denied"), "speech"],
+    ["둘 다 거부", statusOf("denied", "denied"), "both"],
+  ];
+  test.each(table)("MP-U8. %s → 안내가 그 권한을 이름한다(QA I4-1)", (_label, status, denied) => {
+    expect(micDeniedOf(status)).toBe(denied);
   });
 });

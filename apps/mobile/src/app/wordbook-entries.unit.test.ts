@@ -2,7 +2,12 @@ import { describe, expect, test } from "vitest";
 
 import type { CatalogEntry } from "../lib/episode-catalog";
 import { emptyWordbook, withAnswer, withCardsSeen } from "../lib/wordbook";
-import { meaningPoolOf, reviewChoicesOf, wordbookEntriesOf } from "./wordbook-entries";
+import {
+  isReviewableEntry,
+  meaningPoolOf,
+  reviewChoicesOf,
+  wordbookEntriesOf,
+} from "./wordbook-entries";
 
 // `unit` 계층: 단어장 기록 → 화면 줄(UI 언어 카탈로그에서 글 · 뜻 · 예문 · 음성) · 복습 보기(ADR-0169).
 
@@ -20,7 +25,24 @@ const water = {
     words: [
       { id: "voca:a1", ko: "물", roman: "mul", glossEn: "water", role: "target" },
       { id: "voca:b2", ko: "주세요", roman: "juseyo", glossEn: "please give", role: "target" },
-      { id: "voca:c3", ko: "방", roman: "bang", glossEn: "room", role: "target" },
+      {
+        id: "voca:c3",
+        ko: "방",
+        roman: "bang",
+        glossEn: "room",
+        role: "target",
+        audioUrl: "u01-water/lex-voca-c3-word",
+        example: { ko: "방이 커요.", roman: "bangi keoyo.", en: "The room is big." },
+      },
+      {
+        id: "voca:d4",
+        ko: "열쇠",
+        roman: "yeolsoe",
+        glossEn: "",
+        role: "target",
+        audioUrl: "u01-water/lex-voca-d4-word",
+        example: { ko: "열쇠 주세요.", roman: "yeolsoe juseyo." },
+      },
     ],
     units: [
       {
@@ -60,6 +82,38 @@ describe("줄", () => {
     expect(entries[1]?.audioId).toBe("u01-water/s1-01-word-r2");
     expect(entries[0]?.example).toBeNull();
     expect(entries[0]?.episodeTitle).toBe("At the guesthouse");
+  });
+
+  test("WE6. 카드 없이 만난 낱말은 낱말 표의 소리 · 예문을 쓴다 — 소리는 음성 정보 파일에 있을 때만(ADR-0214 B)", () => {
+    const book = withCardsSeen(emptyWordbook, "u01-water", ["voca:c3"], day);
+    const known = (id: string) => id === "u01-water/lex-voca-c3-word";
+    const [entry] = wordbookEntriesOf(book, [water], day, known);
+    expect(entry?.audioId).toBe("u01-water/lex-voca-c3-word");
+    expect(entry?.example).toEqual({
+      ko: "방이 커요.",
+      roman: "bangi keoyo.",
+      meaning: "The room is big.",
+    });
+  });
+
+  test("WE7. 낱말 표의 소리가 정보 파일에 없거나 확인 수단이 없으면 소리 없음(업로드 전) · 카드 소리는 그대로", () => {
+    const book = withCardsSeen(emptyWordbook, "u01-water", ["voca:c3", "voca:b2"], day);
+    expect(wordbookEntriesOf(book, [water], day, () => false).map((e) => e.audioId)).toEqual([
+      null,
+      "u01-water/s1-01-word-r2",
+    ]);
+    expect(wordbookEntriesOf(book, [water], day)[0]?.audioId).toBeNull();
+  });
+
+  test("WE8. 예문 영어가 없으면 뜻은 빈 글 · 뜻이 빈 낱말은 복습 대상에서 빠진다", () => {
+    const book = withCardsSeen(emptyWordbook, "u01-water", ["voca:d4", "voca:c3"], day);
+    const entries = wordbookEntriesOf(book, [water], day, () => true);
+    expect(entries[0]?.example).toEqual({
+      ko: "열쇠 주세요.",
+      roman: "yeolsoe juseyo.",
+      meaning: "",
+    });
+    expect(entries.map(isReviewableEntry)).toEqual([false, true]);
   });
 
   test("WE2. 카탈로그에 없는 에피소드 · 단어는 줄에서 빠진다", () => {

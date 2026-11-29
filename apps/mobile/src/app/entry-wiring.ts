@@ -13,7 +13,6 @@ import {
   loadAuthSession,
   sessionRefreshDisposition,
 } from "../lib/auth-session";
-import { authDisplayNameFrom } from "../lib/auth-user-id";
 import { loadGuestSession } from "../lib/guest-session";
 import type { AccountState } from "../lib/guest-session";
 import { legalDocumentOpenedEvent, openLegalDocument } from "../lib/legal-document";
@@ -28,6 +27,7 @@ import type { EntryEventSink, EntryLoginMethod, OnboardingEvent } from "../lib/e
 import type { EntryLanguage } from "../lib/entry-language";
 import { learnerProfileSavedEvent, sameLearnerProfile } from "../lib/learner-profile";
 import type { LearnerProfilePort, LearnerProfileRecord } from "../lib/learner-profile.contract";
+import { clearSignupPending, markSignupPending } from "../lib/signup-pending";
 import { changeUiLanguage, loadReturningUiLanguage, saveUiLanguage } from "../lib/ui-language";
 import type {
   AuthSession,
@@ -40,10 +40,12 @@ import { oauthProviderFor, signInWithSocialProvider } from "../lib/social-sign-i
 import type { SocialSignInOutcome } from "../lib/social-sign-in.contract";
 import type { SocialLoginMethod } from "../screens/login/login.contract";
 import type { NavAction } from "./nav-state";
+import { progressUserId } from "./pending-learning-progress";
 import { forgetPushPrompt, markPushPromptPending } from "./push-prompt";
 import { syncPushDevice } from "./push-wiring";
 import { probeEntryRouteAfterLogin } from "./returning-learner-probe";
 import { entryScreenAfterLogin } from "./screen-routing";
+import { resumeSignupOrEnterApp, signupStepOpener } from "./signup-resume";
 import { storeSignedInSession } from "./store-session";
 
 export type EntryWiringArgs = {
@@ -92,6 +94,8 @@ export function entryWiring({
   const storeSession = (session: AuthSession) => {
     storeSignedInSession(session, { analyticsUser, syncProgress, setAccountState });
   };
+  const signupArgs = { entryEventSink, dispatch, learnerRecord, learnerPort };
+  const openSignupStep = signupStepOpener(signupArgs);
 
   // 로그인 직후 기존 회원인지 판정하고 갈래를 탑니다. 프로필 동기화는 판정 뒤에 시작해, 손님
   // 프로필 업로드가 판정 조회보다 먼저 서버 행을 만들어 신규 사용자를 오판하지 않게 합니다.
@@ -103,6 +107,7 @@ export function entryWiring({
     switch (route) {
       case "journey-map": {
         forgetPushPrompt();
+        clearSignupPending();
         const language = loadReturningUiLanguage();
         saveUiLanguage(language);
         setEntryLanguage(language);
@@ -111,16 +116,12 @@ export function entryWiring({
         void syncPushDevice({ ask: true });
         return;
       }
-      // 새 사용자는 언어 선택 앞에 ① 이름 → ② 나라를 지납니다(ADR-0059 D7 2026-10-20). 이름 칸은 이 기기에 남은
-      // 값 → 소셜 로그인의 표시 이름 → 무작위 이름 순으로 미리 채웁니다.
+      // 새 사용자는 언어 선택 앞에 ① 이름 → ② 나라를 지납니다(ADR-0059 D7 2026-10-20). 여정 입구를 지날 때까지
+      // 가입 중 표식을 둡니다 — 중간에 앱을 닫아도 다시 켜면 빠진 단계부터 엽니다(QA F1-1).
       case "language-select": {
-        const session = loadAuthSession();
-        const initialName =
-          learnerRecord?.name ??
-          (session === null ? null : authDisplayNameFrom(session.accessToken)) ??
-          learnerPort.randomName(null);
-        entryEventSink?.(entryScreenViewedEvent("learner-name"));
-        dispatch({ type: "push", screen: { name: "learner-name", initialName } });
+        const userId = progressUserId();
+        if (userId !== null) markSignupPending(userId);
+        openSignupStep("learner-name", "push");
         return;
       }
     }
@@ -158,9 +159,8 @@ export function entryWiring({
             if (result.status === "refreshed") {
               storeSession(result.session);
               void syncLearnerProfile().catch(() => undefined);
-              dispatch({ type: "enterApp" });
-              // 이미 허용했으면 조용히 토큰을 올립니다 — 마지막 활동 시각도 이때 갱신됩니다(ADR-0034).
-              void syncPushDevice({ ask: false });
+              // 이름 · 나라가 비었거나 가입을 끝내지 않았으면 빠진 단계부터, 아니면 앱입니다(QA F1-1).
+              void resumeSignupOrEnterApp(signupArgs);
               return;
             }
             if (sessionRefreshDisposition(result.reason) === "clear") {

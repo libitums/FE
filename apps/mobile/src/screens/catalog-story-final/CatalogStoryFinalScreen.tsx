@@ -6,6 +6,7 @@ import { resolveReducedMotion, useMotion } from "@libitums/ui-lynx/motion";
 import { RoundButton } from "@libitums/ui-lynx/round-button";
 
 import { AnswerVerdict } from "../../components/AnswerVerdict";
+import { announce } from "../../lib/accessibility";
 import { playSound } from "../../lib/sound-effects";
 import { lightStatusBarIcons } from "../../lib/status-bar-icons";
 import { useUiCopy } from "../../lib/ui-copy";
@@ -20,9 +21,11 @@ import {
   storyFinalLineAccessibilityLabel,
   storyFinalReducer,
 } from "./catalog-story-final";
+import { STORY_TRACE_TRIES } from "./catalog-story-final.contract";
 import type { CatalogStoryFinalScreenProps } from "./catalog-story-final.contract";
 import { StoryChoiceOptions, StoryReplyLine, StoryTilesBank } from "./StoryFinalAnswer";
 import { FinalCounterpartLine } from "../catalog-final/FinalCounterpartLine";
+import { StoryFinalNote } from "./StoryFinalNote";
 import { StoryWritePad } from "./StoryWritePad";
 import { useStoryPadSize } from "./story-pad-size";
 import { useStoryTrace } from "./use-story-trace";
@@ -57,7 +60,12 @@ export function CatalogStoryFinalScreen({
       ? (turn.syllables[Math.min(syllableIndex, turn.syllables.length - 1)] ?? "")
       : "";
   const padSize = useStoryPadSize();
-  const trace = useStoryTrace(syllable, `${state.turnIndex}:${syllableIndex}`, padSize);
+  const traceHints = copy.catalogStoryFinal.traceHint;
+  const trace = useStoryTrace(syllable, `${state.turnIndex}:${syllableIndex}`, padSize, () => {
+    "background only";
+    dispatch({ type: "strokeOff" });
+    announce(traceHints.stroke);
+  });
   const listenSource = turn.kind === "write" ? turn.replyAudioSource : undefined;
   const audio = useAudioCue(
     listens > 0 && listenSource !== undefined
@@ -97,9 +105,13 @@ export function CatalogStoryFinalScreen({
               : copy.catalogStoryFinal.nextLetter,
           run: () => {
             "background only";
-            trace.grade((passed) =>
-              dispatch({ type: "writeSyllable", passed, total: turn.syllables.length }),
-            );
+            trace.grade((verdict) => {
+              dispatch({ type: "traceSyllable", verdict, total: turn.syllables.length });
+              if (verdict === "pass") return;
+              // 틀린 이유를 그 자리에서 알리고 칸을 비워 다시 쓰게 합니다(QA I7-2). 두 번째면 놓치고 넘어갑니다.
+              trace.redo();
+              announce(traceHints[state.tries + 1 >= STORY_TRACE_TRIES ? "missed" : verdict]);
+            });
           },
         }
       : null;
@@ -232,24 +244,7 @@ export function CatalogStoryFinalScreen({
                   {copy.catalogFinal.replyHint(turn.replyTranslation)}
                 </text>
               )}
-              {/* 해설 자리 — 맞히면 해설, 틀리면 「Answer: 완성 문장」 한 줄. 비어 있어도 한 줄 높이를 지킵니다. */}
-              <view
-                className="catalog-story-final-note-slot"
-                data-testid="catalog-story-final-note-slot"
-              >
-                {result === "correct" && turn.correctNote !== null ? (
-                  <text className="catalog-story-final-note" data-testid="catalog-story-final-note">
-                    {turn.correctNote}
-                  </text>
-                ) : result === "incorrect" ? (
-                  <text
-                    className="catalog-story-final-note catalog-story-final-answer"
-                    data-testid="catalog-story-final-answer"
-                  >
-                    {copy.catalogFinal.correctAnswer(turn.answer)}
-                  </text>
-                ) : null}
-              </view>
+              <StoryFinalNote turn={turn} result={result} hint={checked ? null : state.hint} />
               {turn.kind === "choice" ? (
                 <StoryChoiceOptions turn={turn} state={state} onPick={pick} />
               ) : null}

@@ -1,5 +1,5 @@
 // 가입 보상 문구(ADR-0174, 시안 Main · Reward) — 일곱 언어를 한 파일에 두고 각 언어 표가 자기 몫을 꽂습니다
-// (`ui-copy-streak-reward.ts`와 같은 방식). 엽전은 화면에서 「Yeopjeon」으로 적습니다(ADR-0116).
+// (`ui-copy-streak-reward.ts`와 같은 방식). 엽전은 영어 표만 「Yeopjeon」, 번역 표의 수 · 단위는 코인 번역어(ADR-0116 2026-11-29 개정).
 
 import type { EntryLanguage } from "./entry-language";
 import { clock12, clock24, clock24Padded, type WelcomeGiftEnd } from "./welcome-gift-time";
@@ -60,14 +60,14 @@ const en: SignupRewardCopy = {
 };
 
 const es: SignupRewardCopy = {
-  cardTitle: (amount) => `Consigue ${amount} Yeopjeon gratis`,
+  cardTitle: (amount) => `Consigue ${amount} monedas gratis`,
   cardBody: "Regístrate y tu progreso irá contigo.",
   signUp: "Registrarse",
   tag: "REGALO DE BIENVENIDA",
   title: "¡Ya tienes tu cuenta!",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount} monedas`,
   bodyGuest: "Tu progreso como invitado se guardó en tu cuenta.",
-  bodyNew: "Usa los Yeopjeon para chatear con los amigos que conozcas.",
+  bodyNew: "Usa las monedas para chatear con los amigos que conozcas.",
   gotIt: "Entendido",
   pushTag: "REGALO",
   pushTitle: "¡Aquí está tu regalo!",
@@ -78,18 +78,18 @@ const es: SignupRewardCopy = {
   hoursShort: (hours) => `${hours} h`,
   subscriberTag: "REGALO PARA SUSCRIPTORES",
   subscriberTitle: "¡Te damos la bienvenida a Chat Plus!",
-  subscriberBody: "Un regalo único por suscribirte. Usa los Yeopjeon para chatear con tus amigos.",
+  subscriberBody: "Un regalo único por suscribirte. Usa las monedas para chatear con tus amigos.",
 };
 
 const id: SignupRewardCopy = {
-  cardTitle: (amount) => `Dapatkan ${amount} Yeopjeon gratis`,
+  cardTitle: (amount) => `Dapatkan ${amount} koin gratis`,
   cardBody: "Daftar — progresmu ikut tersimpan.",
   signUp: "Daftar",
   tag: "HADIAH SELAMAT DATANG",
   title: "Kamu sudah terdaftar!",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount} koin`,
   bodyGuest: "Progresmu sebagai tamu sudah tersimpan di akunmu.",
-  bodyNew: "Pakai Yeopjeon untuk mengobrol dengan teman yang kamu temui.",
+  bodyNew: "Pakai koin untuk mengobrol dengan teman yang kamu temui.",
   gotIt: "Mengerti",
   pushTag: "HADIAH",
   pushTitle: "Hadiahmu sudah datang!",
@@ -101,18 +101,18 @@ const id: SignupRewardCopy = {
   subscriberTag: "HADIAH PELANGGAN",
   subscriberTitle: "Selamat datang di Chat Plus!",
   subscriberBody:
-    "Hadiah sekali sebagai terima kasih karena sudah berlangganan. Pakai Yeopjeon untuk mengobrol dengan teman-temanmu.",
+    "Hadiah sekali sebagai terima kasih karena sudah berlangganan. Pakai koin untuk mengobrol dengan teman-temanmu.",
 };
 
 const ja: SignupRewardCopy = {
-  cardTitle: (amount) => `${amount} Yeopjeonを無料でもらおう`,
+  cardTitle: (amount) => `コイン${amount}枚を無料でもらおう`,
   cardBody: "登録すると、これまでの学習記録もそのまま引き継げます。",
   signUp: "登録する",
   tag: "ウェルカムギフト",
   title: "登録が完了しました！",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `コイン+${amount}枚`,
   bodyGuest: "ゲストでの学習記録はアカウントに保存されました。",
-  bodyNew: "Yeopjeonを使って、出会った友だちとチャットしましょう。",
+  bodyNew: "コインを使って、出会った友だちとチャットしましょう。",
   gotIt: "わかりました",
   pushTag: "ギフト",
   pushTitle: "ギフトが届きました！",
@@ -123,18 +123,18 @@ const ja: SignupRewardCopy = {
   subscriberTag: "サブスク特典",
   subscriberTitle: "Chat Plusへようこそ！",
   subscriberBody:
-    "ご登録ありがとうございます。一度だけの特典です。Yeopjeonを使って友だちとチャットしましょう。",
+    "ご登録ありがとうございます。一度だけの特典です。コインを使って友だちとチャットしましょう。",
 };
 
 const vi: SignupRewardCopy = {
-  cardTitle: (amount) => `Nhận miễn phí ${amount} Yeopjeon`,
+  cardTitle: (amount) => `Nhận miễn phí ${amount} xu`,
   cardBody: "Đăng ký — tiến độ học của bạn vẫn được giữ nguyên.",
   signUp: "Đăng ký",
   tag: "QUÀ CHÀO MỪNG",
   title: "Bạn đã đăng ký xong!",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount} xu`,
   bodyGuest: "Tiến độ học khi dùng với tư cách khách đã được lưu vào tài khoản của bạn.",
-  bodyNew: "Dùng Yeopjeon để trò chuyện với những người bạn đã gặp.",
+  bodyNew: "Dùng xu để trò chuyện với những người bạn đã gặp.",
   gotIt: "Đã hiểu",
   pushTag: "QUÀ TẶNG",
   pushTitle: "Quà của bạn đây!",
@@ -144,19 +144,18 @@ const vi: SignupRewardCopy = {
   hoursShort: (hours) => `${hours} giờ`,
   subscriberTag: "QUÀ CHO NGƯỜI ĐĂNG KÝ",
   subscriberTitle: "Chào mừng bạn đến với Chat Plus!",
-  subscriberBody:
-    "Món quà một lần để cảm ơn bạn đã đăng ký. Dùng Yeopjeon để trò chuyện với bạn bè nhé.",
+  subscriberBody: "Món quà một lần để cảm ơn bạn đã đăng ký. Dùng xu để trò chuyện với bạn bè nhé.",
 };
 
 const th: SignupRewardCopy = {
-  cardTitle: (amount) => `รับ ${amount} Yeopjeon ฟรี`,
+  cardTitle: (amount) => `รับ ${amount} เหรียญฟรี`,
   cardBody: "สมัครสมาชิก แล้วความคืบหน้าของคุณจะตามไปด้วย",
   signUp: "สมัครสมาชิก",
   tag: "ของขวัญต้อนรับ",
   title: "สมัครสมาชิกเรียบร้อยแล้ว!",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount} เหรียญ`,
   bodyGuest: "ความคืบหน้าตอนใช้งานแบบผู้เยี่ยมชมถูกบันทึกไว้ในบัญชีของคุณแล้ว",
-  bodyNew: "ใช้ Yeopjeon แชทกับเพื่อนๆ ที่คุณได้พบ",
+  bodyNew: "ใช้เหรียญแชทกับเพื่อนๆ ที่คุณได้พบ",
   gotIt: "เข้าใจแล้ว",
   pushTag: "ของขวัญ",
   pushTitle: "ของขวัญของคุณมาแล้ว!",
@@ -166,18 +165,18 @@ const th: SignupRewardCopy = {
   hoursShort: (hours) => `${hours} ชม.`,
   subscriberTag: "ของขวัญสำหรับสมาชิก",
   subscriberTitle: "ยินดีต้อนรับสู่ Chat Plus!",
-  subscriberBody: "ของขวัญครั้งเดียวเพื่อขอบคุณที่สมัครสมาชิก ใช้ Yeopjeon แชทกับเพื่อนๆ ของคุณได้เลย",
+  subscriberBody: "ของขวัญครั้งเดียวเพื่อขอบคุณที่สมัครสมาชิก ใช้เหรียญแชทกับเพื่อนๆ ของคุณได้เลย",
 };
 
 const my: SignupRewardCopy = {
-  cardTitle: (amount) => `Yeopjeon ${amount} ကို အခမဲ့ ရယူပါ`,
+  cardTitle: (amount) => `ဒင်္ဂါး ${amount} ကို အခမဲ့ ရယူပါ`,
   cardBody: "အကောင့်ဖွင့်ပါ — သင့်လေ့လာမှု တိုးတက်မှုများ ဆက်ပါလာပါမည်။",
   signUp: "အကောင့်ဖွင့်ရန်",
   tag: "ကြိုဆိုလက်ဆောင်",
   title: "အကောင့်ဖွင့်ပြီးပါပြီ!",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount} ဒင်္ဂါး`,
   bodyGuest: "ဧည့်သည်အဖြစ် လေ့လာခဲ့သမျှကို သင့်အကောင့်တွင် သိမ်းဆည်းပြီးပါပြီ။",
-  bodyNew: "တွေ့ဆုံခဲ့သော သူငယ်ချင်းများနှင့် ချတ်ရန် Yeopjeon ကို အသုံးပြုပါ။",
+  bodyNew: "တွေ့ဆုံခဲ့သော သူငယ်ချင်းများနှင့် ချတ်ရန် ဒင်္ဂါး ကို အသုံးပြုပါ။",
   gotIt: "နားလည်ပြီ",
   pushTag: "လက်ဆောင်",
   pushTitle: "သင့်လက်ဆောင် ရောက်ပါပြီ!",
@@ -193,19 +192,19 @@ const my: SignupRewardCopy = {
   subscriberTag: "စာရင်းသွင်းသူ လက်ဆောင်",
   subscriberTitle: "Chat Plus မှ ကြိုဆိုပါတယ်!",
   subscriberBody:
-    "စာရင်းသွင်းသည့်အတွက် ကျေးဇူးတင်သော တစ်ကြိမ်တည်း လက်ဆောင်ဖြစ်ပါသည်။ သူငယ်ချင်းများနှင့် ချတ်ရန် Yeopjeon ကို အသုံးပြုပါ။",
+    "စာရင်းသွင်းသည့်အတွက် ကျေးဇူးတင်သော တစ်ကြိမ်တည်း လက်ဆောင်ဖြစ်ပါသည်။ သူငယ်ချင်းများနှင့် ချတ်ရန် ဒင်္ဂါး ကို အသုံးပြုပါ။",
 };
 
 // 대만 중국어(번체) — 번역 초안, 원어민 검수 필요(ADR-0185).
 const zhTw: SignupRewardCopy = {
-  cardTitle: (amount) => `免費領取 ${amount} Yeopjeon`,
+  cardTitle: (amount) => `免費領取 ${amount}枚錢幣`,
   cardBody: "註冊帳號，你的學習進度會一起保留。",
   signUp: "註冊",
   tag: "歡迎禮",
   title: "註冊完成！",
-  amountSpoken: (amount) => `+${amount} Yeopjeon`,
+  amountSpoken: (amount) => `+${amount}枚錢幣`,
   bodyGuest: "你以訪客身分學習的進度已存到你的帳號。",
-  bodyNew: "用 Yeopjeon 和你認識的朋友聊天吧。",
+  bodyNew: "用錢幣和你認識的朋友聊天吧。",
   gotIt: "知道了",
   pushTag: "禮物",
   pushTitle: "你的禮物到了！",
@@ -219,7 +218,7 @@ const zhTw: SignupRewardCopy = {
   hoursShort: (hours) => `${hours}小時`,
   subscriberTag: "訂閱禮",
   subscriberTitle: "歡迎加入 Chat Plus！",
-  subscriberBody: "感謝你訂閱，這份禮物只送一次。用 Yeopjeon 和朋友聊天吧。",
+  subscriberBody: "感謝你訂閱，這份禮物只送一次。用錢幣和朋友聊天吧。",
 };
 
 export const signupRewardCopy: Readonly<Record<EntryLanguage, SignupRewardCopy>> = {

@@ -14,6 +14,8 @@ export type TranslationRequest = {
   /** 이름 · 호칭 표기 — 캐릭터 이름과 페르소나의 `glossary`(한국어 → 그 언어에서 쓸 표기 메모). */
   readonly glossary?: {
     readonly characterName: string;
+    /** 인물 성별 — 말하는 사람의 성별을 표시하는 언어(태국어 어미 등)에서 맞춘다. 모르면 없음. */
+    readonly characterGender?: "male" | "female";
     readonly terms?: Readonly<Record<string, string>>;
   };
   readonly signal: AbortSignal;

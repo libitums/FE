@@ -30,7 +30,7 @@ const turns = [
   turn("RP-02", "삼천 원입니다.", "카드로 할게요.", "I'll pay by card."),
 ] as const;
 
-type Finish = (results: readonly AnswerResult[], skippedCount: number) => void;
+type Finish = (results: readonly AnswerResult[], skippedCount: number, revealed: number) => void;
 
 afterEach(() => {
   cleanup();
@@ -170,7 +170,7 @@ test("[RT5] 인식 불가는 안내를 띄우고, 건너뛰기는 판정 없이 
   expect(id("roleplay-talk-next")).toHaveTextContent("See results");
   tapButton("roleplay-talk-next");
   expect(onFinish).toHaveBeenCalledTimes(1);
-  expect(onFinish).toHaveBeenCalledWith(["correct"], 1);
+  expect(onFinish).toHaveBeenCalledWith(["correct"], 1, 0);
 });
 
 test("[RT6] 이름이 든 대답은 이름이 달리 들려도 맞다", () => {

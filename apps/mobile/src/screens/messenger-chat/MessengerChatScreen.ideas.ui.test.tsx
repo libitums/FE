@@ -116,3 +116,31 @@ test("MC-UI15. 보기가 없는 방은 전구가 꺼져 있고 눌러도 패널�
   expect(slotContent()).not.toBe("ideas");
   expect(screen.queryByTestId(ids.ideasPanel)).toBeNull();
 });
+
+// QA I2-7(2026-11-29): 보기 판이 열려 있을 때 입력 칸을 누르면 아무 일도 없었다 — 판을 접고 키보드를 연다(Type myself와 같은 길).
+test("IF-UI1. 보기 판이 열린 채 입력 칸을 누르면 판이 접히고 학습 키보드가 선다", () => {
+  mountChatOpen({ probe: presenceProbe("absent") });
+  tapId(ids.ideasButton);
+  expect(slotContent()).toBe("ideas");
+
+  tapId(ids.field);
+
+  expect(slotContent()).toBe("learning-keyboard");
+  expect(screen.queryByTestId(ids.ideasPanel)).toBeNull();
+  expect(outgoingCount()).toBe(0);
+});
+
+test("IF-UI2. 휴대폰 모드에서 보기 판이 열린 채 입력 칸을 누르면 판이 접히고 휴대폰 입력에 초점이 간다", () => {
+  mountChatOpen({ probe: presenceProbe("present") });
+  advance(16);
+  tapId(ids.ideasButton);
+  expect(slotContent()).toBe("ideas");
+  vi.mocked(inputFocus.focusPhoneInput).mockClear();
+
+  tapId(ids.field);
+  advance(16);
+
+  expect(slotContent()).toBe("phone-spacer");
+  expect(inputFocus.focusPhoneInput).toHaveBeenCalledTimes(1);
+  expect(outgoingCount()).toBe(0);
+});

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "@lynx-js/react";
 
 import lock from "@libitums/icons/lynx/lock";
 import { color } from "@libitums/design-tokens";
+import { Avatar } from "@libitums/ui-lynx/avatar";
 import { Button } from "@libitums/ui-lynx/button";
 import { useMotion } from "@libitums/ui-lynx/motion";
 import { Overlay } from "@libitums/ui-lynx/overlay";
@@ -207,15 +208,16 @@ export function ChatIntroModal({ cast, onLater, onStart, onBack }: ChatIntroModa
                   data-met={person.met ? "true" : "false"}
                 >
                   <view className="launch-face">
-                    {person.avatarUrl === null ? (
-                      <view className="launch-face-image launch-face-blank" />
-                    ) : (
-                      <image
-                        className="launch-face-image"
-                        src={person.avatarUrl}
-                        mode="aspectFill"
+                    {/* 그림이 없거나 받지 못하면 빈 동그라미 대신 이름 첫 글자(QA I2-5 · F1-18) — 고리는 위에 얹습니다. */}
+                    <view className="launch-face-photo">
+                      <Avatar
+                        imageSource={person.avatarUrl ?? undefined}
+                        name={person.name}
+                        size="md"
+                        accessibility="hidden"
                       />
-                    )}
+                    </view>
+                    <view className="launch-face-ring" />
                     {person.met ? null : (
                       <view className="launch-lock">
                         <svg

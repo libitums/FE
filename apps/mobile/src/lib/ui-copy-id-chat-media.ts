@@ -8,12 +8,12 @@ export const messengerChatMediaId: ChatMediaCopy = {
     switch (notice) {
       case "blocked":
         return photo
-          ? `${name} tidak bisa membagikan adegan itu. Yeopjeon-mu sudah dikembalikan.`
-          : `${name} tidak bisa merekam pesan itu. Yeopjeon-mu sudah dikembalikan.`;
+          ? `${name} tidak bisa membagikan adegan itu. Koin-mu sudah dikembalikan.`
+          : `${name} tidak bisa merekam pesan itu. Koin-mu sudah dikembalikan.`;
       case "failed":
         return photo
-          ? "Fotonya tidak sampai. Yeopjeon-mu sudah dikembalikan."
-          : "Pesan suaranya tidak sampai. Yeopjeon-mu sudah dikembalikan.";
+          ? "Fotonya tidak sampai. Koin-mu sudah dikembalikan."
+          : "Pesan suaranya tidak sampai. Koin-mu sudah dikembalikan.";
       case "limit":
         return until === null
           ? "Kamu sudah mencapai batas hari ini. Coba lagi nanti."
@@ -23,7 +23,7 @@ export const messengerChatMediaId: ChatMediaCopy = {
           ? `${name} masih mengerjakan foto lain.`
           : `${name} masih merekam pesan suara lain.`;
       case "no-coins":
-        return "Yeopjeon-mu tidak cukup. Tambah dulu untuk meminta lagi.";
+        return "Koin-mu tidak cukup. Tambah dulu untuk meminta lagi.";
       case "not-eligible":
         return photo
           ? "Pesan ini tidak bisa dijadikan foto."
@@ -32,8 +32,8 @@ export const messengerChatMediaId: ChatMediaCopy = {
         return "Foto dan pesan suara belum tersedia saat ini.";
       case "sample-gift":
         return photo
-          ? "Yang itu gratis dariku! Snapshot berikutnya memakai Yeopjeon kamu."
-          : "Yang itu gratis dariku! Suara kilat berikutnya memakai Yeopjeon kamu.";
+          ? "Yang itu gratis dariku! Foto kilat berikutnya memakai koin kamu."
+          : "Yang itu gratis dariku! Suara kilat berikutnya memakai koin kamu.";
       default:
         return "Permintaanmu tidak terkirim. Periksa koneksi lalu coba lagi.";
     }

@@ -9,7 +9,6 @@ import {
   storyTemplateParts,
   storyBlankSizes,
   storyTilesNeeded,
-  storyTracePassed,
 } from "./catalog-story-final";
 import type {
   StoryFinalState,
@@ -70,19 +69,47 @@ test("R2. 타일은 놓고 빼고, 빈 줄은 판정하지 않으며 판정 뒤�
   expect(state).toMatchObject({ phase: "checked", placed: [0], results: ["incorrect"] });
 });
 
-test("R3. 음절을 쓸 때마다 통과 여부가 쌓이고, 마지막 음절에서 모두 통과해야 맞힘이다", () => {
+test("R3. 음절이 통과하면 쌓이고 다음 음절, 마지막 음절에서 모두 통과해야 맞힘이다", () => {
   const passing = run([
-    { type: "writeSyllable", passed: true, total: 2 },
-    { type: "writeSyllable", passed: true, total: 2 },
+    { type: "traceSyllable", verdict: "pass", total: 2 },
+    { type: "traceSyllable", verdict: "pass", total: 2 },
   ]);
   expect(passing).toMatchObject({ phase: "checked", written: [true, true], results: ["correct"] });
-  const failing = run([
-    { type: "writeSyllable", passed: true, total: 2 },
-    { type: "writeSyllable", passed: false, total: 2 },
-    { type: "writeSyllable", passed: true, total: 2 },
+  expect(run([{ type: "traceSyllable", verdict: "pass", total: 3 }]).phase).toBe("answering");
+});
+
+test("R3b. 음절이 틀리면 그 자리에서 이유를 알리고 같은 음절을 다시 쓴다 — 두 번째도 틀리면 놓친 음절로 넘어간다(QA I7-2)", () => {
+  const once = run([{ type: "traceSyllable", verdict: "stay", total: 2 }]);
+  expect(once).toMatchObject({ phase: "answering", written: [], tries: 1, hint: "stay" });
+  const twice = run([
+    { type: "traceSyllable", verdict: "stay", total: 2 },
+    { type: "traceSyllable", verdict: "cover", total: 2 },
   ]);
-  expect(failing).toMatchObject({ written: [true, false], results: ["incorrect"] });
-  expect(run([{ type: "writeSyllable", passed: true, total: 3 }]).phase).toBe("answering");
+  expect(twice).toMatchObject({ phase: "answering", written: [false], tries: 0, hint: "missed" });
+  const retried = run([
+    { type: "traceSyllable", verdict: "cover", total: 2 },
+    { type: "traceSyllable", verdict: "pass", total: 2 },
+  ]);
+  expect(retried).toMatchObject({ written: [true], tries: 0, hint: null });
+  const missedLast = run([
+    { type: "traceSyllable", verdict: "pass", total: 2 },
+    { type: "traceSyllable", verdict: "cover", total: 2 },
+    { type: "traceSyllable", verdict: "cover", total: 2 },
+  ]);
+  expect(missedLast).toMatchObject({
+    phase: "checked",
+    written: [true, false],
+    results: ["incorrect"],
+  });
+});
+
+test("R3c. 글자 밖 획을 지우면 바로 알리고, 판정 뒤에는 바뀌지 않는다", () => {
+  expect(run([{ type: "strokeOff" }])).toMatchObject({ hint: "stroke", tries: 0, written: [] });
+  const checked = run([
+    { type: "traceSyllable", verdict: "pass", total: 1 },
+    { type: "strokeOff" },
+  ]);
+  expect(checked.hint).toBeNull();
 });
 
 test("R4. 다음 턴은 판정 뒤에만 가고 답 상태를 비운다", () => {
@@ -94,6 +121,8 @@ test("R4. 다음 턴은 판정 뒤에만 가고 답 상태를 비운다", () => 
     picked: null,
     placed: [],
     written: [],
+    tries: 0,
+    hint: null,
     results: ["correct"],
   });
 });
@@ -129,23 +158,6 @@ test("C2. 타일 판정은 잇는 방식대로 붙여 · 띄어 보고, 놓은 �
   expect(judgeStoryTiles(syllable, [0, 1, 2, 3])).toBe("incorrect");
   const words = tiles(" ", "아니요, ___.", ["괜찮아요", "영수증은"], "영수증은 괜찮아요");
   expect(judgeStoryTiles(words, [1, 0])).toBe("correct");
-});
-
-test("C3. 따라 쓰기 음절은 덮음 · 머무름이 둘 다 0.6 이상이면 통과, 모듈이 없으면 막지 않는다", () => {
-  const compared = (coverage: number, stay: number) => ({
-    status: "compared" as const,
-    coverage,
-    stay,
-    drawnArea: 1,
-    guideArea: 1,
-    font: "f",
-    guideBox: "",
-  });
-  expect(storyTracePassed(compared(0.6, 0.6))).toBe(true);
-  expect(storyTracePassed(compared(0.85, 0.59))).toBe(false);
-  expect(storyTracePassed({ status: "empty-strokes" })).toBe(false);
-  expect(storyTracePassed({ status: "failed" })).toBe(true);
-  expect(storyTracePassed({ status: "unavailable" })).toBe(true);
 });
 
 test("C4. 틀은 빈칸 앞 · 뒤로 가르고, 틀이 없으면 둘 다 비어 있다", () => {

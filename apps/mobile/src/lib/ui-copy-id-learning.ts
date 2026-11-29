@@ -69,7 +69,8 @@ export const assessmentId: AssessmentCopy = {
 export const lessonCompleteId: LessonCompleteCopy = {
   rewardCoins: (count) => `Hadiah, ${count} koin`,
   grade: (grade) => `Nilai ${grade}`,
-  gradeName: (grade) => grade,
+  gradeName: (grade) =>
+    ({ AMAZING: "LUAR BIASA", GREAT: "HEBAT", GOOD: "BAGUS", PASSED: "LULUS" })[grade],
   outcome: { passed: "Pelajaran selesai", failed: "Pelajaran belum lulus" },
   mistakes: (count) => (count === 0 ? "tanpa kesalahan" : `${count} kesalahan`),
   skippedSuffix: (count) => (count === 0 ? "" : `, ${count} soal dilewati`),
@@ -88,12 +89,14 @@ export const lessonCompleteId: LessonCompleteCopy = {
   streakLabel: (days) => `Beruntun ${days} hari`,
   rewardLabel: (count) => `+ ${count} HADIAH`,
   tryAgain: "Coba lagi",
+  passMark: (correct, required, total) =>
+    `Untuk lulus, kamu perlu ${required} dari ${total} jawaban benar. Jawaban benarmu ${correct}.`,
   review: {
     soClose: "SEDIKIT LAGI!",
     fixedOf: (fixed, total) => `KAMU MEMPERBAIKI ${fixed} DARI ${total} KESALAHAN`,
     dotsLabel: (fixed, total) => `Diperbaiki ${fixed} dari ${total} kesalahan`,
-    neededMore: (count) =>
-      `Kamu perlu ${count} jawaban benar lagi. Ulangi pelajarannya \u2014 sekarang pasti lebih mudah.`,
+    neededMore: (correct, required, total) =>
+      `Untuk lulus, kamu perlu ${required} dari ${total} jawaban benar. Jawaban benarmu ${correct}. Ulangi pelajarannya \u2014 sekarang pasti lebih mudah.`,
   },
 };
 

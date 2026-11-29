@@ -127,6 +127,8 @@ test("LR1. 하나 모자라 미통과 → 완료 카드 · 진입 화면 없이 
     `YOU FIXED 1 OF ${wrong.length} MISTAKES`,
   );
   expect(screen.getByTestId("lesson-complete-review-dots")).toBeInTheDocument();
+  // 첫 시도 정답이 통과선 아래라(다시 풀기로 통과) 등급은 AMAZING이 아니라 PASSED입니다(QA F5-4 · F2-3).
+  expect(screen.getByTestId("lesson-complete-screen-reward-grade")).toHaveTextContent("PASSED");
   exitResult();
   await flush();
   expect(status(u01, "S1")).toBe("clear");
@@ -153,8 +155,10 @@ test("LR2. 다시 도전에서도 모두 틀리면 SO CLOSE! · Try again이고 
   expect(itemAnswered(events)).toBe(answeredBefore);
 
   expect(title()).toHaveTextContent("SO CLOSE!");
+  // 기준 줄은 고친 수 줄과 같은 기준의 수입니다(QA F4-3) — 필요한 수 · 판정 문항 수 · 맞힌 수.
+  const required = catalogPassCriterion(plan.questionCount).minCorrectCount;
   expect(screen.getByTestId("lesson-complete-review-needed")).toHaveTextContent(
-    "You needed 1 more right.",
+    `To pass, you need ${required} of ${plan.questionCount} right. You got ${required - 1}.`,
   );
   expect(screen.getByTestId("lesson-complete-screen-retry")).toBeInTheDocument();
   await flush();
@@ -199,6 +203,7 @@ test("LR4. 틀린 문항이 없으면 완료 카드 없이 곧바로 결과다",
 
   expect(screen.queryByTestId("learning-shell-session-layer")).not.toBeInTheDocument();
   expect(title()).toHaveTextContent("PERFECT LESSON!");
+  expect(screen.getByTestId("lesson-complete-screen-reward-grade")).toHaveTextContent("AMAZING");
   expect(screen.queryByTestId("lesson-complete-review-dots")).not.toBeInTheDocument();
 });
 

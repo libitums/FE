@@ -1,0 +1,14 @@
+/* 단어 자세히 「From your story」 예문 줄 — 한국어 예문 + 오른쪽 44 스피커 「Play example」(ADR-0214 D4, 시안 e-5).
+   스피커는 목록 줄 재생 단추(`.wordbook-play`, wordbook-screen.css)를 그대로 씁니다. */
+
+.wordbook-word-story-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  column-gap: var(--libitum-spacing-8);
+}
+
+.wordbook-word-story-line .wordbook-word-story-ko {
+  flex: 1;
+  min-width: 0;
+}

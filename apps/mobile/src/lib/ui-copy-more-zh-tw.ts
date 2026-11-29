@@ -2,6 +2,7 @@
 // 번역 초안 — 원어민 검수 필요(ADR-0185). 날짜는 달 이름 표 없이 숫자 「月日」로 씁니다(Android PrimJS).
 
 import type { MoreCopy } from "./ui-copy-more.contract";
+import { wordbookExtraCopy } from "./ui-copy-wordbook-search";
 
 export const moreCopyZhTw: MoreCopy = {
   menu: {
@@ -12,7 +13,7 @@ export const moreCopyZhTw: MoreCopy = {
     wordbook: "我的單字",
     wordbookDescription: (words, due) => `${words}個單字 · ${due}個待複習`,
     settings: "設定",
-    settingsDescription: "帳號、語言、聲音",
+    settingsDescription: "帳號、語言",
     opened: "選單，3個項目",
   },
   letters: {
@@ -67,6 +68,7 @@ export const moreCopyZhTw: MoreCopy = {
     star: (word) => `為 ${word} 加上星號`,
     emptyStarred: "還沒有加星號的單字",
     emptyStarredBody: "點一下單字上的星號，就能把它留在這裡。",
+    ...wordbookExtraCopy["zh-TW"],
   },
   review: {
     badge: "單字複習",

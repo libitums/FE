@@ -269,7 +269,8 @@
   padding-top: var(--libitum-spacing-16);
 }
 
-/* 두 줄 CTA — 이름 / 가격(시안 P2). 높이 56 이상, 글이 길면 줄마다 한 줄을 지킵니다. */
+/* 두 줄 CTA — 이름 / 가격(시안 P2). 높이 56 이상. 줄 수 제한이 없어 큰 글씨 · 긴 언어에서는 줄마다 다음 줄로 넘어갑니다(QA I4-4 —
+   한 줄 제한이 큰 글씨에서 요금제 이름을 잘랐습니다). */
 .plan-cta {
   display: flex;
   flex-direction: column;
@@ -295,6 +296,7 @@
   font-size: 16px;
   font-weight: 700;
   line-height: 22px;
+  text-align: center;
 }
 
 /* 가격 줄은 제목과 같은 흰 글 — 주황 면 위 흰 글은 브랜드 단추의 기존 감수 예외(ADR-0016 · ADR-0078)를 따릅니다(시안 #FFE3CF는 2.5 : 1이라 버림). */
@@ -304,6 +306,7 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
+  text-align: center;
 }
 
 .plans-panel-actions {
@@ -376,6 +379,21 @@
   color: #9aa0ab;
 }
 
+/* 미얀마어(QA I4-4) — `.app-lang-my`(app.css)는 줄 간격 토큰만 넓히므로 px로 적은 고지 글 · 링크 · 구매 단추는 여기서 약 1.8배로
+   넓힙니다. 15px에서는 위아래로 쌓이는 글자가 줄끼리 닿았습니다(iOS). */
+.app-lang-my .plans-terms-text,
+.app-lang-my .plans-terms-link {
+  line-height: 20px;
+}
+
+.app-lang-my .plan-cta-title {
+  line-height: 30px;
+}
+
+.app-lang-my .plan-cta-detail {
+  line-height: 22px;
+}
+
 .plans-terms-links {
   display: flex;
   flex-direction: row;
@@ -409,7 +427,9 @@
 
 /* ---------------------------------------------------------------- 맥락 카드 묶음 */
 
+/* 부모(메신저 무료 다 씀 판)가 가운데 정렬이어도 폭을 채웁니다 — 내용 폭으로 줄면 Lynx가 카드 가운데 칸을 0으로 잡았습니다(QA F5-1, Android · iOS 둘 다). */
 .plan-offer {
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: var(--libitum-spacing-12);

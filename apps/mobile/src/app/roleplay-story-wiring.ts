@@ -14,6 +14,8 @@ export type RoleplayStoryWiring = {
     episodeId: string,
     results: readonly AnswerResult[],
     skippedCount: number,
+    /** 한국어 보기를 쓰고 맞힌 턴 수(QA F1-13) — 결과 화면의 만점 판정만 봅니다. 없으면 0. */
+    revealedCount?: number,
   ) => void;
   readonly onRetryRoleplayStory: (episodeId: string) => void;
   /** 턴 하나를 넘기거나 건너뛴 순간(측정, ADR-0201 D6 적용 2). */
@@ -29,7 +31,7 @@ export function roleplayStoryWiring(args: RoleplayStoryWiringArgs): RoleplayStor
   const { dispatch } = args;
   return {
     onExitRoleplayStory: () => dispatch({ type: "backToRoot" }),
-    onFinishRoleplayStory: (episodeId, results, skippedCount) => {
+    onFinishRoleplayStory: (episodeId, results, skippedCount, revealedCount = 0) => {
       "background only";
       args.episodeIntroEventSink?.({
         name: "roleplay_story_completed",
@@ -40,7 +42,13 @@ export function roleplayStoryWiring(args: RoleplayStoryWiringArgs): RoleplayStor
       });
       dispatch({
         type: "replace",
-        screen: { name: "roleplay-story-complete", episodeId, results, skippedCount },
+        screen: {
+          name: "roleplay-story-complete",
+          episodeId,
+          results,
+          skippedCount,
+          revealedCount,
+        },
       });
     },
     onRoleplayTurnAnswered: (episodeId, report) => {

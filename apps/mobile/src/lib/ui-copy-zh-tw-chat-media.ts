@@ -9,12 +9,12 @@ export const messengerChatMediaZhTw: ChatMediaCopy = {
     switch (notice) {
       case "blocked":
         return photo
-          ? `${name} 無法分享那個畫面。Yeopjeon 已退還給你。`
-          : `${name} 無法錄下那則訊息。Yeopjeon 已退還給你。`;
+          ? `${name} 無法分享那個畫面。錢幣已退還給你。`
+          : `${name} 無法錄下那則訊息。錢幣已退還給你。`;
       case "failed":
         return photo
-          ? "照片沒有傳送成功。Yeopjeon 已退還給你。"
-          : "語音訊息沒有傳送成功。Yeopjeon 已退還給你。";
+          ? "照片沒有傳送成功。錢幣已退還給你。"
+          : "語音訊息沒有傳送成功。錢幣已退還給你。";
       case "limit":
         return until === null
           ? "你已達到今天的上限，請稍後再試。"
@@ -22,15 +22,15 @@ export const messengerChatMediaZhTw: ChatMediaCopy = {
       case "busy":
         return photo ? `${name} 還在準備另一張照片。` : `${name} 還在錄另一則語音訊息。`;
       case "no-coins":
-        return "你的 Yeopjeon 不夠。補充後再請求一次吧。";
+        return "你的錢幣不夠。補充後再請求一次吧。";
       case "not-eligible":
         return photo ? "這則訊息無法變成照片。" : "這則訊息無法變成語音訊息。";
       case "unavailable":
         return "目前無法使用照片和語音訊息。";
       case "sample-gift":
         return photo
-          ? "這張算我請客！下次 Snapshot 會使用你的 Yeopjeon。"
-          : "這則算我請客！下次 Snap voice 會使用你的 Yeopjeon。";
+          ? "這張算我請客！下次「快照」會使用你的錢幣。"
+          : "這則算我請客！下次「語音快訊」會使用你的錢幣。";
       default:
         return "請求傳送失敗。請檢查網路連線後再試一次。";
     }

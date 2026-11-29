@@ -182,12 +182,12 @@ describe.each(cases)("$name — 레슨 안의 위치", (item) => {
   test("UC1. 카운터와 진행 막대가 레슨 전체 기준이다(오프셋 + 순번 / 전체)", () => {
     render(item.mount(middle, () => {}));
 
-    expect(chapter()).toHaveTextContent("Lesson 4 / 12");
+    expect(chapter()).toHaveTextContent("Question 4 / 12");
     expect(Number(progress().getAttribute("data-progress"))).toBeCloseTo((4 / 12) * 100, 5);
 
     item.solveFirst();
 
-    expect(chapter()).toHaveTextContent("Lesson 5 / 12");
+    expect(chapter()).toHaveTextContent("Question 5 / 12");
     expect(Number(progress().getAttribute("data-progress"))).toBeCloseTo((5 / 12) * 100, 5);
   });
 
@@ -210,7 +210,7 @@ describe.each(cases)("$name — 레슨 안의 위치", (item) => {
     const onFinish = vi.fn<Finish>();
     render(item.mount(final, onFinish));
 
-    expect(chapter()).toHaveTextContent("Lesson 11 / 12");
+    expect(chapter()).toHaveTextContent("Question 11 / 12");
     item.solveFirst();
     item.solveLast();
 
@@ -221,7 +221,7 @@ describe.each(cases)("$name — 레슨 안의 위치", (item) => {
     expect(screen.getByTestId("learning-activity-complete-questions")).toHaveTextContent("12");
     expect(screen.getByTestId("learning-activity-complete-activities")).toHaveTextContent("4");
     // 완료 카드 위에서도 카운터는 레슨의 마지막 문항을 가리킵니다.
-    expect(chapter()).toHaveTextContent("Lesson 12 / 12");
+    expect(chapter()).toHaveTextContent("Question 12 / 12");
     expect(bottomButton()).toHaveAttribute("accessibility-label", item.seeResultsLabel);
 
     fireEvent.tap(bottomButton(), {});

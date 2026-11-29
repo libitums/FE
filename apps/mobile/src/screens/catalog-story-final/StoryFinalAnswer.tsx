@@ -118,16 +118,19 @@ function WriteCells({
   return (
     <view className="catalog-story-final-cells">
       {turn.syllables.map((syllable, index) => {
+        // 두 번 틀려 넘어간 음절은 놓친 칸(빨강)입니다 — 마지막 판정 전에 어느 글자가 틀렸는지 보입니다(QA I7-2).
         const kind =
           index < state.written.length
-            ? "written"
+            ? state.written[index] === true
+              ? "written"
+              : "missed"
             : index === state.written.length
               ? "writing"
               : "empty";
         const label = copy.letterLabel(
           index + 1,
           total,
-          kind === "written" ? { kind, syllable } : { kind },
+          kind === "written" || kind === "missed" ? { kind, syllable } : { kind },
         );
         return (
           <view
@@ -139,7 +142,7 @@ function WriteCells({
             accessibility-label={label}
           >
             <text className="catalog-story-final-cell-text">
-              {kind === "written" ? syllable : ""}
+              {kind === "written" || kind === "missed" ? syllable : ""}
             </text>
           </view>
         );

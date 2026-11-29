@@ -108,7 +108,7 @@ test("[RT-M3] 못 알아들은 뒤 건너뛰기는 판정 없이 다음 턴이�
   fireEvent.tap(id("roleplay-mic-button"), {});
   fireEvent.tap(id("roleplay-talk-skip"), {});
 
-  expect(onFinish).toHaveBeenCalledWith([], 2);
+  expect(onFinish).toHaveBeenCalledWith([], 2, 0);
 });
 
 test("[RT-M4] 네트워크 실패는 연결 안내와 Try again이다", () => {

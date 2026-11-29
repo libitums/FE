@@ -4,6 +4,7 @@ import { Card } from "@libitums/ui-lynx/card";
 import { ChatBubble } from "@libitums/ui-lynx/chat-bubble";
 
 import { useUiCopy } from "../../lib/ui-copy";
+import { useLargeText } from "../../lib/use-large-text";
 import storyBackground from "../../assets/onboarding/convenience-store-alley.webp";
 import storyCharacter from "../../assets/onboarding/doyun.webp";
 
@@ -23,6 +24,8 @@ const onboardingStoryMessages = {
 export function OnboardingStoryCards(): ReactNode {
   const copy = useUiCopy();
   const chat = copy.onboarding.storyChat;
+  // 큰 글자에서는 대화 카드가 버블 셋을 자르지 않고 그 높이만큼 자랍니다(QA-U5 — 배율 2에서 버블을 반쯤 잘랐다).
+  const chatLayout = useLargeText() ? "onboarding-screen-chat-grow" : "onboarding-screen-chat";
   return (
     <view className="onboarding-screen-cards" data-testid="onboarding-screen-cards">
       {/* 첫 카드: 배경 그림이 카드를 채우고, 인물이 카드보다 커서 위로 튀어나옵니다.
@@ -48,7 +51,7 @@ export function OnboardingStoryCards(): ReactNode {
 
       {/* 둘째 카드: 도윤 → 나 → 도윤 순의 대화 버블 셋입니다. */}
       <view
-        className="onboarding-screen-card-slot onboarding-screen-chat"
+        className={`onboarding-screen-card-slot ${chatLayout}`}
         data-testid="onboarding-screen-chat"
       >
         <Card>

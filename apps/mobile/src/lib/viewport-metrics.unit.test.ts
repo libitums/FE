@@ -1,6 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 
-import { fontScaleFrom, viewportWidthFrom } from "./viewport-metrics";
+import {
+  fontScaleFrom,
+  isLargeText,
+  largeTextFontScale,
+  viewportWidthFrom,
+} from "./viewport-metrics";
 
 // `unit` 계층: globalProps에서 화면 크기 값을 읽는 순수 함수의 입출력만 봅니다.
 
@@ -45,5 +50,12 @@ describe("viewport-metrics", () => {
       spy.mockRestore();
     }
     expect(read).toEqual([1.2, 360]);
+  });
+
+  test("V5. 큰 글자 배치는 배율 1.5부터다(경계 포함) — 모르는 배율은 기본 배치", () => {
+    expect(largeTextFontScale).toBe(1.5);
+    for (const scale of [1.5, 1.65, 1.8, 2]) expect(isLargeText(scale)).toBe(true);
+    for (const scale of [0.85, 1, 1.3, 1.49]) expect(isLargeText(scale)).toBe(false);
+    expect(isLargeText(null)).toBe(false);
   });
 });

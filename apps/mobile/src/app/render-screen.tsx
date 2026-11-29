@@ -153,7 +153,11 @@ export function renderScreen(screen: Screen, wiring: ScreenWiring) {
       );
     case "feedback":
       return (
-        <FeedbackScreen onSubmit={wiring.onSubmitFeedback} onExit={wiring.onExitSettingsStack} />
+        <FeedbackScreen
+          onSubmit={wiring.onSubmitFeedback}
+          onExit={wiring.onExitSettingsStack}
+          bottomInset={wiring.safeAreaInsets.bottom}
+        />
       );
     case "notifications":
       return (

@@ -898,7 +898,8 @@ test("[IE7] 언어를 고르고 다음을 누르면 여정 입장에 그 언어�
 
 // 2026-09-21 디자인 반영 — 언어 선택의 뒤로가기는 진입 스택에서 한 칸 뒤로
 // 갑니다 — 전화번호 경로면 코드 검증입니다.
-test("[IE6b] 언어 선택 → ② 나라 → ① 이름 → 코드 검증 순으로 뒤로 한 칸씩 간다", async () => {
+// 개정(QA F1-2, 2026-11-28) — 로그인한 회원의 ① 이름에는 뒤로 버튼이 없습니다(코드 검증 · 로그인으로 돌아가지 않습니다).
+test("[IE6b] 언어 선택 → ② 나라 → ① 이름 순으로 뒤로 한 칸씩 가고, ① 이름에는 뒤로가 없다", async () => {
   emptyStorageStub();
   stubSupabase({
     otp: { status: 200, body: otpSentBody },
@@ -925,12 +926,7 @@ test("[IE6b] 언어 선택 → ② 나라 → ① 이름 → 코드 검증 순�
     {},
   );
   expect(screen.getByTestId("learner-name-screen-title")).toBeInTheDocument();
-
-  fireEvent.tap(
-    within(screen.getByTestId("learner-name-screen-back")).getByTestId("ui-lynx-round-button"),
-    {},
-  );
-  expect(screen.getByTestId("verification-code-screen-title")).toBeInTheDocument();
+  expect(screen.queryByTestId("learner-name-screen-back")).not.toBeInTheDocument();
 });
 
 // 2026-09-21 디자인 반영 — 여정 입장의 뒤로가기는 언어 선택으로 돌아갑니다.

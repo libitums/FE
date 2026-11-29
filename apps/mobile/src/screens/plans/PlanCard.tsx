@@ -2,7 +2,7 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { color } from "@libitums/design-tokens";
 
-import { bubbleIcon, crownIcon, waveTicketIcon } from "../../components/plan-icons";
+import { bubbleIcon, chevronIcon, crownIcon, waveTicketIcon } from "../../components/plan-icons";
 import type { PlanId } from "../../lib/plans-api";
 import { useUiCopy } from "../../lib/ui-copy";
 import type { PlansCopy } from "../../lib/ui-copy-plans";
@@ -73,9 +73,10 @@ const icons: Readonly<Record<PlanId, string>> = {
 };
 
 /**
- * 요금제 카드(ADR-0160 · 시안 S2) — 그림 · 이름 · 제목 · 세부 · (지금 글 | 바꿈 태그) · 가격 칸(금액 한 줄 + 기간 아랫줄) · 라디오. 카드 전체가
+ * 요금제 카드(ADR-0160 · 시안 S2) — 그림 · 이름 · 제목 · 세부 · (지금 글 | 바꿈 태그) · 가격 칸(금액 + 기간 아랫줄 — 금액은 줄 수 제한 없이, 큰 글씨에서 넘치면 다음 줄로) · 라디오. 카드 전체가
  * 단추 하나이고 낭독은 한 요소로 묶습니다(Android는 `flatten={false}`여야 요소가 남습니다). 지금 구독(`current`)은 고를 수 없는 회색 카드라
- * 단추가 아니고 라디오 · BEST 배지가 없습니다. 맥락 카드(`selected` 없음)는 라디오 없이 BEST를 테두리로 보입니다.
+ * 단추가 아니고 라디오 · BEST 배지가 없습니다. 맥락 카드(`selected` 없음)는 라디오 없이 BEST를 테두리로 보이고, 가격 칸 오른쪽에
+ * 꺾쇠 ›를 둡니다(D2-B 2026-11-28 — 누르면 그 요금제로 간다는 표시. 낭독은 카드의 단추 역할이 맡아 꺾쇠는 숨깁니다).
  */
 export function PlanCard({
   card,
@@ -176,7 +177,6 @@ export function PlanCard({
                 className={`plan-card-amount plan-card-amount-${size}`}
                 data-testid={`${testId}-amount`}
                 data-size={size}
-                text-maxline="1"
               >
                 {card.price}
               </text>
@@ -194,6 +194,15 @@ export function PlanCard({
           />
         )}
       </view>
+      {selected === undefined && !isCurrent ? (
+        <svg
+          className="plan-card-chevron"
+          data-testid={`${testId}-chevron`}
+          content={chevronIcon}
+          current-color={color.gray["800"]}
+          accessibility-elements-hidden={true}
+        />
+      ) : null}
       {best ? (
         <view className="plan-card-badge-anchor">
           <text className="plan-card-badge">{copy.coinShop.bestValue}</text>

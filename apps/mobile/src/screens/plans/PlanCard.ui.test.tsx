@@ -31,6 +31,8 @@ test("SB-UI1a Premium — 이름 · BEST VALUE · 제목 · 세부 · 금액과 
   expect(screen.getByTestId("card-amount").textContent).toBe("$11.99");
   expect(screen.getByTestId("card-price")).toHaveTextContent("/ mo");
   expect(screen.getByTestId("card-radio").getAttribute("data-on")).toBe("true");
+  // 고르는 카드(Plans 화면)는 라디오가 자리를 지고 꺾쇠가 없습니다(D2-B는 맥락 카드만).
+  expect(screen.queryByTestId("card-chevron")).toBeNull();
   expect(card.getAttribute("data-selected")).toBe("true");
   expect(card.getAttribute("data-best")).toBe("true");
   expect(card.getAttribute("accessibility-element")).toBe("true");
@@ -74,6 +76,27 @@ test("SB-UI1c 연간 가격은 / yr, 맥락 카드(고름 없음)는 라디오�
   expect(screen.getByTestId("card")).toHaveTextContent("Every unit, no ticket limit");
 });
 
+test("SB-UI1e 맥락 카드는 가격 칸 오른쪽에 꺾쇠 › — 카드 하나가 단추 한 요소이고 꺾쇠는 낭독에 없다(D2-B 2026-11-28)", () => {
+  const onPress = vi.fn<() => void>();
+  const messenger = planCardsFor(catalogV1, "messenger", "monthly", usdOffers);
+  render(<PlanCard card={messenger[0]!} period="monthly" testId="card" onPress={onPress} />);
+  const card = screen.getByTestId("card");
+  const chevron = screen.getByTestId("card-chevron");
+  expect(chevron.getAttribute("accessibility-elements-hidden")).toBe("true");
+  expect(card.contains(chevron)).toBe(true);
+  // 가격 칸 뒤(오른쪽)에 섭니다.
+  const price = screen.getByTestId("card-price");
+  expect(price.compareDocumentPosition(chevron) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(price.contains(chevron)).toBe(false);
+  expect(card.getAttribute("accessibility-element")).toBe("true");
+  expect(card.getAttribute("accessibility-traits")).toBe("button");
+  expect(card.getAttribute("accessibility-label")).toBe(
+    "Chat Plus, $6.99 / month, 30 free messages a day, +300 Yeopjeon every month, Chat with every character",
+  );
+  fireEvent.tap(card, {});
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
 test("SB-UI1d 지금 카드는 회색 · 라디오 없음 · 탭 없음 · 지금 글(ADR-0160)", () => {
   const onPress = vi.fn<() => void>();
   render(
@@ -90,8 +113,22 @@ test("SB-UI1d 지금 카드는 회색 · 라디오 없음 · 탭 없음 · 지�
   expect(card.getAttribute("data-current")).toBe("true");
   expect(card.getAttribute("data-selected")).toBe("false");
   expect(screen.queryByTestId("card-radio")).toBeNull();
+  expect(screen.queryByTestId("card-chevron")).toBeNull();
   expect(screen.getByTestId("card-current")).toHaveTextContent("Current plan · renews Dec 18");
   expect(card.getAttribute("accessibility-traits")).toBe("none");
   fireEvent.tap(card, {});
   expect(onPress).not.toHaveBeenCalled();
+});
+
+test("SB-UI1f 고름 없는 자리라도 지금 카드는 단추가 아니라 꺾쇠가 없다", () => {
+  render(
+    <PlanCard
+      card={priced[1]!}
+      period="monthly"
+      testId="card"
+      current="Current plan · renews Dec 18"
+      onPress={() => {}}
+    />,
+  );
+  expect(screen.queryByTestId("card-chevron")).toBeNull();
 });

@@ -13,8 +13,9 @@ import type { Choice } from "./chat-send-choice.ts";
 import type { TurnStatus } from "./chat-send-finish.ts";
 import type { Sink } from "./chat-send-http.ts";
 import type { TurnStory } from "./chat-send-story.ts";
-import type { ChatSendRequest } from "./companion-contract/index.ts";
+import type { ChatSendRequest, SpeechLevel } from "./companion-contract/index.ts";
 import { effectiveRomanceTier, romanceLine } from "./companion-safety.ts";
+import { appliedSpeech, speechPrefFrom } from "./companion-speech-level.ts";
 import type { UsageCollector } from "./companion-usage.ts";
 
 export type TurnContext = {
@@ -62,3 +63,19 @@ export const turnRomanceLine = (context: RomanceContext): RomanceLine =>
     context.turn.persona,
     context.turn.speechLevel,
   );
+
+/**
+ * 이 턴의 적용할 말 단계(ADR-0218) — 학습자가 고른 단계 ?? 친밀도 단계, 인물 상한까지. 피드백 카드 · 칩 · 성격대로 거절이 쓴다(답 프롬프트는
+ * `speechPref`를 받아 같은 함수로 계산한다). 로맨스 선은 이것이 아니라 친밀도 단계다(위 `turnRomanceLine`).
+ */
+export const turnSpeechLevel = (
+  turn: Pick<BegunTurn, "speechLevel" | "speechPref" | "persona">,
+): SpeechLevel =>
+  appliedSpeech(turn.speechLevel, speechPrefFrom(turn.speechPref), turn.persona?.maxSpeechLevel)
+    .level;
+
+/** 답 프롬프트 · 이번 턴 지시의 말 단계 칸 — 친밀도 단계(로맨스 선)와 학습자가 고른 단계(말투, ADR-0218). */
+export const turnSpeech = (turn: Pick<BegunTurn, "speechLevel" | "speechPref">) => ({
+  speechLevel: turn.speechLevel,
+  speechPref: speechPrefFrom(turn.speechPref),
+});

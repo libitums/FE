@@ -31,6 +31,7 @@ import {
 } from "./companion-prompt.ts";
 import { callRpc, isServiceKey } from "./companion-rpc.ts";
 import { effectiveRomanceTier, offeredRomanceLine, romanceLine } from "./companion-safety.ts";
+import { speechPrefFrom } from "./companion-speech-level.ts";
 import { openerBeat } from "./companion-story.ts";
 import { generateSuggestions, suggestionRecord } from "./companion-suggest-generate.ts";
 import { recentSuggestionHistory } from "./companion-suggest-prompts.ts";
@@ -113,6 +114,7 @@ async function proactiveOne(deps: ChatSendDeps, target: Target, force: boolean):
     persona: context.persona,
     characterId: target.characterId,
     speechLevel: context.speechLevel,
+    speechPref: speechPrefFrom(context.speechPref), // 말투는 학습자가 고른 단계(ADR-0218), 로맨스 선은 친밀도 단계
     ageBand: context.ageBand,
     romanceTier: context.romanceTier,
     l1: context.l1,

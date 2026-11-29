@@ -83,7 +83,7 @@ export function ChatRoomDock({
     slot: state.slot,
     phoneFocus: state.phoneFocus,
     underlay: state.underlay,
-    height: keyboard.height,
+    heights: keyboard,
     bottomInset: edges.bottom,
   });
   const content = chatSlotContent(state);
@@ -169,9 +169,11 @@ export function ChatRoomDock({
           onPhoneFocus={(focus) => dispatch({ type: "phone-focus", focus })}
           onPhoneKeyboardHeight={keyboard.measure}
           onConfirm={() => onSend()}
-          onOpenKeyboard={() => dispatch({ type: "open-keyboard" })}
+          // 보기 판이 열린 채 칸을 누르면 「Type myself」와 같이 판을 접고 키보드를 엽니다(QA I2-7).
+          onOpenKeyboard={() => dispatch({ type: ideasOpen ? "type-myself" : "open-keyboard" })}
         />
-        {plan.toggle === "shown" && state.slot.kind !== "closed" ? (
+        {/* 토글은 키보드가 열렸을 때만 — 보기 판에는 「Type myself」가 있어 줄을 아껴 대화를 더 보입니다(QA I1-8). */}
+        {plan.toggle === "shown" && state.slot.kind === "keyboard" ? (
           <KeyboardToggleRow
             mode={state.keyboard}
             onSelect={(to) => dispatch({ type: "switch-keyboard", to })}
@@ -199,6 +201,7 @@ export function ChatRoomDock({
               onSend(idea.ko, index);
             }}
             onTypeMyself={() => dispatch({ type: "type-myself" })}
+            guardFirstTap={state.slot.kind === "ideas" && state.slot.auto === true}
             bottomInset={edges.bottom}
             height={slotHeight}
           />

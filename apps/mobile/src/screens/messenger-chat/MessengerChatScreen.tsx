@@ -89,7 +89,7 @@ export function MessengerChatScreen({
     guest: guest.active,
     takeSendOptions: story.takeSendOptions,
   });
-  const { state, plan, thread, birthYear, preferences, keyboardHeight, send } = room;
+  const { state, plan, thread, birthYear, preferences, keyboardHeights, send } = room;
   const dispatch = useMemo(() => guest.guard(room.dispatch), [room.dispatch, guest.active]);
   // 겹침이 열린 동안 뒤 화면(머리 · 로그 · 독)은 낭독에서 숨습니다. 「…」 메뉴는 독 안의 가벼운 팝업이라 제외합니다.
   const overlayOpen =
@@ -162,7 +162,7 @@ export function MessengerChatScreen({
     slot: state.slot,
     phoneFocus: state.phoneFocus,
     underlay: state.underlay,
-    height: keyboardHeight,
+    heights: keyboardHeights,
     bottomInset: edges.bottom,
   });
 
@@ -262,7 +262,7 @@ export function MessengerChatScreen({
             plan={plan}
             thread={thread}
             edges={edges}
-            keyboard={{ height: keyboardHeight, measure: measurePhoneKeyboard }}
+            keyboard={{ ...keyboardHeights, measure: measurePhoneKeyboard }}
             dispatch={dispatch}
             onSend={send}
             sendCost={story.quizFree ? { kind: "free" } : turn.sendCost}

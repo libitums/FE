@@ -25,10 +25,14 @@ export function useQuestionTransition(
   const key = questionTransitionKey(questionIndex, complete);
   const previousKey = useRef(key);
 
+  // 키가 바뀐 렌더는 바뀐 단계를 곧바로 돌려줍니다 — 이 렌더의 핸들러가 이미 새 문항의 것이라, 「아직 서지 않았다」를
+  // 다음 렌더까지 미루면 그 사이 탭이 새 문항에 닿습니다(QA I8-1).
+  let current = phase;
   if (previousKey.current !== key) {
     // oxlint-disable-next-line react/immutability -- ReactLynx useRef는 렌더 · effect에서 갱신하는 mutable ref입니다.
     previousKey.current = key;
-    setPhase(questionTransitionReducer(phase, "change"));
+    current = questionTransitionReducer(phase, "change");
+    setPhase(current);
   }
 
   useEffect(() => {
@@ -47,5 +51,5 @@ export function useQuestionTransition(
     return undefined;
   }, [phase, motion]);
 
-  return phase;
+  return current;
 }

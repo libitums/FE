@@ -185,8 +185,14 @@ export const catalogStoryFinalId: CatalogStoryFinalCopy = {
   redo: "Ulangi",
   listen: "Dengarkan",
   nextLetter: "Huruf berikutnya",
+  traceHint: {
+    stroke: "Garis itu di luar huruf, jadi dihapus.",
+    cover: "Belum tepat. Telusuri semua bagian huruf.",
+    stay: "Belum tepat. Jaga garismu tetap di atas huruf.",
+    missed: "Kita lanjut. Huruf ini dihitung terlewat.",
+  },
   letterLabel: (ordinal, total, state) =>
-    `Huruf ${ordinal} dari ${total}, ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "sedang menulis" : "kosong"}`,
+    `Huruf ${ordinal} dari ${total}, ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}, terlewat` : state.kind === "writing" ? "sedang menulis" : "kosong"}`,
   padLabel: (syllable) => `Area menulis. Telusuri ${syllable}`,
 };
 

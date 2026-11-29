@@ -120,6 +120,8 @@ export type PersonaCard = FriendPersonaFields & {
   readonly romance?: string;
   /** 번역 표기 메모(한국어 → 학습자 언어에서 쓸 표기, 예: 「쌤」 → "teacher (casual)"). 운영자가 채운다(20261123). */
   readonly glossary?: Readonly<Record<string, string>>;
+  /** 인물 성별 — 번역의 성별 표지(태국어 ครับ · ค่ะ 등)용. 없으면 알려진 인물 이름 표(`companion-translation-check.ts`). */
+  readonly gender?: "male" | "female";
   readonly examples?: readonly PersonaExample[]; // 대화 예시. 있으면 코드 표(`companion-persona-examples.ts`)보다 먼저.
 };
 
@@ -229,6 +231,8 @@ export type BegunTurn = {
   readonly conversationId: string;
   readonly userMessageId: string;
   readonly speechLevel: SpeechLevel;
+  /** 학습자가 고른 말 단계(`relationships.speech_pref`, ADR-0218 · 마이그레이션 20270129120000). 없으면 null · 옛 DB는 생략. */
+  readonly speechPref?: "polite" | "casual" | null;
   readonly persona: PersonaCard | null;
   readonly summary: string | null;
   readonly history: readonly {

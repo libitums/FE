@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@lynx-js/react/
 import { App } from "./App";
 import { catalogFinalPlanOf } from "./catalog-final-model";
 import type { CatalogRoleplayTurn } from "./catalog-final-model";
-import { catalogLessonPlanOf } from "./catalog-lesson-plan";
+import { catalogLessonPlanOf, catalogPassCriterion } from "./catalog-lesson-plan";
 import type { CatalogActivity, CatalogLessonPlan } from "./catalog-lesson-plan";
 import { resetPushWiringForTests } from "./push-wiring";
 import {
@@ -343,7 +343,12 @@ function solveActivity(activity: CatalogActivity, right: boolean, last = true): 
         tapId(
           `ui-lynx-option-selector-item-choice-${right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0}`,
         );
-        tapId(question.culture === undefined ? "learning-shell-advance" : "learning-shell-action");
+        // 문화 확인은 해설 판의 Continue, 나머지는 맞히면 넘김 층 · 틀리면 Continue(D1-C)입니다.
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "listening":
@@ -351,7 +356,11 @@ function solveActivity(activity: CatalogActivity, right: boolean, last = true): 
         tapId(
           `ui-lynx-option-selector-item-choice-${right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0}`,
         );
-        tapId("learning-shell-advance");
+        tapId(
+          screen.queryByTestId("learning-shell-advance") === null
+            ? "learning-shell-action"
+            : "learning-shell-advance",
+        );
       }
       break;
     case "sentence-order":
@@ -610,7 +619,7 @@ test("L3b. (E-1) 다학습형 레슨: 중간 활동은 완료 카드 없이 이�
     expect(screen.getByTestId(contentIdOf[activity.form])).toBeInTheDocument();
     if (activity.form !== "vocab-card") {
       expect(screen.getByTestId("learning-shell-chapter")).toHaveTextContent(
-        `Lesson ${ordinal + 1} / 4`,
+        `Question ${ordinal + 1} / 4`,
       );
       ordinal += activity.questions.length;
     }
@@ -776,6 +785,12 @@ test("L6b. 최종 테스트를 전부 틀리면 통과 뒤 컷 없이 Try again�
   tapNode(u01, "RP");
   solveFinal(plan.turns, false);
   expect(screen.getByTestId("lesson-complete-screen-retry")).toBeInTheDocument();
+  // 기준 안내(QA F1-15) — 몇 턴 중 몇 개를 맞혀야 통과인지 실패 화면이 알립니다.
+  const turnCount = plan.turns.length;
+  const required = catalogPassCriterion(turnCount).minCorrectCount;
+  expect(screen.getByTestId("lesson-complete-pass-mark")).toHaveTextContent(
+    `To pass, you need ${required} of ${turnCount} right. You got 0.`,
+  );
   exitResult();
   await flush();
 

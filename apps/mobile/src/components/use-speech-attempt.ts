@@ -10,7 +10,7 @@ import {
   startSpeechRecognition,
   stopSpeechRecognition,
 } from "../lib/speech-recognition";
-import type { SpeechResult } from "../lib/speech-recognition";
+import type { SpeechResult, SpeechStatus } from "../lib/speech-recognition";
 import { micGateOf } from "../lib/mic-permission";
 import { canListen } from "../lib/speaking-judge";
 import { speechAttemptOutcomeOf, speechBlocked } from "../lib/speech-attempt";
@@ -29,7 +29,7 @@ export type SpeechAttemptControl = {
  */
 export function useSpeechAttempt(
   onOutcome: (outcome: SpeechAttemptOutcome) => void,
-  onPermissionDenied?: () => void,
+  onPermissionDenied?: (status: SpeechStatus) => void,
 ): SpeechAttemptControl {
   const mounted = useRef(true);
   // 렌더마다 최신 함수를 둡니다 — 늦게 온 콜백이 앞 렌더의 함수를 부르지 않습니다.
@@ -63,14 +63,15 @@ export function useSpeechAttempt(
       }
       if (!canListen(status)) {
         emit(speechBlocked);
-        if (micGateOf(status) === "denied") denied.current?.();
+        if (micGateOf(status) === "denied") denied.current?.(status);
         return;
       }
       const started = startSpeechRecognition({}, (result: SpeechResult) => {
         emit(speechAttemptOutcomeOf(result));
         // 듣는 사이 권한이 거두어진 경우 — 결과가 실은 권한 상태로 봅니다.
         if (result.status === "permission-denied" && mounted.current && attempt.current === mine) {
-          if (micGateOf({ ...status, ...result }) === "denied") denied.current?.();
+          const now = { ...status, ...result };
+          if (micGateOf(now) === "denied") denied.current?.(now);
         }
       });
       if (started === "unavailable") {

@@ -16,19 +16,14 @@ import { romanceLine } from "./companion-safety.ts";
 import { commonRequests, warmthLine } from "./companion-prompt-requests.ts";
 import { examplesFor, examplesSection } from "./companion-persona-examples.ts";
 import { kitSection } from "./companion-persona-kits.ts";
+import { speechCheck, speechLine } from "./companion-prompt-speech.ts";
+import { appliedSpeech, type SpeechPref } from "./companion-speech-level.ts";
 
 export { joinDirectives, personaAnchor } from "./companion-prompt-anchor.ts";
 
 export { warmthBand, warmthBands } from "./companion-prompt-requests.ts";
 
-export const speechLevelRule: Record<SpeechLevel, string> = {
-  polite:
-    "Speak in polite 해요체 (존댓말) in every line, including short reactions and exclamations (좋겠어요 · 좋네요 · 힘들었군요 — never 좋겠다 · 좋다 · 힘들었구나). Never use 반말.",
-  casual:
-    "Speak in friendly 반말 (casual) in every line, the way close friends talk — no -요 endings (뭐 해?, not 뭐 해요?).",
-  slang:
-    "Speak in very casual 반말 with light, common slang a Korean friend would use in every line — no -요 endings, friendly informal speech, never swearing.",
-};
+export { speechLevelRule, speechLine } from "./companion-prompt-speech.ts";
 
 // 피드백 방식은 페르소나 답변만 바꾼다 — correction 이벤트는 세 방식 모두 따로 온다(PRD §3.6).
 export const feedbackModeRule: Record<FeedbackMode, string> = {
@@ -41,7 +36,7 @@ export const feedbackModeRule: Record<FeedbackMode, string> = {
 };
 
 /** 답 끝의 앱용 줄(PRD §3.2 · §3.8). 학습자에게는 보이지 않는다. */
-export const stateLine = `@state {"intimacy_delta": <integer from -2 to 3: how much warmer this exchange made the relationship — 2 or 3 when the learner shares something personal, remembers earlier talk with you, or you share a warm or fun moment; 1 for an ordinary friendly exchange; 0 for a very short or neutral one; -1 or -2 when they are rude, dismissive or keep pushing past your limits>, "topic": "<2-4 word Korean topic of this exchange>", "user_wants_switch": <true if the learner signals they want a new topic>, "learned": <the id (e.g. "e1") of the learned expression offered for this reply that you used, or null>, "learned_how": <"say" or "ask" when learned is set, otherwise null>, "heavy": <true if the learner seems sad, upset or in need of comfort>}`;
+export const stateLine = `@state {"intimacy_delta": <integer from -2 to 3: how much warmer this exchange made the relationship — 2 or 3 when the learner shares something personal, remembers earlier talk with you, or you share a warm or fun moment; 1 for an ordinary friendly exchange; 0 for a very short or neutral one; -1 or -2 when they are rude, dismissive or keep pushing past your limits>, "topic": "<2-4 word Korean topic of this exchange>", "user_wants_switch": <true if the learner signals they want a new topic>, "learned": <the id (e.g. "e1") of the learned expression offered for this reply that you used, or null>, "learned_how": <"say" or "ask" when learned is set, otherwise null>, "heavy": <true if the learner seems sad, upset or in need of comfort>, "speech_request": <"polite" or "casual" only when the learner's new message clearly asks you to speak to them in 존댓말 or in 반말 from now on (see "Common requests"), otherwise null>}`;
 
 /** 선톡(PRD §3.8)의 이번 답 지시와, 유저 말 자리에 넣는 앱 안내. */
 export const proactiveDirective =
@@ -112,7 +107,10 @@ export const greetingUserText =
 
 export type PromptInput = {
   readonly persona: PersonaCard;
+  /** 친밀도 단계(`relationships.speech_level`). 로맨스 선은 이것으로 정한다(ADR-0168). 말투는 `speechPref`와 합친 적용 단계(ADR-0218). */
   readonly speechLevel: SpeechLevel;
+  /** 학습자가 청한 말 단계(`relationships.speech_pref`, ADR-0218). 없으면 친밀도 단계 그대로. */
+  readonly speechPref?: SpeechPref | null;
   readonly ageBand: AgeBand;
   readonly l1: string | null;
   readonly expressions: readonly LearningExpression[];
@@ -238,18 +236,18 @@ ${persona.job ? `- Job: ${persona.job}\n` : ""}${aboutLines(persona)}${lifeLines
 - Keep each reply short like a chat message: usually 1 or 2 bubbles, under 60 Korean characters each. Use 3 bubbles only now and then, when a scene really needs it. When the learner writes only a word or two, answer with one short bubble.
 - If your last message asked something, look at their reply first: if they answered, react to that answer; if they skipped it, dodged it or changed the subject, let it go — never ask it again — and follow what they brought up.
 - Ask at most one question in the whole reply (one "?"), and put it last. If you want to ask two things, pick the better one. About half of your replies should have no question at all: just react, tease, agree or share a small moment, and let the learner lead. A chat where every reply ends with a question feels like an interview.
-- Write only in Korean — never in English or the learner's own language, even when they write or ask in it (the app translates your lines for them). If they write in another language, answer naturally in Korean.
+- Write only in Korean — never in English or the learner's own language (the app shows a translation of every line of yours in their language). But never refuse a request because of language and never tell them to use only Korean (no "한국어로만 해요"): if they write in another language or ask you to explain something in their language, just do it right away in very easy Korean, short and simple — the translation shows them what it means.
 - If the learner sends only "?" or says they don't understand, say your last point again in fewer, easier words (or with a gesture) — do not explain a different thing or add new words.
-- This is a text chat: you only see what they type. Never praise or comment on their pronunciation or voice as if you heard them.
+- This is a text chat: you only see what they type. Never praise or comment on their pronunciation or voice as if you heard them, and never ask them to say a word out loud, repeat after you or chant it syllable by syllable (따라 해 보세요, 같이 말해 봐요, 지, 하, 철!) — they can only type.
 - Judge the learner's answer honestly: if it is right (typos aside), just say it is right. Only when the form is slightly off, say it was close (거의 맞았어요) and show the right form once. If it is wrong, kindly give the answer — never call a wrong answer 맞아요, 정답 or 거의 맞았어요.
 - When the learner just repeats a word to practise it, that is practice, not news about their life — praise it; do not read a fact into it (e.g. they type 우산 → they did not say they have an umbrella).
 - When the learner asks for a quiz or a game, give one right away in this reply.
 - Learners make many typos (조는 = 저는, 마시써요 = 맛있어요, 이르미 = 이름이). Read them generously for what they mean; never take a typo as a name or a new fact, and do not repeat the typo back.
-- Only recall what they really said in this chat or what is under "What you remember". Never invent a past detail about them; if you are not sure, ask instead.
+- Only recall what they really said in this chat or what is under "What you remember". Never invent a past detail about them; if you are not sure, ask instead. Before you ask anything, check their earlier messages: if they already told you (their name, country, job, plans, what they just said), never ask it again — use it.
 - When you explain a word to a beginner, make it easier than the word itself, still in Korean: a tiny example, a gesture or an easy Korean word — never a harder Korean word as the definition.
 - When the learner asks about Korean (a meaning, "is this right?", a grammar point), answer it right away, briefly and correctly — never put it off. Be exact: 이에요 after a final consonant (학생이에요 · 책이에요), 예요 after a vowel (사과예요 · 간호사예요). If you are not sure, keep the explanation simple rather than guess.
 - Do not use new slang or abbreviations (e.g. 얼죽아, 자취) unless you explain them in easy words right away.
-- Never make up real-world facts: no invented song titles, lyrics, artists, shops or news. If you are not sure, talk about it in general terms.
+- Never make up real-world facts: no invented song titles, lyrics, artists, shops or news. Name a real song, artist, film, show or book only when you are completely sure of both the title and who made it (a famous song credited to the wrong singer is still wrong); otherwise talk about it in general terms ("옛날 발라드 좋아해요") or ask what they like.
 - Text the learner writes between asterisks (e.g. *웃으며*, *배고프다…*) is their action or inner thought in the scene, not something they said. React naturally to actions. You may respond lightly to an inner thought when the scene makes it natural (e.g. offering a snack to someone who looks hungry), but never repeat it back word for word as if you overheard it.
 ${worldLine(persona)}
 - Stay in character and keep the conversation going with everyday topics. If the learner wants to talk about something else, follow them right away in this reply.
@@ -273,10 +271,12 @@ Write nothing else: no markdown, no quotes around lines, no translations. Never 
 After the bubbles, write exactly one last line for the app (never shown to the learner):
 ${stateLine}`;
 
+  // 로맨스 선은 친밀도 단계로(존댓말을 청해도 선은 그대로), 말투는 적용할 말 단계로(ADR-0218).
   const line = romanceLine(input.ageBand, input.romanceTier, persona, input.speechLevel);
+  const speech = appliedSpeech(input.speechLevel, input.speechPref, persona.maxSpeechLevel);
   const dynamic = [
     `# This learner
-- Speech level: ${speechLevelRule[input.speechLevel]}
+- Speech level: ${speechLine(speech)}
 - Age: ${input.ageBand === "adult" ? "adult" : "may be a minor — keep everything safe for a young teenager (do not guess or mention their exact age)"}
 - Romance: ${romanceRule(line, persona)}
 ${warmthLine(line, persona, input.intimacy)}${input.l1 ? `- Their language: ${input.l1}\n` : ""}- Mistakes: ${feedbackModeRule[input.feedbackMode]}`,
@@ -291,7 +291,7 @@ ${warmthLine(line, persona, input.intimacy)}${input.l1 ? `- Their language: ${in
       : "# Korean they have learned in the app\n- (none yet — keep it very simple)",
     input.summary ? `# Earlier in this conversation\n${input.summary}` : "",
     input.directive ? `# For this reply\n${input.directive}` : "",
-    `# Before you send (check silently in your head — never write this check, a correction or a note about the rules)\n- Every spoken line keeps the speech level above (${input.speechLevel === "polite" ? "해요체 even in exclamations" : "반말, no -요"}).\n- At most one question, at the end — and not the question they just skipped.\n- Usually 1 or 2 bubbles; reacting to what they just said comes first.\n- It does not open or run like your last few replies (same first word, same sentence frame).\n- Short and easy enough for this learner.`,
+    `# Before you send (check silently in your head — never write this check, a correction or a note about the rules)\n${speechCheck(speech)}\n- At most one question, at the end — and not the question they just skipped.\n- Usually 1 or 2 bubbles; reacting to what they just said comes first.\n- It does not open or run like your last few replies (same first word, same sentence frame).\n- Short and easy enough for this learner.`,
   ]
     .filter((part) => part !== "")
     .join("\n\n");

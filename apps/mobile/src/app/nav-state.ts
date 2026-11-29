@@ -95,6 +95,8 @@ export type Screen =
       review?: CatalogReviewSummary;
       /** 이 세션 전에는 끝내지 않은 유닛인가입니다 — 통과면 엽전을 받습니다(ADR-0116). 없으면 거짓입니다. */
       firstClear?: boolean;
+      /** 힌트 「정답 보기」를 쓰고 맞힌 문항 수입니다(QA F1-13) — 만점 판정만 봅니다. 없으면 0입니다. */
+      revealedCount?: number;
     }
   // 최종 테스트 통과 뒤 컷입니다.
   | { name: "catalog-epilogue"; episodeId: string }
@@ -109,6 +111,8 @@ export type Screen =
       episodeId: string;
       results: readonly AnswerResult[];
       skippedCount: number;
+      /** 한국어 보기를 쓰고 맞힌 턴 수입니다(QA F1-13) — 만점 판정만 봅니다. 없으면 0입니다. */
+      revealedCount?: number;
     }
   // 진입 흐름 화면들입니다. 전부 필드가 없습니다 — 온보딩 `step`은 화면 로컬,
   // 언어는 App 상태, 코드 값은 화면 로컬입니다.
@@ -122,7 +126,8 @@ export type Screen =
   // — 뒤로 돌아왔을 때 친 값이 그대로 서도록 route가 값을 집니다.
   | { name: "learner-name"; initialName: string }
   | { name: "learner-country"; learnerName: string }
-  | { name: "language-select" }
+  // `resumed`는 다시 켠 회원이 여기서 가입 흐름을 이어 연 자리입니다(QA F1-1) — 앞 단계가 스택에 없어 뒤로가 없습니다.
+  | { name: "language-select"; resumed?: true }
   // 가입 직후 ④ 출생 연도(ADR-0059 · ADR-0125 개정 2026-11-27) — 언어 선택 다음, 여정 입구 앞.
   | { name: "learner-birth-year" }
   | { name: "journey-entry" }

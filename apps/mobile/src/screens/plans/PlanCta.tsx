@@ -9,7 +9,7 @@ import "./plans.css";
 
 /**
  * CTA 두 줄의 글(ADR-0160) — 이름 줄은 바꿈 종류(구독 없음 Continue · 위 Upgrade · 아래 Switch … from 날짜 · 같은 요금제 기간 Switch to yearly),
- * 아랫줄은 가격(내림은 시작 날짜). 고른 것이 없으면(Premium 구독자) 막힌 「Choose a plan」. 가격은 스토어 글 그대로라 긴 통화도 한 줄을 지킵니다.
+ * 아랫줄은 가격(내림은 시작 날짜). 고른 것이 없으면(Premium 구독자) 막힌 「Choose a plan」. 가격은 스토어 글 그대로이고, 길면(큰 글씨 · 긴 통화) 잘리지 않고 다음 줄로 넘어갑니다.
  */
 export function planCtaText(
   card: PlanCardView | undefined,
@@ -72,11 +72,11 @@ export function PlanCta({ title, detail, disabled, loading, onPress }: PlanCtaPr
         if (!disabled && !loading) onPress();
       }}
     >
-      <text className="plan-cta-title" data-testid={`${ids.continue}-title`} text-maxline="1">
+      <text className="plan-cta-title" data-testid={`${ids.continue}-title`}>
         {title}
       </text>
       {detail === null ? null : (
-        <text className="plan-cta-detail" data-testid={`${ids.continue}-detail`} text-maxline="1">
+        <text className="plan-cta-detail" data-testid={`${ids.continue}-detail`}>
           {detail}
         </text>
       )}

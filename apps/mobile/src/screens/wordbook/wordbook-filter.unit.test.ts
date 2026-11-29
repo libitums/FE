@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { entriesForFilter, wordbookFilters } from "./wordbook-filter";
+import { entriesForFilter, entriesMatching, wordbookFilters } from "./wordbook-filter";
 import { sampleEntries, wordbookEntry } from "./wordbook.test-support";
 
 // `unit` 계층: My words 걸러보기(ADR-0169 즐겨찾기 개정) — 칩 순서와 칩마다 보일 줄.
@@ -27,4 +27,14 @@ test("WF3. Starred에서 방금 별을 뗀 줄(kept)은 칩을 바꿀 때까지 
   const kept = [sampleEntries[0]!.key];
   expect(entriesForFilter(entries, "starred", kept)).toEqual([sampleEntries[0], starred]);
   expect(entriesForFilter(entries, "new", kept)).toEqual(entriesForFilter(entries, "new"));
+});
+
+test("WF-S1. 검색 — 앞뒤 빈칸을 뗀 글이 한국어 · 로마자 · 뜻에 들면 남김(대소문자 무시), 빈 글이면 그대로(ADR-0214 D4)", () => {
+  const sample = sampleEntries;
+  expect(entriesMatching(sample, "")).toBe(sample);
+  expect(entriesMatching(sample, "   ")).toBe(sample);
+  expect(entriesMatching(sample, " Water ").map((e) => e.ko)).toEqual(["물"]);
+  expect(entriesMatching(sample, "안녕").map((e) => e.roman)).toEqual(["annyeonghaseyo"]);
+  expect(entriesMatching(sample, "SEYO").map((e) => e.ko)).toEqual(["주세요", "안녕하세요"]);
+  expect(entriesMatching(sample, "없음")).toEqual([]);
 });

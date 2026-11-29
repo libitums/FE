@@ -182,8 +182,14 @@ export const catalogStoryFinalEn: CatalogStoryFinalCopy = {
   redo: "Redo",
   listen: "Listen",
   nextLetter: "Next letter",
+  traceHint: {
+    stroke: "That line was outside the letter, so it was erased.",
+    cover: "Not quite. Trace every part of the letter.",
+    stay: "Not quite. Keep your lines on the letter.",
+    missed: "Let's move on. This letter counts as missed.",
+  },
   letterLabel: (ordinal, total, state) =>
-    `Letter ${ordinal} of ${total}, ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "writing" : "empty"}`,
+    `Letter ${ordinal} of ${total}, ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}, missed` : state.kind === "writing" ? "writing" : "empty"}`,
   padLabel: (syllable) => `Writing area. Trace ${syllable}`,
 };
 

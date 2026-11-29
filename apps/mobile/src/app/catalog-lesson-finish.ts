@@ -23,6 +23,7 @@ import {
 } from "./catalog-review";
 import type { CatalogReview, CatalogReviewItem, CatalogReviewSummary } from "./catalog-review";
 import type { LearningTrail } from "./learning-trail";
+import { lessonRevealedField } from "../lib/lesson-memory";
 import type { NavAction } from "./nav-state";
 
 export type CatalogLessonFinish = {
@@ -41,6 +42,12 @@ export type CatalogLessonFinish = {
     review: CatalogReview,
     results: readonly AnswerResult[],
   ) => void;
+};
+
+/** 결과 route에 덧싣는 것 — 다시 풀기 요약 · 정답 보기 수(QA F1-13). 둘 다 있을 때만 키가 섭니다. */
+export type CatalogCompleteExtra = {
+  readonly review?: CatalogReviewSummary;
+  readonly revealedCount?: number;
 };
 
 export type CatalogLessonFinishDeps = {
@@ -63,7 +70,7 @@ export type CatalogLessonFinishDeps = {
     results: readonly AnswerResult[],
     skippedCount: number,
     questionCount: number,
-    review?: CatalogReviewSummary,
+    extra?: CatalogCompleteExtra,
   ) => void;
   /** 레슨 자취(ADR-0169) — 판정 · 다시 풀기의 또 틀림을 Letters 추천 신호로 적습니다. */
   readonly learningTrail?: LearningTrail;
@@ -94,6 +101,8 @@ export function catalogLessonFinish(deps: CatalogLessonFinishDeps): CatalogLesso
     review?: CatalogReviewSummary,
   ): void => {
     const { episodeId, unitKey } = plan;
+    // 정답 보기 수는 레슨 기억이라 세션을 비우면 사라집니다 — 비우기 전에 결과 route 몫으로 떠 둡니다(QA F1-13).
+    const extra = { ...(review === undefined ? {} : { review }), ...lessonRevealedField() };
     deps.clearSession();
     const judged = catalogJudgedCountOf(plan.questionCount, results);
     const verdict = judgeAssessment(results, catalogPassCriterion(judged));
@@ -110,7 +119,7 @@ export function catalogLessonFinish(deps: CatalogLessonFinishDeps): CatalogLesso
     );
     deps.learningTrail?.lessonEnded(assessmentCompletesStep(verdict) ? "finished" : "failed");
     if (assessmentCompletesStep(verdict)) deps.markDone(episodeId, unitKey);
-    deps.showComplete(episodeId, unitKey, results, skippedCount, judged, review);
+    deps.showComplete(episodeId, unitKey, results, skippedCount, judged, extra);
   };
 
   return {

@@ -16,7 +16,7 @@ function renderSettings() {
       onSelectNavTarget={() => undefined}
       onOpenChatSettings={() => undefined}
       learnerProfileSummary="Not set"
-      languageSummary="Intermediate English"
+      languageSummary="English"
       appVersion={null}
       sessionOptions={initialSessionOptions}
       onToggleSessionOption={() => undefined}

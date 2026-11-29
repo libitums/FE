@@ -17,7 +17,7 @@ const baseProps = {
   sessionOptions: initialSessionOptions,
   onToggleSessionOption: () => undefined,
   learnerProfileSummary: "Not set",
-  languageSummary: "Intermediate English",
+  languageSummary: "English",
   onSignOut: () => undefined,
   onSignIn: () => undefined,
   account: "signed-in" as const,

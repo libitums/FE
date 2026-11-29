@@ -173,4 +173,16 @@ describe("LearnerNameScreen", () => {
     expect(backHandlers.runTop()).toBe(true);
     expect(onBack).toHaveBeenCalledTimes(2);
   });
+
+  it("LN8. onBack이 없으면(로그인한 회원) 뒤로 버튼이 없고 시스템 뒤로는 삼킨다 — 로그인 화면으로 가지 않는다(QA F1-2)", () => {
+    const onContinue = vi.fn<(name: string) => void>();
+    render(
+      <LearnerNameScreen initialName="Emma" port={portWith(["Leo"])} onContinue={onContinue} />,
+    );
+
+    expect(screen.queryByTestId("learner-name-screen-back")).toBeNull();
+    expect(backHandlers.runTop()).toBe(true);
+    expect(screen.getByTestId("learner-name-screen")).toBeTruthy();
+    expect(onContinue).not.toHaveBeenCalled();
+  });
 });

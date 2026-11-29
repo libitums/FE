@@ -1,6 +1,7 @@
 import type { ReactNode } from "@lynx-js/react";
 
 import { playSound } from "../../lib/sound-effects";
+import { useLearningInputGate } from "../learning/learning-input-gate";
 import { useUiCopy } from "../../lib/ui-copy";
 import { dialogueChipAccessibilityLabel } from "./sentence-order-layout";
 import type { SentenceOrderInteraction } from "./sentence-order-layout";
@@ -29,8 +30,10 @@ export function SentenceOrderDialogueChip({
 }: SentenceOrderDialogueChipProps): ReactNode {
   const copy = useUiCopy();
   const locked = interaction === "locked";
+  const gate = useLearningInputGate();
   const handleTap = () => {
     "background only";
+    if (!gate.open()) return;
     playSound("button");
     onTap(index);
   };
@@ -39,6 +42,7 @@ export function SentenceOrderDialogueChip({
       className={`sentence-order-dialogue-chip sentence-order-dialogue-chip-${speaker}`}
       data-testid={`sentence-order-dialogue-chip-${index}`}
       data-speaker={speaker}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={dialogueChipAccessibilityLabel(speaker, text, meaning, copy)}
       accessibility-traits={locked ? "disabled" : "button"}

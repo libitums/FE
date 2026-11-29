@@ -19,6 +19,7 @@ export const commonVi: CommonCopy = {
   back: "Quay lại",
   answerResult: { correct: "Đúng", incorrect: "Sai" },
   answerResultSuffix: { correct: "đúng", incorrect: "sai" },
+  correctAnswerSuffix: "đáp án đúng",
   resultAnnouncement: (result) => `Kết quả, ${result === "correct" ? "đúng" : "sai"}`,
   allQuestionsDone: "Đã xong tất cả câu hỏi",
   seeResults: "Xem kết quả",

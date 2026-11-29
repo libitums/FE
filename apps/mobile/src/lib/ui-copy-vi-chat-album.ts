@@ -38,16 +38,16 @@ export const messengerChatAlbumVi: ChatAlbumCopy = {
   redrawBody: (name) => `${name} sẽ vẽ lại khoảnh khắc này. Album vẫn giữ cả hai ảnh.`,
   recordTitle: "Ghi âm lại?",
   recordBody: (name) => `${name} sẽ nói lại câu này trong một bản ghi mới.`,
-  confirmRedraw: (price) => `Vẽ lại với ${price} Yeopjeon`,
-  confirmRecord: (price) => `Ghi âm với ${price} Yeopjeon`,
-  balance: (coins) => `Bạn có ${coins} Yeopjeon`,
-  getCoins: "Nhận Yeopjeon",
+  confirmRedraw: (price) => `Vẽ lại với ${price} xu`,
+  confirmRecord: (price) => `Ghi âm với ${price} xu`,
+  balance: (coins) => `Bạn có ${coins} xu`,
+  getCoins: "Mua thêm xu",
   cancel: "Hủy",
   refused: (notice, media, name) => {
     const photo = media === "photo";
     switch (notice) {
       case "no-coins":
-        return "Bạn không đủ Yeopjeon.";
+        return "Bạn không đủ xu.";
       case "busy":
         return photo
           ? `${name} vẫn đang vẽ một ảnh khác.`
