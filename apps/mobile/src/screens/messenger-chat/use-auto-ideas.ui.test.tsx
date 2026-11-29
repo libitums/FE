@@ -22,7 +22,7 @@ test("AI-UI1. 추천 답변이 꺼져 있으면 답과 함께 새로 온 보기�
   const base = { text: "", ideasOpen: false, enabled: false, dispatch } as const;
   const view = render(<Probe {...base} ideas={null} busy={true} />);
   view.rerender(<Probe {...base} ideas={[idea("네")]} busy={false} />);
-  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas" });
+  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas", auto: true });
 });
 
 test("AI-UI2. 꺼진 채로 판이 열려 있게 되면 바로 접는다", () => {
@@ -42,9 +42,9 @@ test("GA-UI4 안내 중 새로 온 보기는 열지 않고, 안내가 끝나면 
   const ideas = [idea("네")];
   const view = render(<Probe {...base} ideas={null} busy={true} guiding={true} />);
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={true} />);
-  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas" });
+  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas", auto: true });
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={false} />);
-  expect(dispatch).toHaveBeenCalledWith({ type: "open-ideas" });
+  expect(dispatch).toHaveBeenCalledWith({ type: "open-ideas", auto: true });
 });
 
 test("GA-UI5 안내가 끝날 때 쓰던 글이 있으면 열지 않는다", () => {
@@ -54,7 +54,7 @@ test("GA-UI5 안내가 끝날 때 쓰던 글이 있으면 열지 않는다", () 
   const view = render(<Probe {...base} ideas={null} busy={true} guiding={true} text="" />);
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={true} text="" />);
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={false} text="안" />);
-  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas" });
+  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas", auto: true });
 });
 
 test("GA-UI6 안내가 끝나 한 번 연 뒤에는 미룬 보기를 다시 열지 않는다", () => {
@@ -80,5 +80,5 @@ test("GA-UI7 안내 중(전구 단계) 사용자가 판을 직접 열었다 접�
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={true} ideasOpen={true} />);
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={true} ideasOpen={false} />);
   view.rerender(<Probe {...base} ideas={ideas} busy={false} guiding={false} ideasOpen={false} />);
-  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas" });
+  expect(dispatch).not.toHaveBeenCalledWith({ type: "open-ideas", auto: true });
 });

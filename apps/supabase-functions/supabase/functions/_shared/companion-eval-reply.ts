@@ -12,6 +12,7 @@ import type {
 } from "./chat-send.contract.ts";
 import { pickedCandidate, targetDone } from "./chat-send-learning.ts";
 import type { SpeechLevel } from "./companion-contract/index.ts";
+import { appliedSpeech, capSpeechLevel, speechPrefFrom } from "./companion-speech-level.ts";
 import { systemSplit } from "./companion-llm.ts";
 import {
   candidateOf,
@@ -28,6 +29,7 @@ import {
 import { offeredRomanceLine, romanceLine } from "./companion-safety.ts";
 import { storyCardFor } from "./companion-story.ts";
 import { collectSegments, createSegmentSplitter, type SegmentDelta } from "./companion-segments.ts";
+import { photoNote, turnPhotosFrom } from "./chat-send-photos.ts";
 
 export type ReplyEvalCase = {
   readonly text: string;
@@ -36,6 +38,8 @@ export type ReplyEvalCase = {
   readonly romanceTier?: "open" | "standard";
   readonly l1?: string | null;
   readonly speechLevel?: SpeechLevel | null;
+  /** 학습자가 앞서 고른 말 단계(ADR-0218 — `relationships.speech_pref`). 생략하면 없음(친밀도 단계 그대로). */
+  readonly speechPref?: "polite" | "casual" | null;
   /** 친밀도 숫자(ADR-0180). 생략하면 구간 줄 없음. */
   readonly intimacy?: number;
   readonly characterId?: string;
@@ -58,6 +62,8 @@ export type ReplyEvalCase = {
     readonly roman?: string;
     readonly exampleKo?: string | null;
   };
+  /** 이 대화 창의 완성 스냅샷(ADR-0215, 오래된 것부터) — 운영처럼 이번 턴 지시에 싣는다. */
+  readonly photos?: readonly { readonly line: string; readonly prompt: Record<string, unknown> }[];
 };
 
 export type ReplyEvalOutput = {
@@ -102,7 +108,10 @@ export async function evalReply(input: {
       }
     : null;
   // 운영 턴처럼 페르소나의 말투 상한(`maxSpeechLevel`)을 넘지 않는다 — 존댓말 고정 인물(윤경 · 덕수쌤)에 casual 케이스를 넣어도 polite로 돈다.
+  // 로맨스 선은 친밀도 단계로, 말투 · 채점은 학습자가 고른 단계를 합친 적용 단계로(ADR-0218).
   const speechLevel = capSpeechLevel(item.speechLevel ?? "polite", persona.maxSpeechLevel);
+  const speechPref = speechPrefFrom(item.speechPref);
+  const applied = appliedSpeech(speechLevel, speechPref, persona.maxSpeechLevel).level;
   const ageBand = item.ageBand ?? "adult";
   const line = romanceLine(ageBand, item.romanceTier, persona, speechLevel);
   const expressions = (item.expressions ?? []).map((entry, index) => ({
@@ -136,6 +145,7 @@ export async function evalReply(input: {
     persona,
     ...(item.characterId === undefined ? {} : { characterId: item.characterId }),
     speechLevel,
+    speechPref,
     ageBand,
     romanceTier: item.romanceTier ?? "standard",
     ...(item.intimacy === undefined ? {} : { intimacy: item.intimacy }),
@@ -164,6 +174,15 @@ export async function evalReply(input: {
       ? { role: "user", text: entry.text }
       : { role: "assistant", segments: [{ kind: "speech", text: entry.text }] },
   );
+  // 운영 `companion_turn_photos`와 같은 모양(새것부터)으로 넘겨 같은 글을 만든다.
+  const photos = photoNote(
+    turnPhotosFrom(
+      [...(item.photos ?? [])].reverse().map((photo) => ({
+        segments: [{ kind: "speech", text: photo.line }],
+        prompt: photo.prompt,
+      })),
+    ),
+  );
   const splitter = createSegmentSplitter();
   const deltas: SegmentDelta[] = [];
   for await (const chunk of llm.reply({
@@ -172,7 +191,8 @@ export async function evalReply(input: {
     userText,
     directive: joinDirectives(
       offer === null ? null : offerDirective(offer),
-      reaction === null ? personaAnchor(persona, speechLevel) : null,
+      photos,
+      reaction === null ? personaAnchor(persona, speechLevel, speechPref) : null,
     ),
     signal,
   })) {
@@ -190,7 +210,7 @@ export async function evalReply(input: {
     try {
       judgement = await judge.judgeReply({
         persona,
-        speechLevel,
+        speechLevel: applied,
         ageBand,
         romanceLine: offeredRomanceLine(line, persona),
         spoilerNote: item.spoilerNote ?? null,
@@ -205,9 +225,10 @@ export async function evalReply(input: {
         history: item.history ?? [],
         // 사진 반응은 인물이 받은 장면 설명을 채점자에게도 준다 — 없으면 설명에 있는 것을 「지어냈다」고 본다(평가 2026-11-24).
         userText:
-          reaction?.kind === "photo" && reaction.scene
+          (reaction?.kind === "photo" && reaction.scene
             ? `${userText}\n(인물이 받은 사진 설명: ${reaction.scene})`
-            : userText,
+            : userText) +
+          (photos === null ? "" : `\n(인물에게 이번 턴 지시로 준 사진 정보:\n${photos})`),
         reply: segments,
         signal,
       });
@@ -226,10 +247,5 @@ export async function evalReply(input: {
   };
 }
 
-const speechOrder: readonly SpeechLevel[] = ["polite", "casual", "slang"];
-
-/** 말투 단계를 상한까지로 자른다. 상한이 없으면(추천 친구 · 이름만 준 케이스) 그대로. */
-export function capSpeechLevel(level: SpeechLevel, max: SpeechLevel | undefined): SpeechLevel {
-  if (max === undefined) return level;
-  return speechOrder.indexOf(level) > speechOrder.indexOf(max) ? max : level;
-}
+/** 말투 단계를 상한까지로 자른다(`companion-speech-level.ts`로 옮김 — 옛 import를 위해 다시 내보낸다). */
+export { capSpeechLevel };

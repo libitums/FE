@@ -183,8 +183,14 @@ export const catalogStoryFinalVi: CatalogStoryFinalCopy = {
   redo: "Làm lại",
   listen: "Nghe",
   nextLetter: "Chữ tiếp theo",
+  traceHint: {
+    stroke: "Nét đó nằm ngoài chữ nên đã bị xóa.",
+    cover: "Chưa đúng. Hãy đồ hết mọi phần của chữ.",
+    stay: "Chưa đúng. Giữ nét viết nằm trên chữ.",
+    missed: "Mình đi tiếp nhé. Chữ này được tính là chưa đạt.",
+  },
   letterLabel: (ordinal, total, state) =>
-    `Chữ ${ordinal} trên ${total}, ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "đang viết" : "trống"}`,
+    `Chữ ${ordinal} trên ${total}, ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}, chưa đạt` : state.kind === "writing" ? "đang viết" : "trống"}`,
   padLabel: (syllable) => `Khu vực viết. Hãy đồ theo ${syllable}`,
 };
 

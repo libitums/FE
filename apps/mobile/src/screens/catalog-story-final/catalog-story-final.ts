@@ -1,11 +1,10 @@
-// 여정맵 이야기 파이널 화면의 순수 로직입니다 — 진행(리듀서) · 대답 글 · 타일 판정 · 따라 쓰기 문턱. UI를 import하지
-// 않습니다.
+// 여정맵 이야기 파이널 화면의 순수 로직입니다 — 진행(리듀서) · 대답 글 · 타일 판정. 따라 쓰기 문턱은 `story-trace-judge`.
+// UI를 import하지 않습니다.
 
 import type { AnswerResult } from "../../lib/answer-result";
 import { isTypedAnswerAccepted, normalizeAnswerText } from "../../lib/hangul-keyboard";
-import type { HandwritingTraceOutcome } from "../../lib/handwriting-trace";
 import type { AudioCue } from "../../lib/use-audio-cue";
-import { STORY_FINAL_TRACE_THRESHOLD } from "./catalog-story-final.contract";
+import { STORY_TRACE_TRIES } from "./catalog-story-final.contract";
 import type {
   StoryFinalAction,
   StoryFinalState,
@@ -21,6 +20,8 @@ export const initialStoryFinalState: StoryFinalState = {
   picked: null,
   placed: [],
   written: [],
+  tries: 0,
+  hint: null,
   results: [],
 };
 
@@ -47,13 +48,28 @@ export function storyFinalReducer(
     case "check":
       if (state.phase !== "answering" || state.placed.length === 0) return state;
       return { ...state, phase: "checked", results: [...state.results, action.result] };
-    case "writeSyllable": {
+    case "traceSyllable": {
       if (state.phase !== "answering") return state;
-      const written = [...state.written, action.passed];
-      if (written.length < action.total) return { ...state, written };
+      const missed = action.verdict !== "pass" && state.tries + 1 >= STORY_TRACE_TRIES;
+      // 틀린 첫 시도는 같은 음절에 머물며 이유를 알립니다(QA I7-2 — 마지막에야 이유 없이 틀림이 나왔다).
+      if (action.verdict !== "pass" && !missed) {
+        return { ...state, tries: state.tries + 1, hint: action.verdict };
+      }
+      const written = [...state.written, !missed];
+      const hint = missed ? "missed" : null;
+      if (written.length < action.total) return { ...state, written, tries: 0, hint };
       const result: AnswerResult = written.every(Boolean) ? "correct" : "incorrect";
-      return { ...state, written, phase: "checked", results: [...state.results, result] };
+      return {
+        ...state,
+        written,
+        tries: 0,
+        hint: null,
+        phase: "checked",
+        results: [...state.results, result],
+      };
     }
+    case "strokeOff":
+      return state.phase === "answering" ? { ...state, hint: "stroke" } : state;
     case "nextTurn":
       if (state.phase !== "checked") return state;
       return { ...initialStoryFinalState, turnIndex: state.turnIndex + 1, results: state.results };
@@ -145,21 +161,6 @@ export function storyBlankSizes(turn: StoryFinalTilesTurn): readonly number[] {
  */
 export function storyTilesNeeded(turn: StoryFinalTilesTurn): number {
   return storyBlankSizes(turn).length;
-}
-
-/**
- * 따라 쓰기 한 음절의 통과입니다 — 덮음 · 머무름 둘 다 문턱 이상. 획이 없으면 실패이고, 모듈이 없거나 호스트가
- * 실패하면 학습자를 막지 않으려 통과로 봅니다.
- */
-export function storyTracePassed(
-  outcome: HandwritingTraceOutcome | { readonly status: "unavailable" },
-): boolean {
-  if (outcome.status === "compared") {
-    return (
-      outcome.coverage >= STORY_FINAL_TRACE_THRESHOLD && outcome.stay >= STORY_FINAL_TRACE_THRESHOLD
-    );
-  }
-  return outcome.status !== "empty-strokes";
 }
 
 /** 지금 나야 할 소리 — 정답 판정 직후에만 내 줄, 그 밖에는 상대 줄입니다. 없으면 `null`. */

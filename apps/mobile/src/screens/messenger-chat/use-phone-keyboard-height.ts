@@ -5,11 +5,13 @@
 
 import { useState } from "@lynx-js/react";
 
-import { resolveChatKeyboardHeight } from "./keyboard-height";
+import { chatPanelHeight, resolveChatKeyboardHeight } from "./keyboard-height";
 import type { KeyboardHeightStore } from "./keyboard-ports";
 
 export type PhoneKeyboardHeight = {
   readonly height: number;
+  /** 학습 키보드 · 보기 판 높이 — `height`를 화면 몫에서 자른 값입니다(`chatPanelHeight`, QA I1-8). */
+  readonly panel: number;
   /** 입력 칸이 잰 높이(pt/dp)를 받습니다. 유한한 양수만 반영합니다. */
   readonly measure: (height: number) => void;
 };
@@ -31,5 +33,5 @@ export function usePhoneKeyboardHeight(
     screenHeight,
     bottomInset,
   });
-  return { height, measure };
+  return { height, panel: chatPanelHeight({ height, screenHeight, bottomInset }), measure };
 }

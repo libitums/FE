@@ -13,6 +13,11 @@ export type MicPermissionCopy = {
   readonly deniedTitle: string;
   /** 설정에서 켜고 돌아오면 다시 확인한다는 안내입니다. */
   readonly deniedBody: string;
+  /**
+   * Android 마이크 거부 — 「Open Settings」가 앱 정보 첫 화면까지만 열어(권한 화면으로 바로 가는 공개 경로가 없음) 거기서 누를
+   * 길을 적습니다(QA F5-5). 낱말은 Android 설정 화면의 이름(Permissions · Microphone)을 그 언어로 옮긴 것입니다.
+   */
+  readonly deniedBodyAndroid: string;
   /** 음성 인식만 거부(iOS) — 마이크가 아니라 음성 인식 스위치를 켜라고 합니다(QA I4-1). */
   readonly speechDeniedTitle: string;
   readonly speechDeniedBody: string;
@@ -37,6 +42,8 @@ export const micPermissionEn: MicPermissionCopy = {
   notNow: "Not now — skip speaking",
   deniedTitle: "Microphone is off",
   deniedBody: "Turn on the microphone for Duru in Settings, then come back — we'll check again.",
+  deniedBodyAndroid:
+    "In Settings, tap Permissions → Microphone and allow it, then come back — we'll check again.",
   speechDeniedTitle: "Speech recognition is off",
   speechDeniedBody:
     "Turn on Speech Recognition for Duru in Settings, then come back — we'll check again.",
@@ -57,6 +64,8 @@ export const micPermissionEs: MicPermissionCopy = {
   notNow: "Ahora no — omitir hablar",
   deniedTitle: "El micrófono está desactivado",
   deniedBody: "Activa el micrófono para Duru en Ajustes y vuelve: lo comprobaremos de nuevo.",
+  deniedBodyAndroid:
+    "En Ajustes, toca Permisos → Micrófono y permítelo; luego vuelve: lo comprobaremos de nuevo.",
   speechDeniedTitle: "El reconocimiento de voz está desactivado",
   speechDeniedBody:
     "Activa el Reconocimiento de voz para Duru en Ajustes y vuelve: lo comprobaremos de nuevo.",
@@ -78,6 +87,8 @@ export const micPermissionId: MicPermissionCopy = {
   deniedTitle: "Mikrofon mati",
   deniedBody:
     "Aktifkan mikrofon untuk Duru di Pengaturan, lalu kembali — kami akan memeriksanya lagi.",
+  deniedBodyAndroid:
+    "Di Pengaturan, ketuk Izin → Mikrofon lalu izinkan, kemudian kembali — kami akan memeriksanya lagi.",
   speechDeniedTitle: "Pengenalan ucapan mati",
   speechDeniedBody:
     "Aktifkan Pengenalan Ucapan untuk Duru di Pengaturan, lalu kembali — kami akan memeriksanya lagi.",
@@ -98,6 +109,8 @@ export const micPermissionJa: MicPermissionCopy = {
   notNow: "あとで（話す問題をスキップ）",
   deniedTitle: "マイクがオフです",
   deniedBody: "設定でDuruのマイクをオンにしてから戻ってください。もう一度確認します。",
+  deniedBodyAndroid:
+    "設定で［権限］→［マイク］をタップして許可してから戻ってください。もう一度確認します。",
   speechDeniedTitle: "音声認識がオフです",
   speechDeniedBody: "設定でDuruの音声認識をオンにしてから戻ってください。もう一度確認します。",
   bothDeniedTitle: "マイクと音声認識がオフです",
@@ -117,6 +130,7 @@ export const micPermissionMy: MicPermissionCopy = {
   notNow: "နောက်မှ — ပြောခြင်းကို ကျော်ရန်",
   deniedTitle: "မိုက်ခရိုဖုန်း ပိတ်ထားသည်",
   deniedBody: "ဆက်တင်များတွင် Duru အတွက် မိုက်ခရိုဖုန်းကို ဖွင့်ပြီး ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
+  deniedBodyAndroid: "ဆက်တင်များတွင် ခွင့်ပြုချက်များ → မိုက်ခရိုဖုန်း ကို နှိပ်ပြီး ခွင့်ပြုကာ ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
   speechDeniedTitle: "အသံမှတ်သားခြင်း ပိတ်ထားသည်",
   speechDeniedBody: "ဆက်တင်များတွင် Duru အတွက် အသံမှတ်သားခြင်းကို ဖွင့်ပြီး ပြန်လာပါ — ထပ်မံ စစ်ဆေးပါမည်။",
   bothDeniedTitle: "မိုက်ခရိုဖုန်းနှင့် အသံမှတ်သားခြင်း ပိတ်ထားသည်",
@@ -135,6 +149,7 @@ export const micPermissionTh: MicPermissionCopy = {
   notNow: "ไว้ทีหลัง — ข้ามการพูด",
   deniedTitle: "ไมโครโฟนปิดอยู่",
   deniedBody: "เปิดไมโครโฟนให้ Duru ในการตั้งค่า แล้วกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
+  deniedBodyAndroid: "ในการตั้งค่า แตะ สิทธิ์ → ไมโครโฟน แล้วอนุญาต จากนั้นกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
   speechDeniedTitle: "การรู้จำเสียงพูดปิดอยู่",
   speechDeniedBody: "เปิดการรู้จำเสียงพูดให้ Duru ในการตั้งค่า แล้วกลับมาที่นี่ — เราจะตรวจอีกครั้ง",
   bothDeniedTitle: "ไมโครโฟนและการรู้จำเสียงพูดปิดอยู่",
@@ -153,6 +168,8 @@ export const micPermissionVi: MicPermissionCopy = {
   notNow: "Để sau — bỏ qua phần nói",
   deniedTitle: "Micrô đang tắt",
   deniedBody: "Hãy bật micrô cho Duru trong Cài đặt rồi quay lại — mình sẽ kiểm tra lại.",
+  deniedBodyAndroid:
+    "Trong Cài đặt, hãy chạm Quyền → Micrô rồi cho phép, sau đó quay lại — mình sẽ kiểm tra lại.",
   speechDeniedTitle: "Nhận dạng giọng nói đang tắt",
   speechDeniedBody:
     "Hãy bật Nhận dạng giọng nói cho Duru trong Cài đặt rồi quay lại — mình sẽ kiểm tra lại.",
@@ -173,6 +190,7 @@ export const micPermissionZhTw: MicPermissionCopy = {
   notNow: "稍後再說（略過口說）",
   deniedTitle: "麥克風已關閉",
   deniedBody: "請在設定中為 Duru 開啟麥克風，再回到這裡，我們會重新確認。",
+  deniedBodyAndroid: "請在設定中點按「權限」→「麥克風」並允許，再回到這裡，我們會重新確認。",
   speechDeniedTitle: "語音辨識已關閉",
   speechDeniedBody: "請在設定中為 Duru 開啟語音辨識，再回到這裡，我們會重新確認。",
   bothDeniedTitle: "麥克風和語音辨識已關閉",

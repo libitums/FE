@@ -12,6 +12,7 @@ import { companionSeed } from "./companion-roster";
 import { messengerChatTestIds as ids } from "./messenger-chat.contract";
 import { myMessageTestIds as mine } from "./my-message.contract";
 import { bubbleToolRowOf } from "./my-message-state";
+import { AUTO_IDEAS_TAP_GUARD_MS } from "./idea-tap-guard";
 import { shouldAutoOpenIdeas } from "./use-auto-ideas";
 import { NO_NOTES } from "./chat-source.contract";
 
@@ -113,6 +114,30 @@ describe("서버 모드 방", () => {
     reply(0, "반가워요");
     await flush();
     expect(screen.getByTestId(ids.ideasPanel).textContent).toContain("저도요");
+  });
+
+  test("SS-UI9(QA I2-7) 키보드로 보낸 뒤 판이 키보드 자리에 저절로 서면, 선 직후의 탭은 보내지 않고 잠시 뒤의 탭은 보낸다", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
+    const { turns, reply } = await openServerRoom();
+    tapId(ids.field);
+    tapKeys(...KEYS_AN);
+    tapId(ids.send);
+    await flush();
+    expect(turns).toHaveLength(1);
+    reply(0, "반가워요");
+    await flush();
+    expect(screen.getByTestId(ids.ideasPanel)).toBeTruthy();
+
+    tapId(ids.idea(0)); // 다음 글자를 치던 손가락
+    await flush();
+    expect(turns).toHaveLength(1);
+    expect(screen.getByTestId(ids.ideasPanel)).toBeTruthy();
+
+    now.mockReturnValue(10_000 + AUTO_IDEAS_TAP_GUARD_MS);
+    tapId(ids.idea(0));
+    await flush();
+    expect(turns).toHaveLength(2);
+    now.mockRestore();
   });
 
   test("SS-UI3 내 글에는 뜻(🌐) · 다시 보내기 단추가 없다(리뷰 W6)", async () => {

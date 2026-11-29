@@ -30,6 +30,7 @@ import type {
   ChatSource,
   ChatThread,
 } from "./chat-source.contract";
+import type { ChatKeyboardHeights } from "./keyboard-height";
 import { keyboardPlanFor, type KeyboardPlan } from "./keyboard-plan";
 import type { KeyboardHeightStore, KoreanKeyboardProbe } from "./keyboard-ports";
 import { originTestId } from "./chat-focus-origins";
@@ -59,7 +60,8 @@ export type ChatRoomApi = {
   readonly thread: ChatThread | null;
   readonly birthYear: ChatBirthYear;
   readonly preferences: ChatPreferences;
-  readonly keyboardHeight: number;
+  /** 휴대폰 키보드 자리 높이 · 학습 키보드와 보기 판 높이(QA I1-8)입니다. */
+  readonly keyboardHeights: ChatKeyboardHeights;
   /** 입력 칸이 잰 휴대폰 키보드 높이(pt/dp)를 받습니다(`usePhoneKeyboardHeight`). */
   readonly measureKeyboard: (height: number) => void;
   readonly dispatch: (action: ChatRoomAction) => void;
@@ -287,7 +289,7 @@ export function useChatRoom({
     thread,
     birthYear,
     preferences,
-    keyboardHeight: keyboard.height,
+    keyboardHeights: { height: keyboard.height, panel: keyboard.panel },
     measureKeyboard: keyboard.measure,
     dispatch,
     send,

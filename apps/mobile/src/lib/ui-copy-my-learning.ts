@@ -72,7 +72,8 @@ export const assessmentMy: AssessmentCopy = {
 export const lessonCompleteMy: LessonCompleteCopy = {
   rewardCoins: (count) => `ဆု၊ ဒင်္ဂါး ${count}`,
   grade: (grade) => `အဆင့် ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "ထူးချွန်" : grade),
+  gradeName: (grade) =>
+    ({ AMAZING: "ထူးချွန်", GREAT: "အရမ်းတော်", GOOD: "ကောင်းတယ်", PASSED: "အောင်ပြီ" })[grade],
   outcome: { passed: "သင်ခန်းစာ ပြီးပါပြီ", failed: "သင်ခန်းစာ မအောင်သေးပါ" },
   mistakes: (count) => (count === 0 ? "အမှား မရှိ" : `အမှား ${count} ခု`),
   skippedSuffix: (count) => (count === 0 ? "" : `၊ ${count} ခု ကျော်ခဲ့`),
@@ -89,11 +90,14 @@ export const lessonCompleteMy: LessonCompleteCopy = {
   streakLabel: (days) => `${days} ရက် ဆက်တိုက်`,
   rewardLabel: (count) => `+ ${count} ဆု`,
   tryAgain: "ထပ်စမ်းရန်",
+  passMark: (correct, required, total) =>
+    `အောင်ဖို့ ${total} ခုမှာ ${required} ခု မှန်ရပါမယ်။ သင် ${correct} ခု မှန်ခဲ့ပါတယ်။`,
   review: {
     soClose: "နီးနီးလေး ရှိပြီ!",
     fixedOf: (fixed, total) => `အမှား ${total} ခုအနက် ${fixed} ခု ပြင်ပြီးပါပြီ`,
     dotsLabel: (fixed, total) => `အမှား ${total} ခုအနက် ${fixed} ခု ပြင်ပြီး`,
-    neededMore: (count) => `နောက်ထပ် ${count} ခု မှန်ဖို့ လိုပါသေးတယ်။ ဤသင်ခန်းစာကို ပြန်လေ့လာပါ — ဒီတစ်ခါ ပိုလွယ်ပါလိမ့်မယ်။`,
+    neededMore: (correct, required, total) =>
+      `အောင်ဖို့ ${total} ခုမှာ ${required} ခု မှန်ရပါမယ်။ သင် ${correct} ခု မှန်ခဲ့ပါတယ်။ ဤသင်ခန်းစာကို ပြန်လေ့လာပါ — ဒီတစ်ခါ ပိုလွယ်ပါလိမ့်မယ်။`,
   },
 };
 

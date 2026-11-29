@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@lynx-js/react/
 import { StoryCallScreen } from "./StoryCallScreen";
 import { storyCallTestIds as ids, type StoryCallView } from "./story-call.contract";
 
-// `ui` 계층: 전화 대사의 소리 — 소리가 있는 줄은 설 때 재생하고 그 줄의 시간(소리 길이 기반)만큼 머문 뒤 넘어가며,
+// `ui` 계층: 전화 대사의 소리 — 소리가 있는 줄은 설 때 재생하고 그 줄의 시간과 소리가 둘 다 끝난 뒤 넘어가며,
 // 소리 없는 줄은 조용하고, 끊기거나 나가면 멈춥니다. 소리 모듈만 대역이고 시간 계산은 unit이 집니다.
 
 const audio = vi.hoisted(() => ({
@@ -69,10 +69,11 @@ function mount() {
   return { onExit };
 }
 
-test("SCA1. 소리 줄은 설 때 한 번 재생하고 그 줄의 시간 내내 머문 뒤 넘어간다 — 다음 줄이 소리 없으면 조용하다", () => {
+test("SCA1. 소리 줄은 설 때 한 번 재생하고 그 줄의 시간 · 소리가 다 끝난 뒤 넘어간다 — 다음 줄이 소리 없으면 조용하다", () => {
   mount();
   expect(playAudio).toHaveBeenCalledTimes(1);
   expect(playAudio.mock.calls[0]?.[0]).toBe(voiced);
+  act(() => playAudio.mock.calls[0]?.[1]());
   wait(5100);
   expect(kind()).toBe("caller");
   wait(100);

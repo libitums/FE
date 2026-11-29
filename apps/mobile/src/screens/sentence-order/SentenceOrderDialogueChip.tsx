@@ -42,6 +42,7 @@ export function SentenceOrderDialogueChip({
       className={`sentence-order-dialogue-chip sentence-order-dialogue-chip-${speaker}`}
       data-testid={`sentence-order-dialogue-chip-${index}`}
       data-speaker={speaker}
+      flatten={false}
       accessibility-element={true}
       accessibility-label={dialogueChipAccessibilityLabel(speaker, text, meaning, copy)}
       accessibility-traits={locked ? "disabled" : "button"}

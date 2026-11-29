@@ -503,3 +503,9 @@ D5 개정의 「칸 밖을 누르면 키보드만 내리고 넘기지 않음」�
 - 서버: SQL `friend-stories.integration.test.ts`(FS1 ~ FS20 · FS18d · FS18e) · `friend-stories-pool.integration.test.ts`(FSP1 · FSP2) · `companion-proactive-push`(PG1 `pushedToday` · PP9) ·
   chat-send(CSS1 ~ CSS3) · `companion-stories-handler`(SH1 ~ SH4) · send-push(SP1) · 계약 패키지(CS3e).
 - e2e: [docs/e2e/friend-stories.md](../e2e/friend-stories.md)(기기 절차). 계약 · 테스트 계획: [docs/specs/friend-stories.md](../specs/friend-stories.md).
+
+#### D3 개정 ⟨잠긴 인물⟩ — 이야기에서 아직 못 만난 인물 칸은 「New」 대신 만날 회차 ⟨2026-11-29, QA I2-5 · F1-18 — 사용자 확인 대기⟩
+
+- 문제: 안 만난 친구 칸이 잠긴 이야기 인물(`locked`)까지 「New」 · 낭독 「new friend」로 세워, 같은 사람을 채팅 새 기능 모달(ADR-0140)은 「Ep N」 · 「1 of 5 friends met」로 보였다(줄 「New」 4 ↔ 모달 1/5).
+- 고침: 잠긴 인물 칸의 둘째 줄 = 「Ep. N」(회색, 친구 찾기 `directory.locked`), 낭독 = 「<이름>'s story, Meet in Episode N」(`viewer.label` + `directory.meetIn`). 지금 추가할 수 있는 인물(일반 · 이야기를 끝낸 인물)은 「New」 그대로. 점선 고리 · 순서 · 누름은 그대로. 새 문구 없음(있는 8개 언어 문구).
+- 테스트: ui FS-UI49(`FriendStoriesRow.locked.ui.test.tsx`).

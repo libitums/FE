@@ -71,7 +71,7 @@ export const assessmentTh: AssessmentCopy = {
 export const lessonCompleteTh: LessonCompleteCopy = {
   rewardCoins: (count) => `รางวัล, ${count} เหรียญ`,
   grade: (grade) => `ระดับ ${grade}`,
-  gradeName: (grade) => (grade === "AMAZING" ? "ยอดเยี่ยม" : grade),
+  gradeName: (grade) => ({ AMAZING: "ยอดเยี่ยม", GREAT: "เก่งมาก", GOOD: "ดี", PASSED: "ผ่าน" })[grade],
   outcome: { passed: "เรียนจบบทเรียนแล้ว", failed: "ยังไม่ผ่านบทเรียน" },
   mistakes: (count) => (count === 0 ? "ไม่มีข้อผิดพลาด" : `ผิด ${count} ข้อ`),
   skippedSuffix: (count) => (count === 0 ? "" : `, ข้าม ${count} ข้อ`),
@@ -88,11 +88,14 @@ export const lessonCompleteTh: LessonCompleteCopy = {
   streakLabel: (days) => `ต่อเนื่อง ${days} วัน`,
   rewardLabel: (count) => `+ ${count} รางวัล`,
   tryAgain: "ลองอีกครั้ง",
+  passMark: (correct, required, total) =>
+    `ต้องตอบถูก ${required} จาก ${total} ข้อจึงจะผ่าน คุณตอบถูก ${correct} ข้อ`,
   review: {
     soClose: "เกือบแล้ว!",
     fixedOf: (fixed, total) => `คุณแก้ได้ ${fixed} จาก ${total} ข้อ`,
     dotsLabel: (fixed, total) => `แก้แล้ว ${fixed} จาก ${total} ข้อ`,
-    neededMore: (count) => `ต้องตอบถูกอีก ${count} ข้อ ลองเรียนบทนี้อีกครั้ง — รอบนี้จะง่ายขึ้น`,
+    neededMore: (correct, required, total) =>
+      `ต้องตอบถูก ${required} จาก ${total} ข้อจึงจะผ่าน คุณตอบถูก ${correct} ข้อ ลองเรียนบทนี้อีกครั้ง — รอบนี้จะง่ายขึ้น`,
   },
 };
 

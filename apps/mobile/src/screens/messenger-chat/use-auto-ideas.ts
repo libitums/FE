@@ -70,7 +70,7 @@ export function useAutoIdeas({
       return;
     // 방 안내가 서 있으면 판이 키보드 단계의 키보드를 가립니다 — 미뤘다가 안내가 끝나면 엽니다(ADR-0137 · 0190 개정 2026-11-28).
     if (latest.current.guiding) held.current = ideas;
-    else dispatch({ type: "open-ideas" });
+    else dispatch({ type: "open-ideas", auto: true });
   }, [ideas, dispatch]);
   // 안내가 끝나면 미룬 보기를 엽니다. 화면에서 이 훅은 `useGuideKeyboard` 뒤에 불려, 안내 끝의 키보드 접기(close-keyboard)가
   // 먼저 가고 판 열기가 뒤에 갑니다 — 바로 접히지 않습니다.
@@ -78,7 +78,7 @@ export function useAutoIdeas({
     if (guiding) return;
     const open = shouldOpenHeldIdeas({ ...latest.current, held: held.current });
     held.current = null;
-    if (open) dispatch({ type: "open-ideas" });
+    if (open) dispatch({ type: "open-ideas", auto: true });
   }, [guiding, dispatch]);
   // 안내 중(전구 단계) 사용자가 판을 직접 열었으면 이미 본 것 — 안내가 끝나도 다시 열지 않습니다.
   useEffect(() => {

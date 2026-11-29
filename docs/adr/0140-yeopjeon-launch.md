@@ -48,3 +48,8 @@
 - 서버 YL1 ~ YL6(`yeopjeon-launch.integration.test.ts`), RS4 · TV4 새 규칙으로
 - unit YL-U1 ~ U6, ui YL-UI1 ~ UI4, integration YL-I1 ~ I3
 - e2e [수동](../e2e/yeopjeon-launch.md)
+
+## 정정 (2026-11-29) — 채팅 모달 얼굴이 빈 동그라미로 서지 않게 (QA I2-5 · F1-18)
+
+- 얼굴을 맨 `<image>`(실패하면 빈 원) 대신 ui-lynx `Avatar`(그림, 없거나 못 받으면 이름 첫 글자)로 세우고 고리는 위에 얹는다. 잠긴 인물 흐림(45%)은 그대로. iOS 시뮬레이터에서 운영 버킷 그림은 맨 `<image>`로도 섰다(재현 안 됨) — 받지 못한 경우의 빈 원만 막는다.
+- 테스트: ui YL-UI5.

@@ -181,8 +181,14 @@ export const catalogStoryFinalMy: CatalogStoryFinalCopy = {
   redo: "ပြန်လုပ်ရန်",
   listen: "နားထောင်ရန်",
   nextLetter: "နောက်စာလုံး",
+  traceHint: {
+    stroke: "ထိုမျဉ်းသည် စာလုံးအပြင်ဘက် ရောက်သွားသဖြင့် ဖျက်လိုက်ပါပြီ။",
+    cover: "မမှန်သေးပါ။ စာလုံး၏ အစိတ်အပိုင်းအားလုံးကို လိုက်ရေးပါ။",
+    stay: "မမှန်သေးပါ။ မျဉ်းများကို စာလုံးပေါ်တွင်သာ ရေးပါ။",
+    missed: "ဆက်သွားကြရအောင်။ ဤစာလုံးကို လွဲသွားသည်ဟု မှတ်ပါမည်။",
+  },
   letterLabel: (ordinal, total, state) =>
-    `စာလုံး ${total} လုံးအနက် ${ordinal}၊ ${state.kind === "written" ? state.syllable : state.kind === "writing" ? "ရေးနေသည်" : "ဗလာ"}`,
+    `စာလုံး ${total} လုံးအနက် ${ordinal}၊ ${state.kind === "written" ? state.syllable : state.kind === "missed" ? `${state.syllable}၊ လွဲသွားသည်` : state.kind === "writing" ? "ရေးနေသည်" : "ဗလာ"}`,
   padLabel: (syllable) => `ရေးရန် နေရာ။ ${syllable} ကို လိုက်ရေးပါ`,
 };
 

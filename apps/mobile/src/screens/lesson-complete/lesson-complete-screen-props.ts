@@ -4,7 +4,7 @@ import type { AnswerResult } from "../../lib/answer-result";
 import type { SpecialUnitEntrySource } from "../../lib/special-unit-entry-source";
 import type { StatBumpKind, StatBumps } from "../../lib/stat-bump";
 import type { AssessmentVerdict } from "../assessment/assessment";
-import type { LessonReward } from "./lesson-complete";
+import type { LessonPassMark, LessonReward } from "./lesson-complete";
 import type { LessonCompleteNext } from "./LessonCompleteNextActions";
 import type { LessonCompleteTicketChip } from "./LessonCompleteStats";
 
@@ -73,4 +73,9 @@ export type LessonCompleteScreenProps = {
    * 반영한 결과입니다.
    */
   readonly review?: LessonReviewSummary;
+  /**
+   * 통과 기준의 세 수입니다(QA F1-15 · F4-3). 미통과에서 「To pass, you need 2 of 2 right. You got 1.」 한 줄로 섭니다 — 다시 풀고
+   * 왔으면 그 줄 끝에 다시 하자는 말이 붙습니다. 넘기지 않으면 줄이 서지 않습니다.
+   */
+  readonly passMark?: LessonPassMark;
 };

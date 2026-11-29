@@ -57,3 +57,8 @@
 ## 적용 기록
 
 - ⟨2026-11-09⟩ **문자 막간(D5)의 메신저 부품이 공용 `components/chat/`로 옮겨졌다** — [ADR-0113](0113-messenger-chat-ui.md) D2. `StoryMessengerScreen`은 머리 · 상대/내 줄(사진 9:16 포함) · 입력 중 점 · 로그 · 답장 보기를 공용 부품으로 그린다. 클래스 18개는 선언 그대로 `story-messenger-*` → `chat-*`로 이름만 바뀌었고, DOM 순서 · 크기 · 색 · 낭독 · test-id(`storyMessengerTestIds`) · 진행(`storyChatProgressOf`) · 문구(`StoryMessengerCopy`)는 같다 — **모양 불변**. 기존 `StoryMessengerScreen` ui 테스트는 고치지 않고 통과하고, `StoryMessengerScreen.shared.ui.test.tsx`가 공용 부품 사용을 지킨다. 보기 낭독은 `chatReplyOptionLabel`로 바뀌어 영어가 비면 끝 「, 」가 사라졌다. 기기 전후 비교는 [메신저 e2e](../e2e/messenger-chat-ui.md) MC-E13(미실행).
+- ⟨2026-11-29⟩ **D6 개정 — 전화 막간의 진행과 통화 단추(QA I6-1 · I6-2, 브랜치 `fix/qa3-phone-tracing-tutorial`, 사용자 확인 전 — 전후 비교판 d-1).** u02 전화(7줄)가 줄마다 2~3초에 넘어가 19초에 끝나고 멈춤 · 앞 줄이 없었으며, 음소거 · 스피커 · 끊기는 장식이라 눌러도 반응이 없었다.
+  - 줄 시간 = 글 읽는 시간(1.6초 + 한국어 0.09초/자 + 번역 0.03초/자, 2.8 ~ 7초)과 소리 길이 + 0.9초 중 긴 쪽(전: 소리가 있으면 소리 길이 + 0.9초, 최소 2.4초). 그리고 그 줄의 소리가 실제로 끝나야(`onFinished`) 넘어간다 — 소리가 늦게 시작해도 말이 잘리지 않는다. 진행은 순수 리듀서 `story-call-player.ts`가 진다.
+  - 대사 면을 누르면 바로 다음 줄(마지막 줄이면 끊김) — 낭독 이름은 「화자: 대사 … Next line」.
+  - 통화 단추는 실제 단추 넷이다: Previous(앞 줄, 소리를 처음부터) · Pause/Resume(줄 · 시계 · 소리를 세우고, 이어 가면 그 줄을 처음부터) · Mute/Unmute(대사 소리 끄기 — 끄면 소리를 기다리지 않음, 다시 켜면 지금 줄을 처음부터) · End(남은 줄 없이 끊김 화면 → Finish story). 스피커는 뺐다(앱에서 바꿀 출력이 없다). 켜진 상태는 흰 면 · 어두운 아이콘.
+  - 새 문구 다섯(8개 언어) Previous · Pause · Resume · Unmute · Next line, 지운 문구 Speaker.
