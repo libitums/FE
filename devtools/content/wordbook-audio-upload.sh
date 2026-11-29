@@ -18,6 +18,8 @@ BASE="https://${REF}.supabase.co/storage/v1/object"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LIST="${LIST:-$HERE/../../docs/content/wordbook-audio-upload-2026-11-28.txt}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/wordbook-audio.XXXXXX")"
+# DRY_RUN은 받은 파일 · 합친 정보 파일을 살펴보라고 남깁니다. 그 밖에는 끝날 때(오류 포함) 지웁니다.
+[ "${DRY_RUN:-0}" = 1 ] || trap 'rm -rf "$WORK"' EXIT
 
 case "$BUCKET" in
   content | content-*) ;;
@@ -30,7 +32,7 @@ SERVICE_KEY="$(supabase projects api-keys --project-ref "$REF" -o json \
 [ -n "$SERVICE_KEY" ] || { echo "service_role 키를 못 받았습니다" >&2; exit 1; }
 auth() { printf 'header = "Authorization: Bearer %s"\nheader = "apikey: %s"\n' "$SERVICE_KEY" "$SERVICE_KEY"; }
 
-grep -v '^#' "$LIST" | sed '/^$/d' > "$WORK/ids.txt"
+sed -e '/^#/d' -e '/^$/d' "$LIST" > "$WORK/ids.txt"
 COUNT="$(wc -l < "$WORK/ids.txt" | tr -d ' ')"
 echo "목록 ${COUNT}개 → ${BUCKET}/audio/level-3/"
 
