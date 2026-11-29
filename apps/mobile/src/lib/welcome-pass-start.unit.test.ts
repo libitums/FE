@@ -1,94 +1,109 @@
 import { expect, test } from "vitest";
 
 import {
+  LEGACY_WELCOME_PASS_MS,
   WELCOME_PASS_MS,
-  WELCOME_SHOWN_CAP_MS,
+  WELCOME_START_CAP_MS,
+  welcomeNoticeDue,
   welcomePassOf,
-  welcomePassOnShown,
-  welcomePassStartFrom,
+  welcomeStartDue,
+  welcomeWindowOf,
+  type WelcomePassBasis,
 } from "./welcome-pass";
 
-// `unit` 계층(WS-U1 ~ U6, ADR-0186 개정 4 — 사용자 결정 A 2026-11-27): 첫날 무제한의 시작은 가입 보상 창이 처음 선 시각이다.
-// 창이 계정 생성 뒤 48시간 안에 섰을 때만이고, 그보다 늦었거나 이 기기에 창을 본 기록이 없으면(재설치 · 기기 변경) 계정 생성 시각이다.
-// 창이 아직 앞에 있으면(튜토리얼 중 · 창 대기) 시작하지 않는다.
+// `unit` 계층(WH-U1 ~ U8, ADR-0186 개정 5 — 사용자 결정 2026-11-29): 첫날 무제한은 튜토리얼(u00)을 끝낸 순간부터 1시간이다.
+// 계정 생성 뒤 48시간 안에 처음 「회원 · 튜토리얼 끝냄」이 된 때를 이 기기에 적고 그때부터 1시간. 옛 앱이 적은 가입 보상 창 기록
+// (`shown-at`, 24시간)이 있으면 그 끝까지 그대로 두고 새로 주지 않는다(이행 규칙 — 「이미 받은 사람은 24시간 끝날 때까지」).
 
 const HOUR = 3_600_000;
 const created = 1_000 * HOUR;
+const basis = (patch: Partial<WelcomePassBasis> = {}): WelcomePassBasis => ({
+  accountCreatedAt: created,
+  legacyShownAtMs: null,
+  startedAtMs: null,
+  ...patch,
+});
 
-test("WS-U1 창이 생성 뒤 48시간 안에 섰으면 시작은 창이 선 시각 — 끝은 그 뒤 24시간", () => {
-  const shownAtMs = created + 2 * HOUR; // 튜토리얼 두 시간
-  expect(welcomePassStartFrom({ accountCreatedAt: created, shownAtMs, windowAhead: false })).toBe(
-    shownAtMs,
+test("WH-U1 길이는 1시간, 옛 창 기록의 길이는 24시간, 시작 상한은 생성 뒤 48시간", () => {
+  expect(WELCOME_PASS_MS).toBe(HOUR);
+  expect(LEGACY_WELCOME_PASS_MS).toBe(24 * HOUR);
+  expect(WELCOME_START_CAP_MS).toBe(48 * HOUR);
+});
+
+test("WH-U2 새 시작 기록이 있으면 그때부터 1시간 — 튜토리얼을 생성 두 시간 뒤에 끝내도", () => {
+  const start = created + 2 * HOUR;
+  const window = welcomeWindowOf(basis({ startedAtMs: start }));
+  expect(window).toEqual({ startedAtMs: start, endsAtMs: start + HOUR });
+  expect(welcomePassOf(window, start + 59 * 60_000, "none")).toEqual({
+    kind: "timed",
+    startedAtMs: start,
+    endsAtMs: start + HOUR,
+  });
+  expect(welcomePassOf(window, start + HOUR, "none")).toBeUndefined();
+});
+
+test("WH-U3 이행 — 옛 창 기록(24시간)이 있으면 옛 끝을 그대로 둔다, 새 기록보다 앞선다", () => {
+  const shown = created + 3 * HOUR;
+  const legacy = { startedAtMs: shown, endsAtMs: shown + 24 * HOUR };
+  expect(welcomeWindowOf(basis({ legacyShownAtMs: shown }))).toEqual(legacy);
+  expect(welcomeWindowOf(basis({ legacyShownAtMs: shown, startedAtMs: shown + HOUR }))).toEqual(
+    legacy,
   );
-  expect(welcomePassOf(shownAtMs, shownAtMs, "none")).toEqual({
-    kind: "timed",
-    startedAtMs: shownAtMs,
-    endsAtMs: shownAtMs + WELCOME_PASS_MS,
+  // 업데이트 뒤 열 시간이 지나도 옛 끝까지 무제한.
+  expect(welcomePassOf(legacy, shown + 10 * HOUR, "none")).toEqual({ kind: "timed", ...legacy });
+});
+
+test("WH-U4 이행 — 옛 창 기록이 있으면 튜토리얼을 끝냈어도 새로 시작하지 않는다(옛 창이 이미 끝났어도)", () => {
+  const shown = created + 3 * HOUR;
+  const legacy = basis({ legacyShownAtMs: shown });
+  expect(welcomeStartDue(legacy, true, shown + 30 * HOUR)).toBe(false);
+  expect(welcomePassOf(welcomeWindowOf(legacy), shown + 30 * HOUR, "none")).toBeUndefined();
+  // 옛 앱이 생성 48시간 뒤에 적은 기록은 옛 규칙대로 계정 생성 기준(이미 끝남).
+  const late = created + 50 * HOUR;
+  expect(welcomeWindowOf(basis({ legacyShownAtMs: late }))).toEqual({
+    startedAtMs: created,
+    endsAtMs: created + 24 * HOUR,
   });
-  // 경계 — 꼭 48시간이면 창 기준, 생성 순간이어도 창 기준.
-  const edge = created + WELCOME_SHOWN_CAP_MS;
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: created, shownAtMs: edge, windowAhead: false }),
-  ).toBe(edge);
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: created, shownAtMs: created, windowAhead: false }),
-  ).toBe(created);
-  expect(WELCOME_SHOWN_CAP_MS).toBe(48 * HOUR);
 });
 
-test("WS-U2 남용 상한 — 창이 생성 뒤 48시간이 지나 섰으면 계정 생성 기준(이미 끝남)", () => {
-  const late = created + WELCOME_SHOWN_CAP_MS + 1;
-  const start = welcomePassStartFrom({
-    accountCreatedAt: created,
-    shownAtMs: late,
-    windowAhead: false,
-  });
-  expect(start).toBe(created);
-  expect(welcomePassOf(start, late, "none")).toBeUndefined();
-});
-
-test("WS-U3 창 기록이 생성 시각보다 앞이면(시계를 되돌림) 믿지 않고 계정 생성 기준", () => {
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: created, shownAtMs: created - 1, windowAhead: false }),
-  ).toBe(created);
-});
-
-test("WS-U4 저장값 없음 — 창이 앞에 없으면(재설치 · 기기 변경 · 창이 안 서는 계정) 계정 생성 기준", () => {
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: created, shownAtMs: null, windowAhead: false }),
-  ).toBe(created);
-});
-
-test("WS-U5 창이 아직 앞에 있으면 시작하지 않는다 · 비회원(생성 시각 모름)은 언제나 없음", () => {
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: created, shownAtMs: null, windowAhead: true }),
-  ).toBeNull();
-  // 창 기록이 이미 있으면 앞에 있다는 판정보다 기록이 이긴다.
-  const shownAtMs = created + HOUR;
-  expect(welcomePassStartFrom({ accountCreatedAt: created, shownAtMs, windowAhead: true })).toBe(
-    shownAtMs,
+test("WH-U5 시작 — 회원 · 튜토리얼 끝냄 · 생성 뒤 48시간 안 · 기록 없음일 때만 지금 적는다", () => {
+  expect(welcomeStartDue(basis(), true, created + 2 * HOUR)).toBe(true);
+  expect(welcomeStartDue(basis(), true, created)).toBe(true);
+  expect(welcomeStartDue(basis(), true, created + WELCOME_START_CAP_MS)).toBe(true);
+  // 튜토리얼 중 · 상한 지남 · 시계가 생성보다 앞 · 비회원 · 이미 적힘이면 적지 않는다.
+  expect(welcomeStartDue(basis(), false, created + HOUR)).toBe(false);
+  expect(welcomeStartDue(basis(), true, created + WELCOME_START_CAP_MS + 1)).toBe(false);
+  expect(welcomeStartDue(basis(), true, created - 1)).toBe(false);
+  expect(welcomeStartDue(basis({ accountCreatedAt: null }), true, created)).toBe(false);
+  expect(welcomeStartDue(basis({ startedAtMs: created + HOUR }), true, created + 2 * HOUR)).toBe(
+    false,
   );
-  expect(
-    welcomePassStartFrom({ accountCreatedAt: null, shownAtMs, windowAhead: false }),
-  ).toBeNull();
 });
 
-test("WS-U6 창이 지금 선다면의 이용권(무제한 줄) — 48시간 안이면 지금부터 24시간, 늦었거나 구독 중 · 모름이면 없음", () => {
-  const now = created + 2 * HOUR;
-  expect(welcomePassOnShown(created, null, now, "none")).toEqual({
-    kind: "timed",
-    startedAtMs: now,
-    endsAtMs: now + WELCOME_PASS_MS,
-  });
-  expect(welcomePassOnShown(created, null, now, "active")).toBeUndefined();
-  expect(welcomePassOnShown(created, null, now, "unknown")).toBeUndefined();
-  expect(welcomePassOnShown(null, null, now, "none")).toBeUndefined();
-  expect(welcomePassOnShown(created, null, created + 49 * HOUR, "none")).toBeUndefined();
-  // 이미 적힌 기록이 있으면 그 기록이 시작이다(창이 다시 서도 늘지 않음).
-  const earlier = created + HOUR;
-  expect(welcomePassOnShown(created, earlier, now, "none")).toEqual({
-    kind: "timed",
-    startedAtMs: earlier,
-    endsAtMs: earlier + WELCOME_PASS_MS,
-  });
+test("WH-U6 기록이 없거나(튜토리얼 전 · 늦은 계정) 믿을 수 없으면 이용권 없음 — 계정 생성 기준으로 돌아가지 않는다", () => {
+  expect(welcomeWindowOf(basis())).toBeNull();
+  expect(welcomeWindowOf(basis({ accountCreatedAt: null, startedAtMs: created }))).toBeNull();
+  // 생성보다 앞(시계 되돌림) · 상한 뒤에 적힌 새 기록은 믿지 않는다.
+  expect(welcomeWindowOf(basis({ startedAtMs: created - 1 }))).toBeNull();
+  expect(welcomeWindowOf(basis({ startedAtMs: created + WELCOME_START_CAP_MS + 1 }))).toBeNull();
+});
+
+test("WH-U7 시작 안내는 새 규칙으로 시작했고 · 아직 안 봤고 · 지금 이용권이 그려질 때만", () => {
+  const start = created + 2 * HOUR;
+  const pass = { kind: "timed", startedAtMs: start, endsAtMs: start + HOUR } as const;
+  expect(welcomeNoticeDue(basis({ startedAtMs: start }), false, pass)).toBe(true);
+  expect(welcomeNoticeDue(basis({ startedAtMs: start }), true, pass)).toBe(false);
+  // 끝났거나 구독 중 · 모름(이용권 undefined)이면 안내도 없다.
+  expect(welcomeNoticeDue(basis({ startedAtMs: start }), false, undefined)).toBe(false);
+  // 옛 창 기록으로 이어지는 사람은 이미 옛 창에서 알았다.
+  const both = basis({ legacyShownAtMs: start, startedAtMs: start });
+  expect(welcomeNoticeDue(both, false, pass)).toBe(false);
+  expect(welcomeNoticeDue(basis(), false, pass)).toBe(false);
+});
+
+test("WH-U8 구독 중이거나 구독 상태를 모르면 칩 · 모달의 이용권은 없다(개정 2 그대로)", () => {
+  const window = { startedAtMs: created, endsAtMs: created + HOUR };
+  expect(welcomePassOf(window, created + 1, "active")).toBeUndefined();
+  expect(welcomePassOf(window, created + 1, "unknown")).toBeUndefined();
+  expect(welcomePassOf(null, created + 1, "none")).toBeUndefined();
 });

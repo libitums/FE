@@ -45,6 +45,9 @@ export type TicketsCopy = {
     /** 보상 이용권(ADR-0175)의 남은 시간 · 「N of M hours」. */
     readonly hoursLeft: (hours: number) => string;
     readonly hourProgress: (left: number, total: number) => string;
+    /** 한 시간 이하 이용권(첫날 무제한 1시간 — ADR-0186 개정 5)의 남은 분 · 「N of M minutes」. */
+    readonly minutesLeft: (minutes: number) => string;
+    readonly minuteProgress: (left: number, total: number) => string;
     readonly activeMessage: string;
     readonly endingMessage: string;
     readonly manage: string;

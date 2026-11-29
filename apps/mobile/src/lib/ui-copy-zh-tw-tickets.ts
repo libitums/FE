@@ -21,6 +21,8 @@ export const ticketsZhTw: TicketsCopy = {
     dayProgress: (left, total) => `剩下${String(left)}天，共${String(total)}天`,
     hoursLeft: (hours) => `剩下${String(hours)}小時`,
     hourProgress: (left, total) => `剩下${String(left)}小時，共${String(total)}小時`,
+    minutesLeft: (minutes) => `剩下${String(minutes)}分鐘`,
+    minuteProgress: (left, total) => `剩下${String(left)}分鐘，共${String(total)}分鐘`,
     activeMessage: "不需要票券就能開始任何課程。",
     endingMessage: "之後，課程將再次使用票券。\n你的學習進度會全部保留。",
     manage: "管理訂閱",

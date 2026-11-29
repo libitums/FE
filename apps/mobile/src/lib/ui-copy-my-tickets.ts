@@ -36,6 +36,8 @@ export const ticketsMy: TicketsCopy = {
     dayProgress: (left, total) => `${String(left)}/${String(total)} ရက်`,
     hoursLeft: (hours) => `${String(hours)} နာရီ ကျန်`,
     hourProgress: (left, total) => `${String(left)}/${String(total)} နာရီ`,
+    minutesLeft: (minutes) => `${String(minutes)} မိနစ် ကျန်`,
+    minuteProgress: (left, total) => `${String(left)}/${String(total)} မိနစ်`,
     activeMessage: "မည်သည့်သင်ခန်းစာကိုမဆို လက်မှတ်မပါဘဲ စတင်ပါ။",
     endingMessage: "ထို့နောက် သင်ခန်းစာများတွင် လက်မှတ် ပြန်သုံးပါမည်။\nတိုးတက်မှု အားလုံးကို ဆက်ထိန်းထားပါမည်။",
     manage: "စာရင်းသွင်းမှု စီမံရန်",

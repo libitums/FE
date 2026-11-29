@@ -126,11 +126,4 @@ describe("언어별 끝 시각 문장", () => {
     expect(until(today)).toBe("今天上午9:05前，所有課程都免費。");
     expect(until(midnight)).toBe("明天上午12:30前，所有課程都免費。");
   });
-
-  test("WG-U16 엽전 줄 설명은 여덟 언어 모두 있고 bodyNew보다 짧다", () => {
-    for (const copy of Object.values(signupRewardCopy)) {
-      expect(copy.coinsLine.length).toBeGreaterThan(0);
-      expect(copy.coinsLine.length).toBeLessThan(copy.bodyNew.length);
-    }
-  });
 });
