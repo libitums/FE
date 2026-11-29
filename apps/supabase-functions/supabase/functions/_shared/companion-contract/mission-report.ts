@@ -11,6 +11,7 @@ import {
   missionIdSchema,
   missionLabelSchema,
   missionOutcomeSchema,
+  missionSceneArtSchema,
 } from "./mission.ts";
 import { feedbackKindSchema } from "./sse-events.ts";
 
@@ -150,7 +151,7 @@ export const missionPriceSchema = z.object({
   balance: z.nullable(nonNegativeInt),
 });
 
-/** 미리보기 한 칸(PRD §4.1). 장면 그림은 에피소드 id로 앱이 고른다. */
+/** 미리보기 한 칸(PRD §4.1). 표지 그림은 에피소드 id로 앱이 고른다. 대화 화면의 장면 그림은 `sceneArt`(정의 그대로, 없으면 null · 옛 서버는 칸 없음). */
 export const missionListItemSchema = z.object({
   id: missionIdSchema,
   episodeId: missionIdSchema,
@@ -165,6 +166,7 @@ export const missionListItemSchema = z.object({
   /** 그 에피소드를 끝냈는가(진행 스냅숏의 `catalogProgress`). */
   unlocked: z.boolean(),
   best: z.nullable(z.object({ totalScore, outcome: missionOutcomeSchema, createdAt: z.string() })),
+  sceneArt: z.optional(z.nullable(missionSceneArtSchema)),
 });
 
 /** `companion_list_missions()`의 반환. 미션 스위치가 꺼져 있으면 `missions`가 비어 있다. */

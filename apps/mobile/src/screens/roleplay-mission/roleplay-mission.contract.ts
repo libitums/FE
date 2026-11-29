@@ -223,7 +223,7 @@ export type MissionCard = {
   /** 「Episode n.」의 n. 카탈로그에 없으면 `null`. */
   readonly ordinal: number | null;
   /**
-   * 대화 화면(안 A)의 장면 그림 — 상대가 정면에 선 에피소드 컷과 크롭(`missionSceneArtOf`, 앱 쪽 표). 없으면(`undefined` · `null`)
+   * 대화 화면(안 A)의 장면 그림 — 상대가 정면에 선 에피소드 컷과 크롭(`missionSceneArtOf`: 목록의 서버 `sceneArt` → 앱 표). 없으면(`undefined` · `null`)
    * 표지 그림(`imageUrl`)을 가운데 맞춤으로 깝니다.
    */
   readonly scene?: MissionSceneArt | null;

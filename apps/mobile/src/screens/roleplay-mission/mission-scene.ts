@@ -61,8 +61,9 @@ export function sceneReplayLineOf(theirs: readonly TheirLine[]): TheirLine | nul
 }
 
 /**
- * 미션 id → 에피소드 장면 컷(상대가 계산대 너머 정면에 선 그림). 캐릭터 단독 그림이 없어 서버를 바꾸지 않고 앱이 정합니다 —
- * 1화 pre-5(「계산대 위에 생수 한 병. 건너편에 점원이 서 있다.」) · 6화 pre-5-v2(「도윤이 고개를 들다 눈이 마주친다.」).
+ * 앱 표(옛 서버 · 서버 값이 없을 때) — 미션 id → 에피소드 장면 컷(상대가 계산대 너머 정면에 선 그림). 1화 pre-5(「계산대 위에 생수
+ * 한 병. 건너편에 점원이 서 있다.」) · 6화 pre-5-v2(「도윤이 고개를 들다 눈이 마주친다.」). 2026-11-30부터 미션 파일의 `sceneArt`가
+ * 같은 값을 서버에서 내려 줍니다(ADR-0193 개정) — 표는 칸을 모르는 옛 서버를 위한 대체입니다.
  * 경로는 에피소드 JSON의 `image_url` 그대로이고 콘텐츠 그림 포트가 원격 주소로 풉니다.
  */
 const SCENE_ART: Readonly<
@@ -72,14 +73,38 @@ const SCENE_ART: Readonly<
   "u06-cafe": { path: "content/images/u06-cafe/pre-5-v2.webp", zoom: 1.1, shiftY: 0 },
 };
 
+/** 계약 `MISSION_SCENE_ART_PATH`와 같은 글자(값을 가져오면 zod가 번들에 들어가 옮겨 둡니다 — 단위 테스트가 같은지 봅니다). */
+export const SCENE_ART_PATH =
+  /^content\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:webp|png|jpe?g)$/;
+
+const within = (value: unknown, min: number, max: number): value is number =>
+  typeof value === "number" && value >= min && value <= max;
+
+/** 서버의 `sceneArt`(목록 칸, 모양을 믿지 않음) — 허용 경로 · 범위 안이면 그 값, 아니면 null(무시). */
+function serverSceneArtOf(
+  raw: unknown,
+): { readonly path: string; readonly zoom: number; readonly shiftY: number } | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { path, zoom, shiftY } = raw as Record<string, unknown>;
+  if (typeof path !== "string" || path.length > 200 || !SCENE_ART_PATH.test(path)) return null;
+  return within(zoom, 1, 2) && within(shiftY, 0, 1) ? { path, zoom, shiftY } : null;
+}
+
+/**
+ * 대화 화면의 장면 그림 — 서버 값(`sceneArt`) → 앱 표 → null(화면이 표지로 대체) 순서. 서버 값이 허용 밖이거나 주소로 풀리지
+ * 않으면 앱 표로 내려갑니다.
+ */
 export function missionSceneArtOf(
   missionId: string,
   imageUrlOf: (path: string) => string | null,
+  server?: unknown,
 ): MissionSceneArt | null {
-  const entry = SCENE_ART[missionId];
-  if (entry === undefined) return null;
-  const imageUrl = imageUrlOf(entry.path);
-  return imageUrl === null ? null : { imageUrl, zoom: entry.zoom, shiftY: entry.shiftY };
+  for (const entry of [serverSceneArtOf(server), SCENE_ART[missionId] ?? null]) {
+    if (entry === null) continue;
+    const imageUrl = imageUrlOf(entry.path);
+    if (imageUrl !== null) return { imageUrl, zoom: entry.zoom, shiftY: entry.shiftY };
+  }
+  return null;
 }
 
 /** 표에 없는 미션은 미리보기 표지 그림(에피소드 첫 그림)을 가운데 맞춤으로 깝니다. 표지도 없으면 짙은 바탕. */

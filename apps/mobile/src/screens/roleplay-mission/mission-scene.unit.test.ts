@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { MISSION_SCENE_ART_PATH } from "@libitums/companion-contract";
 
 import {
   coverSceneArtOf,
@@ -9,6 +10,7 @@ import {
   nextGoalOf,
   sceneLinesOf,
   sceneReplayLineOf,
+  SCENE_ART_PATH,
 } from "./mission-scene";
 import type { MissionGoalState, MissionLine } from "./roleplay-mission.contract";
 
@@ -111,4 +113,39 @@ test("MS-U7 표지 대체 — 표에 없으면 미리보기 표지 그림을 가
     shiftY: 0.5,
   });
   expect(coverSceneArtOf(null)).toBeNull();
+});
+
+test("MS-U8 서버 장면 그림이 먼저 — 서버 값(허용 경로 · 범위 안) → 앱 표 → null 순서", () => {
+  const imageUrlOf = (path: string) => `https://cdn/${path.replace(/^content\//, "")}`;
+  const server = { path: "content/images/u06-cafe/pre-7.webp", zoom: 1.4, shiftY: 0.3 };
+  expect(missionSceneArtOf("u06-cafe", imageUrlOf, server)).toEqual({
+    imageUrl: "https://cdn/images/u06-cafe/pre-7.webp",
+    zoom: 1.4,
+    shiftY: 0.3,
+  });
+  // 표에 없는 새 미션도 서버 값이면 그 그림.
+  expect(missionSceneArtOf("u09-new", imageUrlOf, server)?.imageUrl).toBe(
+    "https://cdn/images/u06-cafe/pre-7.webp",
+  );
+  // 서버 값이 없거나(옛 서버 · null) 허용 밖이면 무시하고 앱 표.
+  const table = "https://cdn/images/u06-cafe/pre-5-v2.webp";
+  for (const bad of [
+    undefined,
+    null,
+    { ...server, path: "https://evil.example/x.webp" },
+    { ...server, path: "content/images/../x.webp" },
+    { ...server, path: "content/audio/u06-cafe/a.mp3" },
+    { ...server, zoom: 3 },
+    { ...server, zoom: Number.NaN },
+    { ...server, shiftY: -1 },
+    { path: server.path },
+    "content/images/u06-cafe/pre-7.webp",
+  ])
+    expect(missionSceneArtOf("u06-cafe", imageUrlOf, bad)?.imageUrl).toBe(table);
+  expect(missionSceneArtOf("u09-new", imageUrlOf, null)).toBeNull();
+  // 서버 경로를 주소로 못 풀면 앱 표로.
+  const onlyTable = (path: string) => (path.endsWith("pre-7.webp") ? null : imageUrlOf(path));
+  expect(missionSceneArtOf("u06-cafe", onlyTable, server)?.imageUrl).toBe(table);
+  // 허용 경로는 계약과 같은 글자다.
+  expect(SCENE_ART_PATH.source).toBe(MISSION_SCENE_ART_PATH.source);
 });

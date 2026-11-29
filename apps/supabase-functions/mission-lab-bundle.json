@@ -1,9 +1,9 @@
 {
   "bundleVersion": 1,
-  "generatedAt": "2026-11-29T15:36:15.369Z",
+  "generatedAt": "2026-11-29T18:00:30.605Z",
   "source": {
     "repo": "libitums/FE",
-    "commit": "a4cb07d7ee450a07cfe956f9fafffa0c9f00612d"
+    "commit": "working-tree"
   },
   "defaults": {
     "turnModel": "claude-haiku-5-5",
@@ -1078,7 +1078,7 @@
     {
       "id": "u01-water",
       "episodeId": "u01-water",
-      "version": 4,
+      "version": 5,
       "title": {
         "en": "Pay at the convenience store",
         "ko": "편의점에서 계산하기"
@@ -1161,7 +1161,7 @@
     {
       "id": "u06-cafe",
       "episodeId": "u06-cafe",
-      "version": 4,
+      "version": 5,
       "title": {
         "en": "Order a coffee",
         "ko": "커피 주문하기"
