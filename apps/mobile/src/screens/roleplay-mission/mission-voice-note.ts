@@ -27,3 +27,15 @@ export function missionVoiceNote(
       return copy.extra.voice[voice.notice];
   }
 }
+
+/** 받아 적은 글 확인 상자의 머리 글 — 확인을 부탁하는 글이 있고 녹음 · 받아 적기가 끝났을 때만. */
+export function missionHeardCheck(
+  heard: string | null,
+  voice: MissionVoiceState,
+  copy: RoleplayMissionCopy,
+): string | null {
+  if (heard === null || voice.check === null || voice.rec !== "idle") return null;
+  return voice.check === "notKorean"
+    ? copy.extra.voice.heardNotKorean
+    : copy.extra.voice.heardCheck;
+}

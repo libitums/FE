@@ -95,22 +95,6 @@
   background-color: rgba(26, 28, 32, 0.56);
 }
 
-/* 남은 턴 알약은 「6 turns · Mission success」처럼 길어지면 줄어들고 말줄임 — 오른쪽 대화 기록 단추를 밀어내지 않습니다. */
-.mission-hud-turns {
-  flex-shrink: 1;
-  min-width: 0;
-}
-
-.mission-hud-turns-text {
-  flex-shrink: 1;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
-
-.mission-hud-pill-success {
-  background-color: var(--libitum-color-brand-primary);
-}
-
 .mission-hud-pill-icon {
   width: 14px;
   height: 14px;

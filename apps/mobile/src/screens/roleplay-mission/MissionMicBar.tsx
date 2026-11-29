@@ -13,6 +13,7 @@ import type { MissionMicMode } from "./mission-mic";
 import { missionTestIds as ids } from "./mission-test-ids";
 
 import "./roleplay-mission-scene.css";
+import "./roleplay-mission-turn.css";
 
 type SideButtonProps = {
   readonly testId: string;
@@ -52,8 +53,15 @@ function SideButton({ testId, icon, label, spoken, enabled, badge, onTap }: Side
 }
 
 export type MissionMicBarProps = {
-  /** 내 차례이고 남은 턴이 있을 때. 아니면 마이크 · Type이 잠깁니다(녹음 중 멈춤은 됩니다). */
+  /** 내 차례이고 남은 턴이 있고 상대가 말하지 않을 때. 아니면 마이크 · Type이 잠깁니다(녹음 중 멈춤은 됩니다). */
   readonly enabled: boolean;
+  /** 상대 차례(말하는 중 · 생각하는 중) — 마이크가 회색 면으로 잠깁니다(차례 띠, 사용자 결정 2026-11-30). */
+  readonly locked: boolean;
+  /** 내 차례 — 마이크 고리가 진해지고 빛납니다. 줄인 동작이면 번지는 고리는 서지 않습니다. */
+  readonly glow: boolean;
+  readonly reducedMotion: boolean;
+  /** 마이크 낭독 뒤에 붙는 남은 턴(「10 turns left」 · 「last turn」). 없으면 `null`. */
+  readonly turnsSpoken: string | null;
   readonly micMode: MissionMicMode;
   readonly transcribing: boolean;
   readonly micUsable: boolean;
@@ -77,6 +85,7 @@ export type MissionMicBarProps = {
  */
 export function MissionMicBar(props: MissionMicBarProps): ReactNode {
   const { enabled, micMode, transcribing, micUsable, hintsLeft, canHint, note, heard } = props;
+  const { locked, glow, turnsSpoken } = props;
   const copy = useMissionCopy();
   const ui = useUiCopy();
   const recording = micMode === "stop";
@@ -87,7 +96,17 @@ export function MissionMicBar(props: MissionMicBarProps): ReactNode {
       ? ui.roleplayStory.stop
       : micMode === "tryAgain"
         ? ui.speaking.tryAgain
-        : ui.roleplayStory.speak;
+        : turnsSpoken === null
+          ? ui.roleplayStory.speak
+          : `${ui.roleplayStory.speak}, ${turnsSpoken}`;
+  const micLook = recording
+    ? " mission-bar-mic-listening"
+    : locked
+      ? " mission-bar-mic-locked"
+      : glow && micEnabled
+        ? " mission-bar-mic-glow"
+        : "";
+  const glowing = !recording && !locked && glow && micEnabled;
   const micLabel =
     micMode === "stop"
       ? copy.scene.tapToStop
@@ -128,8 +147,10 @@ export function MissionMicBar(props: MissionMicBarProps): ReactNode {
           />
           <view className="mission-bar-slot mission-bar-slot-main">
             <view
-              className={`mission-bar-mic${recording ? " mission-bar-mic-listening" : ""}${micEnabled ? "" : " mission-bar-disabled"}`}
+              className={`mission-bar-mic${micLook}${micEnabled || locked ? "" : " mission-bar-disabled"}`}
               data-testid={ids.mic}
+              data-enabled={micEnabled ? "true" : "false"}
+              data-glow={glowing ? "true" : "false"}
               data-listening={recording ? "true" : "false"}
               data-transcribing={transcribing ? "true" : "false"}
               data-mode={micMode}
@@ -138,6 +159,9 @@ export function MissionMicBar(props: MissionMicBarProps): ReactNode {
               accessibility-label={micSpoken}
               bindtap={micEnabled ? props.onMic : undefined}
             >
+              {glowing && !props.reducedMotion ? (
+                <view className="mission-bar-mic-pulse" data-testid={ids.micPulse} />
+              ) : null}
               <view className="mission-bar-mic-core">
                 <svg
                   className="mission-bar-mic-icon"

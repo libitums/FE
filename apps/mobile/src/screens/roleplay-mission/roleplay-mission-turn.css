@@ -1,0 +1,209 @@
+/* 차례 띠 · 마이크 빛 · 말하는 쪽 자막 테(시안 C, 사용자 결정 2026-11-30). 마지막 턴의 경고 색은 토큰
+   `feedback-warning`(시안 #FFB020 대신 토큰). 반투명 면 · 테는 알파가 붙은 색 토큰이 없어 rgba로 적습니다. 움직임(물결 · 마이크
+   빛 고리)은 투명도만 바꾸고 길이 · 가속은 토큰이며, 줄인 동작에서는 그 요소가 서지 않습니다(MissionTurnBand · MissionMicBar).
+   마이크 빛 고리는 세 번 돌고 멈춥니다(WCAG 2.2.2 — 5초 안). */
+
+.mission-turn-band {
+  flex-shrink: 0;
+  height: 40px;
+  margin: 0 var(--libitum-layout-screen-padding-x);
+  padding: 0 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-md);
+  border-width: 1.5px;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(26, 28, 32, 0.78);
+}
+
+.mission-turn-band-last {
+  border-color: var(--libitum-color-feedback-warning);
+}
+
+.mission-turn-status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-8);
+  overflow: hidden;
+}
+
+.mission-turn-text {
+  flex-shrink: 1;
+  color: var(--libitum-color-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+
+.mission-turn-text-quiet {
+  color: var(--libitum-color-gray-500);
+}
+
+/* 내 차례 — 주황 점 + 옅은 고리(바깥 면이 고리, Lynx는 테 밑에도 바탕을 칠함). */
+.mission-turn-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--libitum-radius-full);
+  border-width: 3px;
+  border-style: solid;
+  border-color: rgba(244, 107, 24, 0.35);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-turn-dots {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 3px;
+}
+
+.mission-turn-dot-small {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-white);
+  opacity: 0.9;
+}
+
+.mission-turn-dot-mid {
+  opacity: 0.6;
+}
+
+.mission-turn-dot-faint {
+  opacity: 0.3;
+}
+
+.mission-turn-wave {
+  flex-shrink: 0;
+  height: 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+.mission-turn-wave-bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background-color: var(--libitum-color-brand-primary);
+  opacity: 0.4;
+  animation: mission-turn-wave var(--libitum-motion-duration-d7) var(--libitum-motion-easing-easing)
+    infinite alternate;
+}
+
+.mission-turn-wave-bar-2 {
+  animation-delay: var(--libitum-motion-duration-d2);
+}
+
+.mission-turn-wave-bar-3 {
+  animation-delay: var(--libitum-motion-duration-d4);
+}
+
+.mission-turn-wave-bar-4 {
+  animation-delay: var(--libitum-motion-duration-d6);
+}
+
+@keyframes mission-turn-wave {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mission-turn-count {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-6);
+}
+
+.mission-turn-count-text {
+  color: var(--libitum-color-gray-600);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+}
+
+.mission-turn-band-last .mission-turn-count-text {
+  color: var(--libitum-color-feedback-warning);
+}
+
+.mission-turn-cells {
+  display: flex;
+  flex-direction: row;
+  gap: 3px;
+  margin-left: var(--libitum-spacing-4);
+}
+
+.mission-turn-cell {
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.mission-turn-cell-filled {
+  background-color: var(--libitum-color-white);
+}
+
+.mission-turn-band-last .mission-turn-cell-filled {
+  background-color: var(--libitum-color-feedback-warning);
+}
+
+/* 말하는 쪽(상대가 말하는/생각하는 중) 자막 상자 — 주황 테 2 + 옅은 빛. 테는 그림자로 그려 자리가 밀리지 않습니다. */
+.mission-subtitle-speaking {
+  box-shadow:
+    0 0 0 2px var(--libitum-color-brand-primary),
+    0 0 24px rgba(244, 107, 24, 0.45);
+}
+
+/* 마이크 — 내 차례 빛(바깥 고리 진하게 + 빛), 잠김(회색 면 · 옅은 고리). */
+.mission-bar-mic-glow {
+  position: relative;
+  background-color: rgba(244, 107, 24, 0.4);
+  box-shadow: 0 0 28px rgba(244, 107, 24, 0.55);
+}
+
+.mission-bar-mic-locked {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.mission-bar-mic-locked .mission-bar-mic-core {
+  background-color: var(--libitum-color-gray-800);
+}
+
+.mission-bar-mic-pulse {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  border-radius: var(--libitum-radius-full);
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--libitum-color-brand-primary);
+  opacity: 0;
+  animation: mission-bar-mic-pulse var(--libitum-motion-duration-d9)
+    var(--libitum-motion-easing-exit) 3;
+}
+
+@keyframes mission-bar-mic-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
+}

@@ -4,7 +4,6 @@ import arrowDown03 from "@libitums/icons/lynx/arrow-down-03";
 import arrowLeft03 from "@libitums/icons/lynx/arrow-left-03";
 import message from "@libitums/icons/lynx/message";
 import tick from "@libitums/icons/lynx/tick";
-import time from "@libitums/icons/lynx/time";
 import { color } from "@libitums/design-tokens";
 import { RoundButton } from "@libitums/ui-lynx/round-button";
 
@@ -17,10 +16,7 @@ import "./roleplay-mission-scene.css";
 
 export type MissionHudProps = {
   readonly goals: readonly MissionGoalState[];
-  readonly turnsLeft: number;
-  /** 필수 목표를 다 이뤘다 — 턴 알약이 주황 「n turns · Mission success」. */
-  readonly success: boolean;
-  /** 판이 닫혔으면 턴 알약 대신 서는 끝 글(「Out of turns」 · 「Mission complete!」). */
+  /** 판이 닫혔으면 끝 글(「Out of turns」 · 「Mission complete!」) — Next 줄을 비웁니다. */
   readonly endedLabel: string | null;
   /** 대화 기록 줄 수 — 기록 단추의 낭독. */
   readonly logLines: number;
@@ -51,14 +47,13 @@ function GoalDot({ goal }: { readonly goal: MissionGoalState }) {
 }
 
 /**
- * 대화 화면의 작은 HUD입니다(안 A) — 그만두기 · 목표 점(필수 ● | 선택 ○, 이루면 주황 체크) + 「n/필수 수」 · 남은 턴 알약 · (성공 뒤)
+ * 대화 화면의 작은 HUD입니다(안 A) — 그만두기 · 목표 점(필수 ● | 선택 ○, 이루면 주황 체크) + 「n/필수 수」 · (성공 뒤)
  * 끝내기 · 대화 기록 단추, 그 아래 「Next · 다음 목표 · Required」 한 줄. 목표 글 목록 · 제목 · 자동 재생 토글은 걷었습니다 —
  * 목표 글 전체는 점을 누르면 여는 목표 체크리스트 시트와 Next 줄이, 자동 재생은 대화 기록 시트 머리가 맡습니다.
+ * 남은 턴 알약은 걷었습니다(2026-11-30) — 남은 턴은 단추 줄 위 차례 띠(`MissionTurnBand`)가 맡습니다.
  */
 export function MissionHud({
   goals,
-  turnsLeft,
-  success,
   endedLabel,
   logLines,
   onFinish,
@@ -73,14 +68,6 @@ export function MissionHud({
   const next = endedLabel === null && !hideNext ? nextGoalOf(goals) : null;
   const required = goals.filter((goal) => goal.required);
   const optional = goals.filter((goal) => !goal.required);
-  // 성공 확정이면 알약이 주황 면 — 글은 남은 턴만 두고(「· Mission success」까지 쓰면 390 폭에서 대화 기록 단추를 밀어냄),
-  // 성공 표시는 낭독 이름에 붙입니다.
-  const turns = endedLabel ?? copy.turnLimit(turnsLeft);
-  const turnsSpoken =
-    endedLabel ??
-    (success
-      ? `${copy.turnsLeft(turnsLeft)}, ${copy.extra.success.mark}`
-      : copy.turnsLeft(turnsLeft));
   return (
     <view className="mission-hud">
       <view className="mission-hud-row">
@@ -117,18 +104,6 @@ export function MissionHud({
             current-color={color.white}
           />
         </view>
-        <view
-          className={`mission-hud-pill mission-hud-turns${success && endedLabel === null ? " mission-hud-pill-success" : ""}`}
-          data-testid={ids.turnsLeft}
-          data-success={success ? "true" : "false"}
-          accessibility-element={true}
-          accessibility-label={turnsSpoken}
-        >
-          <svg className="mission-hud-pill-icon" content={time} current-color={color.white} />
-          <text className="mission-hud-pill-text mission-hud-turns-text" text-maxline="1">
-            {turns}
-          </text>
-        </view>
         <view className="mission-hud-gap" />
         <view className="mission-hud-round" data-testid={ids.logButton}>
           <RoundButton
@@ -141,7 +116,7 @@ export function MissionHud({
         </view>
       </view>
       {next === null && onFinish === null ? null : (
-        // 둘째 줄 — 다음 목표, 오른쪽 끝에 성공 뒤 끝내기 알약(윗줄은 턴 알약 · 기록 단추로 폭이 다 찹니다).
+        // 둘째 줄 — 다음 목표, 오른쪽 끝에 성공 뒤 끝내기 알약(윗줄은 목표 알약 · 기록 단추 자리).
         <view className="mission-hud-next-row">
           {next === null ? null : (
             <text className="mission-hud-next" data-testid={ids.nextGoal} text-maxline="2">
