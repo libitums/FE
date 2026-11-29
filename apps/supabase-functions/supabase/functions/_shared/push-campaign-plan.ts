@@ -84,10 +84,13 @@ export function planCampaign(input: {
       continue;
     }
     // 문구 — 매일 단계의 마지막 날 저녁은 「멈춘다」 알림, 나머지는 자리의 문구를 날마다 돌려 씁니다.
+    // 복귀는 날짜가 아니라 몇 번째 복귀인지(`winbackDays` 안 순번)로 돌립니다 — 간격이 4 · 7 · 9 · 15 · 15일이라
+    // 날짜로 고르면 연달아 같은 문구가 갔습니다(개정 ⟨2026-11-29 문구⟩). 사람 해시를 더해 각 문구가 여러 순번에 고르게 퍼집니다.
     const last = daily && slot === "evening" && idleDays === config.dailyDays - 1;
-    const pool = daily ? config.copy[stage][slot] : config.copy[stage].winback;
-    const index =
-      pool.length === 0 ? 0 : (dayIndex + hash32(`copy:${learner.userId}`)) % pool.length;
+    const stageCopy = config.copy[segment] ?? config.copy[stage];
+    const pool = stageCopy === undefined ? [] : daily ? stageCopy[slot] : stageCopy.winback;
+    const turn = daily ? dayIndex : config.winbackDays.indexOf(idleDays);
+    const index = pool.length === 0 ? 0 : (turn + hash32(`copy:${learner.userId}`)) % pool.length;
     const copy: Copy | undefined = last ? config.lastCopy : pool[index];
     const wanted = copyLanguageFor(learner.country);
     const lang = copy?.[wanted]?.title && copy?.[wanted]?.body ? wanted : "en";
