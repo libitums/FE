@@ -38,7 +38,7 @@ export function missionScriptFormLabel(language: string): string {
   return missionCopyFor(language).script;
 }
 
-export { MissionCardDecor, RoleplayFormIcon } from "./MissionCardDecor";
+export { MissionCardDecor, MissionFormRow } from "./MissionCardDecor";
 
 /** 카드 낭독 이름 끝에 붙는 배지 글(「Report ready」). */
 export function missionItemBadgeSpoken(state: MissionReportBadgeState, language: string): string {

@@ -46,3 +46,22 @@ export function RoleplayFormIcon({ kind }: { readonly kind: "mission" | "script"
     />
   );
 }
+
+/**
+ * 카드 둘째 줄 앞 아이콘 줄(안 L1). 줄 틀을 이 파일에 두어 스위치가 꺼진 release에서 줄 클래스까지 통째로 빠지게 합니다 —
+ * 목록 카드에 틀을 두면 컴파일된 요소 틀에 클래스 이름이 남습니다(ADR-0193).
+ */
+export function MissionFormRow({
+  kind,
+  children,
+}: {
+  readonly kind: "mission" | "script";
+  readonly children: ReactNode;
+}): ReactNode {
+  return (
+    <view className="mission-card-form-row">
+      <RoleplayFormIcon kind={kind} />
+      {children}
+    </view>
+  );
+}
