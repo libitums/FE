@@ -93,8 +93,17 @@ describe("미션 파일", () => {
 
   test.each(files)("MF6. %s의 장면 그림은 그 에피소드 콘텐츠의 image_url 가운데 하나다", (name) => {
     const mission = parseMission(read(`${missionsDir}${name}`));
-    const episode = readFileSync(`${episodesDir}${mission.episodeId}.json`, "utf8");
+    const imageUrls = new Set<unknown>();
+    const collect = (node: unknown): void => {
+      if (Array.isArray(node)) node.forEach(collect);
+      else if (typeof node === "object" && node !== null)
+        for (const [key, value] of Object.entries(node)) {
+          if (key === "image_url") imageUrls.add(value);
+          collect(value);
+        }
+    };
+    collect(read(`${episodesDir}${mission.episodeId}.json`));
     const path = mission.sceneArt?.path;
-    expect(path === undefined || episode.includes(`"image_url": "${path}"`), path).toBe(true);
+    expect(path === undefined || imageUrls.has(path), path).toBe(true);
   });
 });

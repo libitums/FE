@@ -140,6 +140,7 @@ test("MS-U8 서버 장면 그림이 먼저 — 서버 값(허용 경로 · 범�
     { ...server, shiftY: -1 },
     { path: server.path },
     "content/images/u06-cafe/pre-7.webp",
+    [server.path, 1.1, 0],
   ])
     expect(missionSceneArtOf("u06-cafe", imageUrlOf, bad)?.imageUrl).toBe(table);
   expect(missionSceneArtOf("u09-new", imageUrlOf, null)).toBeNull();

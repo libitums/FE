@@ -84,7 +84,7 @@ const within = (value: unknown, min: number, max: number): value is number =>
 function serverSceneArtOf(
   raw: unknown,
 ): { readonly path: string; readonly zoom: number; readonly shiftY: number } | null {
-  if (typeof raw !== "object" || raw === null) return null;
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
   const { path, zoom, shiftY } = raw as Record<string, unknown>;
   if (typeof path !== "string" || path.length > 200 || !SCENE_ART_PATH.test(path)) return null;
   return within(zoom, 1, 2) && within(shiftY, 0, 1) ? { path, zoom, shiftY } : null;
