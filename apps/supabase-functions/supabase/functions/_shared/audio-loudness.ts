@@ -103,7 +103,7 @@ export function kWeighting(sampleRate: number): readonly [Biquad, Biquad] {
   return [shelf, pass];
 }
 
-function filter(input: Float32Array, [b0, b1, b2, a1, a2]: Biquad): Float64Array {
+function filter(input: Float32Array | Float64Array, [b0, b1, b2, a1, a2]: Biquad): Float64Array {
   const out = new Float64Array(input.length);
   let x1 = 0;
   let x2 = 0;
@@ -128,7 +128,7 @@ const blockLufs = (meanSquare: number) =>
 export function integratedLoudness(samples: Float32Array, sampleRate: number): number {
   if (samples.length === 0 || !(sampleRate > 0)) return -Infinity;
   const [shelf, pass] = kWeighting(sampleRate);
-  const weighted = filter(Float32Array.from(filter(samples, shelf)), pass);
+  const weighted = filter(filter(samples, shelf), pass);
   // 누적 제곱합으로 블록 평균을 O(1)에.
   const cumulative = new Float64Array(weighted.length + 1);
   for (let i = 0; i < weighted.length; i++) {
