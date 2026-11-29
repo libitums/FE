@@ -122,7 +122,8 @@ test("UL3. 정답 · 오답으로 풀고 결과를 보면 판정 배열과 건�
     screen.getByTestId(`ui-lynx-option-selector-item-choice-${second.answerIndex === 0 ? 1 : 0}`),
     {},
   );
-  fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
+  // 틀리면 넘김 층 없이 아래 Continue를 기다립니다(D1-C).
+  fireEvent.tap(screen.getByTestId("learning-shell-action"), {});
 
   expect(onFinish).toHaveBeenCalledTimes(0);
   fireEvent.tap(screen.getByTestId("learning-shell-action"), {});

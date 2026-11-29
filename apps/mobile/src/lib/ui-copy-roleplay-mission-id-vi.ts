@@ -3,6 +3,7 @@
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
 import { roleplayMissionEn, type RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
 import { missionExtraId, missionExtraVi } from "./ui-copy-roleplay-mission-extra-more";
+import { missionSceneId, missionSceneVi } from "./ui-copy-roleplay-mission-scene";
 
 export const roleplayMissionId: RoleplayMissionCopy = {
   ...roleplayMissionEn,
@@ -75,6 +76,7 @@ export const roleplayMissionId: RoleplayMissionCopy = {
     retryGrading: "Coba lagi",
   },
   extra: missionExtraId,
+  scene: missionSceneId,
 };
 
 export const roleplayMissionVi: RoleplayMissionCopy = {
@@ -148,4 +150,5 @@ export const roleplayMissionVi: RoleplayMissionCopy = {
     retryGrading: "Thử lại",
   },
   extra: missionExtraVi,
+  scene: missionSceneVi,
 };

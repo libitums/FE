@@ -7,6 +7,7 @@ import {
   missionFormLabel,
   missionItemBadgeSpoken,
   missionItemSubtitle,
+  missionScriptFormLabel,
 } from "../roleplay-mission/roleplay-mission-list-entry";
 import type {
   PremiumRoleplayItem,
@@ -27,8 +28,14 @@ export function roleplayFormLabel(form: RoleplayUnitForm, copy: UiCopy): string 
 
 /** 카드 둘째 줄입니다 — 형태 낱말에 대사 수(미션은 목표 수 · 최고 기록)를 덧붙입니다. */
 export function roleplayItemSubtitle(item: RoleplayItem, copy: UiCopy): string {
-  if (item.form === "story")
-    return `${roleplayFormLabel(item.form, copy)} · ${copy.roleplayStory.lineCount(item.lineCount)}`;
+  if (item.form === "story") {
+    // 미션이 켜졌을 때만 「Script」(안 L1) — 꺼진 release에서는 이 삼항이 통째로 빠져 지금 문구 그대로입니다.
+    const form =
+      __ROLEPLAY_MISSION_IN_BUNDLE__ && item.script === true
+        ? missionScriptFormLabel(copy.learnerProfile.language)
+        : roleplayFormLabel(item.form, copy);
+    return `${form} · ${copy.roleplayStory.lineCount(item.lineCount)}`;
+  }
   return __ROLEPLAY_MISSION_IN_BUNDLE__
     ? missionItemSubtitle(item, copy.learnerProfile.language)
     : "";
@@ -45,7 +52,12 @@ export function roleplayItemAccessibilityLabel(
     __ROLEPLAY_MISSION_IN_BUNDLE__ && item.form === "mission" && item.reportBadge !== null
       ? `, ${missionItemBadgeSpoken(item.reportBadge, copy.learnerProfile.language)}`
       : "";
-  const name = `${item.title}, ${roleplayItemSubtitle(item, copy)}${badge}`;
+  // 미션 카드의 형태 낱말은 배지가 보이므로 줄에 없고, 낭독에는 앞에 붙입니다.
+  const form =
+    __ROLEPLAY_MISSION_IN_BUNDLE__ && item.form === "mission"
+      ? `${roleplayFormLabel(item.form, copy)} · `
+      : "";
+  const name = `${item.title}, ${form}${roleplayItemSubtitle(item, copy)}${badge}`;
   return locked ? copy.common.locked(name) : name;
 }
 

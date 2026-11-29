@@ -14,17 +14,33 @@ export function missionFormLabel(language: string): string {
   return missionCopyFor(language).form;
 }
 
-/** 미션 카드 둘째 줄 — 형태 · 목표 수 · 최고 기록(없으면 생략). */
+/**
+ * 미션 카드 둘째 줄(안 L1) — 목표 수 · 최고 기록, 기록이 없으면 이번 판의 값(오늘 무료 / 엽전 정액). 형태 낱말은 왼쪽 위
+ * 「MISSION」 배지가 맡으므로 줄에 두지 않습니다(낭독에는 `missionItemSpoken`이 붙입니다).
+ */
 export function missionItemSubtitle(
-  item: { readonly goalCount: number; readonly bestScore: number | null },
+  item: {
+    readonly goalCount: number;
+    readonly bestScore: number | null;
+    readonly price?: { readonly cost: number; readonly free: boolean };
+  },
   language: string,
 ): string {
   const copy = missionCopyFor(language);
-  const goals = `${copy.form} · ${copy.goalCount(item.goalCount)}`;
-  return item.bestScore === null ? goals : `${goals} · ${copy.best(item.bestScore)}`;
+  const goals = copy.goalCount(item.goalCount);
+  if (item.bestScore !== null) return `${goals} · ${copy.best(item.bestScore)}`;
+  if (item.price === undefined) return goals;
+  return `${goals} · ${item.price.free ? copy.freeToday : copy.cost(item.price.cost)}`;
 }
 
-/** 카드 낭독 이름 끝에 붙는 배지 글(「Report ready」 · 「Scoring…」). */
+/** 대본형 카드의 형태 낱말(「Script」) — 미션 스위치가 켜졌을 때만(안 L1). */
+export function missionScriptFormLabel(language: string): string {
+  return missionCopyFor(language).script;
+}
+
+export { MissionCardDecor, RoleplayFormIcon } from "./MissionCardDecor";
+
+/** 카드 낭독 이름 끝에 붙는 배지 글(「Report ready」). */
 export function missionItemBadgeSpoken(state: MissionReportBadgeState, language: string): string {
   return missionReportBadgeText(state, missionCopyFor(language));
 }

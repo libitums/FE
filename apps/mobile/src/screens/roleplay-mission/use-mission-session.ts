@@ -5,6 +5,7 @@
 import { useEffect, useReducer, useRef } from "@lynx-js/react";
 
 import {
+  canAbandonMission,
   canAskHint,
   canFinishMission,
   canSendMission,
@@ -40,6 +41,11 @@ export type MissionSessionControl = {
 
 export function useMissionSession(source: MissionSource, missionId: string): MissionSessionControl {
   const [state, dispatch] = useReducer(missionSessionReducer, missionId, initialMissionSession);
+  // 제어 함수가 읽는 최신 상태입니다 — 같은 렌더의 함수가 다시 그리기 전에 두 번 불려도(연타 · 받아 적기 중 글 전송) 두 번째가
+  // 첫째가 바꾼 상태를 보고 막히게, 리듀서에 넣는 동작을 여기에도 같은 리듀서로 바로 접습니다(리듀서는 순수합니다).
+  // 렌더마다 그린 상태로도 맞춥니다 — 렌더의 상태는 그때까지 넣은 동작을 모두 접은 값입니다.
+  const live = useRef(state);
+  live.current = state;
   const mounted = useRef(true);
   const cancelTurn = useRef<(() => void) | null>(null);
   useEffect(() => {
@@ -49,12 +55,18 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
       cancelTurn.current?.();
     };
   }, []);
+  const apply = (action: Parameters<typeof dispatch>[0]) => {
+    live.current = missionSessionReducer(live.current, action);
+    dispatch(action);
+  };
   const safe = (action: Parameters<typeof dispatch>[0]) => {
-    if (mounted.current) dispatch(action);
+    if (mounted.current) apply(action);
   };
 
   const grade = (conversationId: string) => {
-    dispatch({ type: "grading-requested" });
+    const before = live.current;
+    apply({ type: "grading-requested" });
+    if (live.current === before) return;
     source.finish(conversationId, false).then(
       (value) => safe({ type: "finished", value }),
       () => safe({ type: "finish-failed" }),
@@ -80,8 +92,8 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
     state,
     start: () => {
       "background only";
-      if (state.phase !== "preview") return;
-      dispatch({ type: "start-requested" });
+      if (live.current.phase !== "preview") return;
+      apply({ type: "start-requested" });
       source.start(missionId).then(
         (result) =>
           safe(
@@ -94,9 +106,10 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
     },
     send: (text, inputMode, retryOf) => {
       "background only";
-      const conversationId = state.conversationId;
-      if (!canSendMission(state) || conversationId === null || text.trim() === "") return;
-      dispatch({ type: "send", text, inputMode, ...(retryOf === undefined ? {} : { retryOf }) });
+      const now = live.current;
+      const conversationId = now.conversationId;
+      if (!canSendMission(now) || conversationId === null || text.trim() === "") return;
+      apply({ type: "send", text, inputMode, ...(retryOf === undefined ? {} : { retryOf }) });
       cancelTurn.current = source.sendTurn(
         { conversationId, text: text.trim(), inputMode },
         {
@@ -110,9 +123,10 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
     },
     hint: () => {
       "background only";
-      const conversationId = state.conversationId;
-      if (!canAskHint(state) || conversationId === null) return;
-      dispatch({ type: "hint-requested" });
+      const now = live.current;
+      const conversationId = now.conversationId;
+      if (!canAskHint(now) || conversationId === null) return;
+      apply({ type: "hint-requested" });
       source.hint(conversationId).then(
         (result) =>
           safe(
@@ -123,17 +137,17 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
         () => safe({ type: "hint-unavailable" }),
       );
     },
-    dismissHint: () => dispatch({ type: "hint-dismissed" }),
-    keepGoing: () => dispatch({ type: "continue" }),
+    dismissHint: () => apply({ type: "hint-dismissed" }),
+    keepGoing: () => apply({ type: "continue" }),
     finish: () => {
       "background only";
-      if (!canFinishMission(state)) return;
-      dispatch({ type: "finish-requested" });
+      if (!canFinishMission(live.current)) return;
+      apply({ type: "finish-requested" });
     },
     openPending: (conversationId) => {
       "background only";
-      if (state.phase !== "preview") return;
-      dispatch({ type: "pending-opened", conversationId });
+      if (live.current.phase !== "preview") return;
+      apply({ type: "pending-opened", conversationId });
       source.finish(conversationId, false).then(
         (value) => safe({ type: "finished", value }),
         () => safe({ type: "finish-failed" }),
@@ -141,21 +155,24 @@ export function useMissionSession(source: MissionSource, missionId: string): Mis
     },
     retryGrading: () => {
       "background only";
-      if (state.phase === "grading-failed" && state.conversationId !== null)
-        grade(state.conversationId);
+      const now = live.current;
+      if (now.phase === "grading-failed" && now.conversationId !== null) grade(now.conversationId);
     },
     quit: () => {
       "background only";
+      const now = live.current;
+      // 끝난 판 · 채점 중 · 채점 실패 · 리포트는 이미 닫혀 채점을 기다립니다 — 그만둠을 보내지 않습니다(#705 리뷰).
+      if (!canAbandonMission(now)) return;
       cancelTurn.current?.();
       cancelTurn.current = null;
-      if (state.requiredDone && state.endReason === null && state.conversationId !== null) {
-        dispatch({ type: "finish-requested" });
+      if (now.requiredDone && now.endReason === null && now.conversationId !== null) {
+        apply({ type: "finish-requested" });
         return;
       }
-      if (state.conversationId !== null)
-        void source.finish(state.conversationId, true).catch(() => undefined);
-      dispatch({ type: "abandoned" });
+      if (now.conversationId !== null)
+        void source.finish(now.conversationId, true).catch(() => undefined);
+      apply({ type: "abandoned" });
     },
-    reset: () => dispatch({ type: "reset" }),
+    reset: () => apply({ type: "reset" }),
   };
 }

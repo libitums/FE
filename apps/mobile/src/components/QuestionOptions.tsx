@@ -2,6 +2,8 @@ import type { ReactNode } from "@lynx-js/react";
 
 import { OptionSelector } from "@libitums/ui-lynx/option-selector";
 
+import { useLearningInputGate } from "../screens/learning/learning-input-gate";
+
 import {
   questionOptionIndexOf,
   questionOptionSelectorPropsOf,
@@ -31,10 +33,12 @@ function ignoreChange(): void {}
  */
 export function QuestionOptions({ testId, onSelect, ...input }: QuestionOptionsProps): ReactNode {
   const open = input.state.kind === "open";
+  // 새 문항이 아직 서지 않았으면(셸의 자물쇠) 탭을 판정으로 잇지 않습니다(QA I8-1).
+  const gate = useLearningInputGate();
 
   function handleCommit(id: string): void {
     "background only";
-    if (!open) return;
+    if (!open || !gate.open()) return;
     const index = questionOptionIndexOf(id);
     if (index !== null) onSelect(index);
   }

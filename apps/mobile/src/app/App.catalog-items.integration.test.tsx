@@ -289,7 +289,13 @@ const tapSentenceCheck = (): void => {
   if (screen.queryByTestId("sentence-order-check") !== null) tapButtonIn("sentence-order-check");
   else action();
 };
-const advance = (): void => tapId("learning-shell-advance");
+// 맞히면 저절로 넘김 층, 틀리면 정답을 보이며 아래 Continue를 기다립니다(D1-C).
+const advance = (): void =>
+  tapId(
+    screen.queryByTestId("learning-shell-advance") === null
+      ? "learning-shell-action"
+      : "learning-shell-advance",
+  );
 
 function pressBack(token: string): void {
   act(() => {
@@ -431,7 +437,7 @@ function solveActivity(activity: CatalogActivity, right: boolean, last: boolean)
         tapId(
           `ui-lynx-option-selector-item-choice-${right ? question.answerIndex : question.answerIndex === 0 ? 1 : 0}`,
         );
-        tapId("learning-shell-advance");
+        advance();
       }
       break;
   }

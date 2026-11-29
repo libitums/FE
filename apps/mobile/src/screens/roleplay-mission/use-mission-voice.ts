@@ -5,6 +5,9 @@
 
 import { useEffect, useLynxGlobalEventListener, useReducer, useRef } from "@lynx-js/react";
 
+import { getSpeechStatus } from "../../lib/speech-recognition";
+import type { SpeechStatus } from "../../lib/speech-recognition";
+import { missionRecorderDenied } from "./mission-mic";
 import {
   initialMissionVoice,
   MISSION_MIN_RECORD_SECONDS,
@@ -41,12 +44,13 @@ export type MissionVoiceControl = {
 };
 
 /**
- * @param onDenied 녹음 시작이 권한 거부로 막혔을 때 — 화면이 거부 시트(ADR-0206 D2)를 띄웁니다.
+ * @param onDenied 녹음 시작이 권한 거부로 막혔을 때 — 화면이 거부 시트(ADR-0206 D2)를 띄웁니다. 시트가 거부한 권한(마이크 · 음성
+ *   인식 · 둘 다, #709)을 가르도록 호스트 권한 상태를 함께 넘깁니다.
  */
 export function useMissionVoice(
   ports: MissionVoicePorts,
   conversationId: string | null,
-  onDenied?: () => void,
+  onDenied?: (status: SpeechStatus) => void,
 ): MissionVoiceControl {
   const [state, dispatch] = useReducer(missionVoiceReducer, initialMissionVoice);
   const mounted = useRef(true);
@@ -71,6 +75,14 @@ export function useMissionVoice(
 
   const safe = (action: MissionVoiceAction) => {
     if (mounted.current) dispatch(action);
+  };
+
+  // 장치가 권한 거부를 알렸으면 호스트 권한을 읽어 시트에 넘깁니다 — 조회가 안 되는 호스트면 마이크 거부만입니다.
+  const reportDenied = () => {
+    const report = (status: SpeechStatus | null) => {
+      if (mounted.current) live.current.onDenied?.(missionRecorderDenied(status));
+    };
+    if (getSpeechStatus((status) => report(status)) === "unavailable") report(null);
   };
 
   // 앱이 뒤로 가면 녹음을 버리고 재생을 멈춥니다 — 돌아와서 다시 누르면 됩니다(대본형 롤플레이와 같은 규칙).
@@ -192,7 +204,7 @@ export function useMissionVoice(
               type: "record-failed",
               notice: result === "denied" ? "micDenied" : "unavailable",
             });
-            if (result === "denied") live.current.onDenied?.();
+            if (result === "denied") reportDenied();
           },
           () => {
             if (attempt.current !== mine) return;

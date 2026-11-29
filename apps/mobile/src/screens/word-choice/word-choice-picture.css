@@ -29,6 +29,12 @@
   aspect-ratio: 4 / 3;
 }
 
+/* 큰 글자(배율 1.5 이상)에서는 보기 수와 무관하게 16:9로 낮춥니다 — 커진 지시문 · 보기 사이에서 그림이 첫 화면을 다 차지해
+   보기 첫 줄이 밀렸습니다(QA I5-2). 그림은 가운데 기준으로 위아래가 잘립니다(`aspectFill`). */
+.word-choice-picture-frame-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
 /* 그림을 감싸는 무대 카드입니다 — 그림이 카드의 큰 모서리(xl) 안쪽까지 차도록 미디어 모서리를 카드와 맞춥니다. */
 .word-choice-stage-card {
   align-self: stretch;

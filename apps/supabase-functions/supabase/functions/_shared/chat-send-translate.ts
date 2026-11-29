@@ -16,12 +16,24 @@ import type {
 } from "./chat-send.contract.ts";
 import type { Sink } from "./chat-send-http.ts";
 import { segmentsToPlain } from "./companion-segments.ts";
+import {
+  hidesLine,
+  speakerGender,
+  type TranslationProblem,
+  translationProblems,
+} from "./companion-translation-check.ts";
 
 export const defaultTranslationTimeoutMs = 6_000;
 
 /** `ok` — 조각마다 한 줄(`retried`면 두 번째 시도에서). 그 밖은 저장 meta · 로그에 남기는 이유입니다. */
 export type TranslationOutcome =
-  | { readonly status: "ok"; readonly lines: readonly string[]; readonly retried?: true }
+  | {
+      readonly status: "ok";
+      readonly lines: readonly string[];
+      readonly retried?: true;
+      /** 문자 체계가 섞여 번역을 숨긴(빈 줄로 둔) 줄 수(QA2). */
+      readonly hidden?: number;
+    }
   | { readonly status: "off" | "skipped_ko" | "timeout" | "failed" | "mismatch" };
 
 /** 번역 맥락으로 넣는 바로 앞 대화 수(20261123 — 대명사 · 말투 맞추기용, 번역하지 않음). */
@@ -79,6 +91,7 @@ export function startTranslation(
   const deadline = Date.now() + timeoutMs;
   const segments = input.segments.map(({ kind, text }) => ({ kind, text }));
   const persona = input.persona ?? null;
+  const gender = speakerGender(persona);
   const attempt = (ms: number): Promise<TranslationOutcome> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     return Promise.race([
@@ -94,6 +107,7 @@ export function startTranslation(
             : {
                 glossary: {
                   characterName: persona.name,
+                  ...(gender === null ? {} : { characterGender: gender }),
                   ...(persona.glossary === undefined ? {} : { terms: persona.glossary }),
                 },
               }),
@@ -108,13 +122,44 @@ export function startTranslation(
       }),
     ]).finally(() => clearTimeout(timer));
   };
+  // 줄마다의 문제(QA2 — 다른 문자 체계 · 한글 붙임 · 태국어 성별 어미). 실패 · 개수 틀림처럼 문제 줄이 있어도 한 번 다시 시도한다.
+  const problemsOf = (outcome: TranslationOutcome) =>
+    outcome.status !== "ok"
+      ? []
+      : outcome.lines.map((line, index) =>
+          translationProblems(line, { l1: target.language, kind: segments[index]!.kind, gender }),
+        );
+  const badCount = (problems: readonly (readonly TranslationProblem[])[]) =>
+    problems.filter((line) => line.length > 0).length;
   return attempt(timeoutMs).then(async (first) => {
-    if (first.status !== "failed" && first.status !== "mismatch") return first;
+    const firstProblems = problemsOf(first);
+    const retry =
+      first.status === "failed" || first.status === "mismatch" || badCount(firstProblems) > 0;
+    if (!retry) return first;
     const left = deadline - Date.now();
-    if (abort.aborted || left < timeoutMs / 3) return first;
-    const second = await attempt(left);
-    return second.status === "ok" ? { ...second, retried: true } : first;
+    const second =
+      abort.aborted || left < timeoutMs / 3 ? null : await attempt(left).then(markRetried);
+    if (second === null || second.status !== "ok") return hideMixedLines(first, firstProblems);
+    const secondProblems = problemsOf(second);
+    return first.status === "ok" && badCount(firstProblems) < badCount(secondProblems)
+      ? hideMixedLines(first, firstProblems)
+      : hideMixedLines(second, secondProblems);
   });
+}
+
+const markRetried = (outcome: TranslationOutcome): TranslationOutcome =>
+  outcome.status === "ok" ? { ...outcome, retried: true } : outcome;
+
+/** 다시 해도 문자 체계가 섞인 줄은 번역을 숨긴다(빈 줄 — `withTranslations`가 붙이지 않는다). 성별 어미만 틀린 줄은 남긴다. */
+function hideMixedLines(
+  outcome: TranslationOutcome,
+  problems: readonly (readonly TranslationProblem[])[],
+): TranslationOutcome {
+  if (outcome.status !== "ok") return outcome;
+  const hidden = problems.filter(hidesLine).length;
+  if (hidden === 0) return outcome;
+  const lines = outcome.lines.map((line, index) => (hidesLine(problems[index] ?? []) ? "" : line));
+  return { ...outcome, lines, hidden };
 }
 
 /** 번역을 조각에 붙입니다(저장용). 빈 줄은 붙이지 않습니다. */
@@ -152,6 +197,13 @@ export function applyTranslation(
       status: "stream",
       outcome: "translation_unavailable",
       error: outcome.status,
+    });
+  if (outcome.status === "ok" && outcome.hidden !== undefined)
+    log({
+      event: "chat_send",
+      status: "stream",
+      outcome: "translation_hidden",
+      error: `mixed_script:${outcome.hidden}`,
     });
   return translated;
 }

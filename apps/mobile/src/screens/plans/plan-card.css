@@ -119,7 +119,7 @@
   color: var(--libitum-color-gray-950);
   font-family: var(--libitum-typography-label-l-font-family);
   font-weight: 700;
-  white-space: nowrap;
+  text-align: right;
 }
 
 .plan-card-amount-regular {
@@ -138,6 +138,12 @@
   font-family: var(--libitum-typography-label-m-font-family);
   font-size: 11px;
   line-height: 14px;
+}
+
+/* 미얀마어(QA I4-4) — 기간 「/ လ」의 아래 표시가 14px 줄에서 닿지 않게 넓힙니다(plans.css의 고지 글과 같은 이유). */
+.app-lang-my .plan-card-period,
+.app-lang-my .plan-card-price-pending {
+  line-height: 20px;
 }
 
 .plan-card-price-pending {
@@ -160,6 +166,14 @@
 .plan-card-radio-on {
   border-width: 6px;
   border-color: var(--libitum-color-brand-primary);
+}
+
+/* 꺾쇠 › 20 × 20 — 맥락 카드만(D2-B). 가격 칸과 8 띄우고 세로 가운데(카드가 align-items: center). */
+.plan-card-chevron {
+  width: 20px;
+  height: 20px;
+  margin-left: var(--libitum-spacing-8);
+  flex-shrink: 0;
 }
 
 /* 「BEST VALUE」 — 카드 위 가운데에 11 걸칩니다. 흰 11px 글자라 브랜드 주황 면(3.0 : 1)은 큰 글 기준만 맞춥니다 — 엽전 팩 배지와 같은 값. */

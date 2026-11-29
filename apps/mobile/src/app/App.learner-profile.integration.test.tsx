@@ -531,7 +531,8 @@ test("P1c. 기존 회원(서버 진행 있음)은 로그인 뒤 ① · ② 없�
 });
 
 test("P2. (AC2) 기록이 없어도 u02 표지 · 레슨 · 최종 테스트는 묻지 않고 바로 서며 대사는 기본값 「이름」이다", async () => {
-  const { events, rpcs } = await boot({ progress: toFinalOfU02 });
+  // 서버가 기록 유무를 답하지 않는 부팅입니다 — 「행 없음」이 확인되면 다시 켤 때 ① 이름이 섭니다(QA F1-1, SR4).
+  const { events, rpcs } = await boot({ progress: toFinalOfU02, server: { load: "offline" } });
 
   tapNode(u02, "RP");
 
@@ -543,7 +544,7 @@ test("P2. (AC2) 기록이 없어도 u02 표지 · 레슨 · 최종 테스트는 
 });
 
 test("P2b. 기록이 없어도 u02 표지와 첫 레슨이 곧바로 선다", async () => {
-  const { events } = await boot({ progress: atU02Cover });
+  const { events } = await boot({ progress: atU02Cover, server: { load: "offline" } });
 
   tapCover(u02);
   expect(present("episode-intro-screen")).toBe(true);
@@ -628,7 +629,10 @@ test("P4. (AC4) 기기에 Emma · Germany가 있으면 묻지 않고 설정에�
 });
 
 test("P5. (AC5) 저장 RPC가 404여도 값이 서고 사용자 칸은 pending이며 설정에 기기에 저장됨이 보이고 오류가 없다", async () => {
-  const { rpcs, store } = await boot({ progress: toFinalOfU02, server: { save: "missing" } });
+  const { rpcs, store } = await boot({
+    progress: toFinalOfU02,
+    server: { save: "missing", load: "offline" },
+  });
 
   saveInSettings("Emma", "DE");
 
@@ -647,7 +651,10 @@ test("P5. (AC5) 저장 RPC가 404여도 값이 서고 사용자 칸은 pending�
 });
 
 test("P5b. (AC5) 올리지 못한 값은 다음 부팅에서 조회 없이 저장되어 synced가 된다", async () => {
-  const first = await boot({ progress: toFinalOfU02, server: { save: "missing" } });
+  const first = await boot({
+    progress: toFinalOfU02,
+    server: { save: "missing", load: "offline" },
+  });
   saveInSettings("Emma", "DE");
   await vi.waitFor(() => expect(first.store.has(profileCacheKey)).toBe(true));
   cleanup();
@@ -912,7 +919,7 @@ test("P8. 접근성: ① 이름 · ② 나라의 heading 축은 제목 하나이
 });
 
 test("P8b. 접근성: 설정 화면 · 설정의 나라 고르기의 heading 축은 제목 하나이고 탭 바가 없다", async () => {
-  await boot({ progress: atU02S1 });
+  await boot({ progress: atU02S1, server: { load: "offline" } });
 
   openSettings();
   fireEvent.tap(learnerRowCell(), {});
@@ -956,7 +963,7 @@ test("P10. 같은 프로필이면 동기화가 끝나 상태가 바뀌어도 진
 
 test("P11. (D9) 시스템 뒤로: 설정의 나라 고르기는 양식으로만, 설정 화면은 설정 루트로, ② 나라는 ① 이름으로 간다", async () => {
   const respond = vi.fn<(token: string, outcome: string) => void>();
-  await boot({ progress: atU02S1, backHost: { respond } });
+  await boot({ progress: atU02S1, backHost: { respond }, server: { load: "offline" } });
 
   openSettings();
   fireEvent.tap(learnerRowCell(), {});
@@ -980,7 +987,8 @@ test("P11. (D9) 시스템 뒤로: 설정의 나라 고르기는 양식으로만,
   expect(respond).toHaveBeenCalledWith("2", "handled");
 });
 
-test("P11b. (D9) 시스템 뒤로: ② 나라 → ① 이름 → 로그인으로 한 칸씩 간다", async () => {
+// 개정(QA F1-2, 2026-11-28) — 로그인한 회원의 ① 이름은 뒤로를 삼킵니다(로그인 화면으로 가지 않습니다).
+test("P11b. (D9) 시스템 뒤로: ② 나라 → ① 이름, ① 이름에서는 삼켜 그대로 선다", async () => {
   const respond = vi.fn<(token: string, outcome: string) => void>();
   await boot({ signedIn: false, backHost: { respond } });
   completeOnboarding();
@@ -995,8 +1003,8 @@ test("P11b. (D9) 시스템 뒤로: ② 나라 → ① 이름 → 로그인으로
 
   pressBack("2");
   await flush();
-  expect(present("learner-name-screen")).toBe(false);
-  expect(present("login-screen-title")).toBe(true);
+  expect(present("learner-name-screen")).toBe(true);
+  expect(present("login-screen-title")).toBe(false);
   expect(respond).toHaveBeenCalledWith("1", "handled");
   expect(respond).toHaveBeenCalledWith("2", "handled");
 });

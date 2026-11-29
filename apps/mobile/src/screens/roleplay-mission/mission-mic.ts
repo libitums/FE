@@ -2,6 +2,7 @@
 // ADR-0206 D5 개정 ⟨마이크 하나⟩). 같은 일을 하는 글 단추(전의 「Say it again」)를 따로 두지 않습니다. UI를 import하지 않습니다.
 
 import type { MicGate } from "../../lib/mic-permission";
+import type { SpeechStatus } from "../../lib/speech-recognition";
 import type { MissionVoiceNotice, MissionVoiceState } from "./mission-voice.contract";
 
 /** 마이크의 낭독 이름 — 녹음 중 「Stop」, 다시 말할 수 있는 실패 · 받아 적은 글 확인 뒤 「Try again」, 그 밖 「Speak」. */
@@ -38,4 +39,24 @@ export function missionMicStep(
 ): "prime" | "denied" | "record" {
   if (gate === "ask" && !primerSeen) return "prime";
   return gate === "denied" ? "denied" : "record";
+}
+
+const RECORDER_DENIED_FALLBACK: SpeechStatus = {
+  microphone: "denied",
+  speechRecognition: "unknown",
+  recognizerAvailable: false,
+  supportsOnDevice: false,
+  locale: "",
+  listening: false,
+  bufferCount: 0,
+  level: 0,
+  peakLevel: 0,
+};
+
+/**
+ * 녹음 장치가 권한 거부로 시작하지 못했을 때 거부 시트에 넘길 상태 — 녹음은 마이크를 쓰므로 마이크는 거부로 두고, 음성 인식 거부는
+ * 호스트가 알려 준 그대로 실어 시트가 「둘 다」를 가르게 합니다(#709). 권한 조회가 안 되는 호스트(`null`)면 마이크 거부만입니다.
+ */
+export function missionRecorderDenied(status: SpeechStatus | null): SpeechStatus {
+  return { ...(status ?? RECORDER_DENIED_FALLBACK), microphone: "denied" };
 }

@@ -178,7 +178,10 @@ export function roleLineItemOf(
   });
 }
 
-/** 한국어 낱말의 영어 뜻 고르기입니다 — 영어 보기가 `ko` 자리에 옵니다. */
+/**
+ * 한국어 낱말의 뜻 고르기입니다 — 보기는 `en` 칸을 씁니다. 번역표가 그 칸을 화면 언어로 바꾸므로(ADR-0091) 보기도
+ * 그 언어로 서고, 번역이 없으면 영어로 남습니다. `en`이 없으면 `ko` 자리의 영어로 섭니다.
+ */
 export function translateToEnItemOf(
   item: ItemOf<"TRANSLATE_TO_EN">,
   port: CatalogLessonItemPort,
@@ -187,7 +190,9 @@ export function translateToEnItemOf(
   return wordChoiceItem(item, port, item.prompt, {
     prompt: text === undefined ? "" : koOf(port, text.ko),
     romanization: latinOf(port, text?.roman),
-    choices: item.options.map((option) => latinOf(port, option.ko) ?? ""),
+    choices: item.options.map(
+      (option) => englishOf(port, option.en) ?? latinOf(port, option.ko) ?? "",
+    ),
     choicesSource: item.options.map((option) => option.ko),
     answerIndex: correctIndex(item.options),
     audio: catalogAnswerEchoOf(item, port),

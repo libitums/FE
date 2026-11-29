@@ -10,6 +10,7 @@ import { judgeChoice } from "@libitums/episode-core/judge";
 
 import type { UiCopy } from "../../lib/ui-copy.contract";
 import type { AnswerResult } from "../../lib/answer-result";
+import type { ChoiceMark } from "../../components/question-options";
 import type { WordChoiceQuestion } from "./word-choice-questions";
 
 // 문항 타입과 고정 데이터는 옆 파일이 집니다. 소비자가 아는 모듈은 여전히 이것
@@ -68,7 +69,7 @@ export function choiceResultAt(
 // 됩니다.
 export function optionAccessibilityLabel(
   text: string,
-  result: AnswerResult | null,
+  result: ChoiceMark | null,
   copy: UiCopy,
   translation?: string,
   romanization?: string,
@@ -80,7 +81,7 @@ export function optionAccessibilityLabel(
   if (result === null) {
     return base;
   }
-  return `${base}, ${copy.common.answerResultSuffix[result]}`;
+  return `${base}, ${result === "answer" ? copy.common.correctAnswerSuffix : copy.common.answerResultSuffix[result]}`;
 }
 
 // 응답 여부는 파생입니다. null 비교라 0번 보기도 응답으로 셉니다.

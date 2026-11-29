@@ -3,6 +3,7 @@
 
 import type { UiCopy } from "../../lib/ui-copy.contract";
 import type { AnswerResult } from "../../lib/answer-result";
+import type { ChoiceMark } from "../../components/question-options";
 
 // 접미사는 lib/answer-result.ts의 answerResultLabel이 냅니다. 구분자는
 // 쉼표 + 공백입니다(ADR-0016 D3). 판정이 **없는** 경우는 접미사를 붙이지
@@ -10,7 +11,7 @@ import type { AnswerResult } from "../../lib/answer-result";
 // 것이 됩니다.
 export function choiceAccessibilityLabel(
   text: string,
-  result: AnswerResult | null,
+  result: ChoiceMark | null,
   copy: UiCopy,
   romanization?: string,
 ): string {
@@ -20,7 +21,7 @@ export function choiceAccessibilityLabel(
   if (result === null) {
     return base;
   }
-  return `${base}, ${copy.common.answerResultSuffix[result]}`;
+  return `${base}, ${result === "answer" ? copy.common.correctAnswerSuffix : copy.common.answerResultSuffix[result]}`;
 }
 
 // ---------------------------------------------------------------- 완료 전이 발화

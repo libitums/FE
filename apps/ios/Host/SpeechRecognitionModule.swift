@@ -99,8 +99,10 @@ final class SpeechRecognitionModule: NSObject, LynxModule {
   ///
   /// 순서는 **마이크 다음 음성 인식**이다. 마이크가 ADR-0026 D2의 권한 표에 행으로 선
   /// 것이고, 그것이 거부되면 인식 권한은 쓸 데가 없다 — 읽을 소리가 없기 때문이다.
-  /// 거부돼도 멈추지 않고 둘 다 물어 본 뒤 **둘의 최종 상태를 함께** 올린다. 화면이
-  /// 「무엇을 되돌려야 하는가」를 조합으로 가려야 하므로 한쪽만 알면 그 판단을 못 한다.
+  /// 그래서 **마이크가 허용이 아니면 음성 인식은 묻지 않는다**(QA I4-1 — 마이크를 거부한
+  /// 사용자에게 인식 창이 곧바로 또 떠서 두 번 거부해야 했다). 마이크를 설정에서 켜고 돌아오면
+  /// 다음 요청이 인식을 묻는다. 올리는 것은 여전히 **둘의 최종 상태**다 — 화면이 「무엇을
+  /// 되돌려야 하는가」를 조합으로 가린다.
   ///
   /// ⚠ **다이얼로그가 연달아 둘 뜨는 자리**다. ADR-0026의 재검토 조건이 *"한 화면이
   /// 권한을 둘 이상 요구하는 시점"* 을 이름으로 걸어 두었다 — 이 모듈이 그 시점이다.
@@ -286,10 +288,14 @@ final class SpeechRecognitionModule: NSObject, LynxModule {
     AVAudioApplication.requestRecordPermission { _ in next() }
   }
 
-  /// 미요청일 때만 묻는다. 마이크가 거부됐더라도 묻는다 — 화면이 **둘의 조합**을 보고
-  /// 무엇을 되돌리라고 할지 정하므로, 한쪽을 미요청으로 남겨 두면 그 판단이 흐려진다.
+  /// 음성 인식 창을 띄울 때인가 — 인식이 미요청이고 **마이크가 허용**일 때뿐이다(QA I4-1).
+  static func shouldAskSpeech(microphone: String, speech: String) -> Bool {
+    microphone == "granted" && speech == "not-determined"
+  }
+
+  /// 미요청이고 마이크가 허용일 때만 묻는다(`shouldAskSpeech`).
   private static func requestSpeechIfNeeded(then next: @escaping () -> Void) {
-    guard speechState() == "not-determined" else {
+    guard shouldAskSpeech(microphone: microphoneState(), speech: speechState()) else {
       next()
       return
     }

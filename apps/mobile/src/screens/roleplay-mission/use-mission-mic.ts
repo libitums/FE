@@ -3,8 +3,8 @@
 // 맡습니다. 열 때 확인하지 않습니다 — 미션은 글로도 하므로 마이크를 처음 누를 때 사전 안내가 섭니다(대본형은 Start, 표의 「차이」).
 
 import { micGateOf, micPrimerSeenKey } from "../../lib/mic-permission";
-import type { MicGate } from "../../lib/mic-permission";
 import { getSpeechStatus } from "../../lib/speech-recognition";
+import type { SpeechStatus } from "../../lib/speech-recognition";
 import { getItem } from "../../lib/storage";
 import { useMicPermission } from "../../components/mic-permission/use-mic-permission";
 import type { MicPermission } from "../../components/mic-permission/use-mic-permission";
@@ -36,20 +36,22 @@ export function useMissionMic(ports: MissionVoicePorts, conversationId: string |
       return;
     }
     voice.stopPlayback();
-    const proceed = (gate: MicGate | null) => {
+    const proceed = (status: SpeechStatus | null) => {
+      const gate = status === null ? null : micGateOf(status);
       const step = missionMicStep(gate, getItem(micPrimerSeenKey) === "1");
       if (step === "prime") {
         permission.openPrime();
         return;
       }
-      if (step === "denied") {
+      if (step === "denied" && status !== null) {
         voice.refuse("micDenied");
-        permission.onDenied();
+        // 거부 시트가 거부한 권한(마이크 · 음성 인식 · 둘 다)을 가릅니다(#709).
+        permission.onDenied(status);
         return;
       }
       voice.tapMic(onHeard);
     };
-    if (getSpeechStatus((status) => proceed(micGateOf(status))) === "unavailable") proceed(null);
+    if (getSpeechStatus(proceed) === "unavailable") proceed(null);
   };
 
   return { voice, permission, tap };

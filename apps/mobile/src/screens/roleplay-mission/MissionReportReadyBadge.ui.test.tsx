@@ -20,25 +20,21 @@ afterEach(() => {
 
 const now = (task: () => void) => task();
 
-test("RR-UI1 채점 대기 판이 있는 미션만 표시 — 없으면 null, 채점 중인 판이면 grading", async () => {
+test("RR-UI1 채점 대기 판이 있는 미션만 표시 — 없으면 null", async () => {
   const list = await createFakeMissionSource({ schedule: now, pendingReport: true }).list();
   const pending = pendingReportOf(list, "u06-cafe");
   expect(pending).not.toBeNull();
   expect(missionReportBadgeOf(list, "u06-cafe")).toBe("ready");
-  expect(missionReportBadgeOf(list, "u06-cafe", pending?.conversationId ?? null)).toBe("grading");
   expect(missionReportBadgeOf(list, "u01-water")).toBeNull();
   expect(missionReportBadgeOf(missionListFixture, "u06-cafe")).toBeNull();
   expect(missionReportBadgeOf(null, "u06-cafe")).toBeNull();
 });
 
-test("RR-UI2 표시 부품 — Report ready · Scoring…, 낭독은 카드가 묶어 읽게 숨긴다", () => {
+test("RR-UI2 표시 부품 — Report ready, 낭독은 카드가 묶어 읽게 숨긴다", () => {
   render(<MissionReportReadyBadge missionId="u06-cafe" state="ready" />);
   const badge = id("roleplay-mission-report-ready-u06-cafe");
   expect(badge).toHaveTextContent("Report ready");
   expect(badge).toHaveAttribute("data-state", "ready");
   expect(badge).toHaveAttribute("accessibility-elements-hidden", "true");
-  cleanup();
-  render(<MissionReportReadyBadge missionId="u06-cafe" state="grading" />);
-  expect(id("roleplay-mission-report-ready-u06-cafe")).toHaveTextContent("Scoring…");
   expect(missionReportBadgeText("ready", roleplayMissionEn)).toBe("Report ready");
 });

@@ -45,13 +45,18 @@ export function withMissionItems(
   missions: MissionList,
   content: EpisodeContent,
 ): readonly RoleplaySection[] {
+  const price = { cost: missions.price.cost, free: missions.price.freeLeft > 0 };
   return sections.map((section) => {
     const own = missions.missions.filter((mission) => mission.episodeId === section.episodeId);
-    if (own.length === 0) return section;
+    // 미션이 켜지면 대본형 카드는 「Script」로 읽힙니다(안 L1) — 미션 카드와 나란히 「무엇이 대본인지」를 말합니다.
+    const items = section.items.map((item) =>
+      item.form === "story" ? { ...item, script: true } : item,
+    );
+    if (own.length === 0) return { ...section, items };
     return {
       ...section,
       items: [
-        ...section.items,
+        ...items,
         ...own.map((mission) => ({
           form: "mission" as const,
           unitId: `mission-${mission.id}` as const,
@@ -62,6 +67,7 @@ export function withMissionItems(
           bestScore: mission.best?.totalScore ?? null,
           reportBadge: missionReportBadgeOf(missions, mission.id),
           imageUrl: firstCoverImageOf(content, mission.episodeId),
+          price,
           locked: !mission.unlocked,
         })),
       ],

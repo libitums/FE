@@ -1,15 +1,25 @@
-/* 롤플레이 미션 — 목록 카드의 「Report ready」(ADR-0193). 목록 화면과 함께 늘 번들에 드는 유일한 미션 CSS입니다. */
+/* 롤플레이 미션 — 목록 카드의 미션 표시(ADR-0193 · 안 L1 2026-11-29). 미션 목록 입구(`roleplay-mission-list-entry.ts`)를 거쳐
+   들어오므로 스위치가 꺼진 release에서는 함께 빠집니다. z-index는 쓰지 않습니다 — 문서 순서가 겹침 순서입니다(ADR-0022). */
 
-/* 목록 카드의 「Report ready」 — 카드 둘째 줄(label-s · 흰 글)과 같은 글꼴의 작은 알약. 준비됨은 브랜드 면, 채점 중은 흐린 면. */
+/* 「Report ready」 — 카드 둘째 줄과 같은 글꼴의 작은 알약. 주황 테 · 배지와 겹치지 않게 초록 면 + 체크(안 L1). */
 .mission-report-badge {
   align-self: flex-start;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
   padding: var(--libitum-spacing-2) var(--libitum-spacing-8);
   border-radius: var(--libitum-radius-full);
   background-color: rgba(26, 28, 32, 0.72);
 }
 
 .mission-report-badge-ready {
-  background-color: var(--libitum-color-brand-primary);
+  background-color: var(--libitum-color-feedback-correct);
+}
+
+.mission-report-badge-icon {
+  width: 10px;
+  height: 10px;
 }
 
 .mission-report-badge-text {
@@ -19,4 +29,79 @@
   font-size: var(--libitum-typography-label-s-font-size);
   line-height: var(--libitum-typography-label-s-line-height);
   letter-spacing: var(--libitum-typography-label-s-letter-spacing);
+}
+
+/* 미션 카드 꾸밈 — 카드 전체를 덮는 층(테 · 띠 · 배지). 카드 틀(160×190 · radius-md)은 대본형과 같습니다. */
+.mission-card-decor {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.mission-card-decor-locked {
+  opacity: 0.56;
+}
+
+.mission-card-band {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-card-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--libitum-radius-md);
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--libitum-color-brand-primary);
+}
+
+.mission-card-badge {
+  position: absolute;
+  top: var(--libitum-spacing-8);
+  left: var(--libitum-spacing-8);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  padding: var(--libitum-spacing-2) var(--libitum-spacing-8);
+  border-radius: var(--libitum-radius-full);
+  background-color: var(--libitum-color-brand-primary);
+}
+
+.mission-card-badge-icon {
+  width: 10px;
+  height: 10px;
+}
+
+.mission-card-badge-text {
+  color: var(--libitum-color-white);
+  font-family: var(--libitum-typography-label-s-font-family);
+  font-weight: 700;
+  font-size: var(--libitum-typography-label-s-font-size);
+  line-height: var(--libitum-typography-label-s-line-height);
+  letter-spacing: var(--libitum-typography-label-s-letter-spacing);
+}
+
+/* 둘째 줄 앞 아이콘(과녁 · 문서) — 글(label-s)과 같은 높이. */
+.mission-card-form-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--libitum-spacing-4);
+}
+
+.mission-card-form-icon {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
 }

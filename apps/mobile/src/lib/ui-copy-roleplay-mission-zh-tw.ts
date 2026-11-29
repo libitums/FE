@@ -3,6 +3,7 @@
 
 import type { RoleplayMissionCopy } from "./ui-copy-roleplay-mission";
 import { roleplayMissionListCopy } from "./ui-copy-roleplay-mission-list";
+import { missionSceneZhTw } from "./ui-copy-roleplay-mission-scene";
 
 export const roleplayMissionZhTw: RoleplayMissionCopy = {
   ...roleplayMissionListCopy["zh-TW"],
@@ -110,4 +111,5 @@ export const roleplayMissionZhTw: RoleplayMissionCopy = {
       nextStep: "下一個挑戰",
     },
   },
+  scene: missionSceneZhTw,
 };

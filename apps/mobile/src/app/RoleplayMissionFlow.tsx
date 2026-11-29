@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "@lynx-js/react";
 import type { ReactNode } from "@lynx-js/react";
 
 import type { SafeAreaInsets } from "../lib/safe-area";
+import { useScreenBack } from "../lib/use-back-handler";
 import { missionCardOf } from "../screens/roleplay-mission/mission-model";
+import { missionSceneArtOf } from "../screens/roleplay-mission/mission-scene";
 import { MissionPreviewScreen } from "../screens/roleplay-mission/MissionPreviewScreen";
 import { MissionReportScreen } from "../screens/roleplay-mission/MissionReportScreen";
 import { MissionTalkScreen } from "../screens/roleplay-mission/MissionTalkScreen";
@@ -132,14 +134,18 @@ export type RoleplayMissionRouteProps = Omit<
   readonly device: MissionAudioDevice;
   readonly imageUrlOf: (episodeId: string) => string | null;
   readonly ordinalOf: (episodeId: string) => number | null;
+  /** 콘텐츠 그림 경로(`content/images/…`) → 주소 — 대화 화면의 캐릭터 그림(`missionSceneArtOf`). 없으면 표지 그림으로 대체. */
+  readonly contentImageUrlOf?: (path: string) => string | null;
 };
 
 /** route 입구 — 출처에서 목록을 읽어 미션 칸을 만든 뒤 흐름을 세웁니다. 읽는 동안은 짙은 바탕만 둡니다. */
 export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNode {
-  const { missionId, imageUrlOf, ordinalOf, source, device, ...rest } = props;
+  const { missionId, imageUrlOf, ordinalOf, contentImageUrlOf, source, device, ...rest } = props;
   const [list, setList] = useState<MissionList | null>(null);
   // 처음 읽은 채점 대기 판 — 리포트 뒤 목록을 다시 읽어도 흐름이 다시 열리지 않게 처음 값만 씁니다.
   const [pendingAtOpen, setPendingAtOpen] = useState<string | null | undefined>(undefined);
+  // 처음 읽기에 실패했는가 — 실패 화면 · 다시 시도는 시안을 기다리므로 지금은 목록으로 돌아갑니다(#705 리뷰, 갇힘 풀기).
+  const [loadFailed, setLoadFailed] = useState(false);
   const alive = useRef(true);
   const load = () => {
     source.list().then(
@@ -153,7 +159,10 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
             null,
         );
       },
-      () => undefined,
+      // 리포트 뒤 다시 읽기의 실패는 그대로 둡니다 — 이미 연 흐름은 옛 칸으로 이어 갑니다.
+      () => {
+        if (alive.current) setLoadFailed(true);
+      },
     );
   };
   useEffect(() => {
@@ -163,7 +172,20 @@ export function RoleplayMissionRoute(props: RoleplayMissionRouteProps): ReactNod
       alive.current = false;
     };
   }, [source]);
-  const card = list === null ? null : missionCardOf(list, missionId, imageUrlOf, ordinalOf);
+  const listed = list === null ? null : missionCardOf(list, missionId, imageUrlOf, ordinalOf);
+  const card =
+    listed === null || contentImageUrlOf === undefined
+      ? listed
+      : { ...listed, scene: missionSceneArtOf(missionId, contentImageUrlOf) };
+  // 읽는 동안에도 뒤로가기는 목록으로 — 짙은 바탕에는 보이는 닫기가 없습니다.
+  useScreenBack(card === null ? rest.onExit : null);
+  const stuck = (list === null && loadFailed) || (list !== null && card === null);
+  // 최신 나가기를 ref로 읽습니다 — 갇힌 순간 한 번만 나가고, 렌더마다 새로 오는 콜백 때문에 다시 부르지 않습니다.
+  const exit = useRef(rest.onExit);
+  exit.current = rest.onExit;
+  useEffect(() => {
+    if (stuck) exit.current();
+  }, [stuck]);
   if (card === null) {
     return (
       <view className="roleplay-story-screen-backdrop" data-testid="roleplay-mission-loading" />

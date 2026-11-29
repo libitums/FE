@@ -39,6 +39,15 @@ describe.each(EXPECTED.filter((language) => language !== "en"))("LV-U2 · %s", (
   });
 });
 
+test("LV-U4. 결과 등급 「AMAZING」은 영어 밖 모든 언어에서 번역된다(QA F3-2 · I3-1)", () => {
+  expect(uiCopyEn.lessonComplete.gradeName("AMAZING")).toBe("AMAZING");
+  for (const language of EXPECTED.filter((candidate) => candidate !== "en")) {
+    const name = uiCopyFor(language).lessonComplete.gradeName("AMAZING");
+    expect(name, language).not.toBe("AMAZING");
+    expect(name.trim(), language).not.toBe("");
+  }
+});
+
 test("LV-U3. 영어 표도 표본 인자에서 빈 글을 내지 않는다", () => {
   expect(placeholderProblems(uiCopyEn, uiCopyEn).empty).toEqual([]);
 });

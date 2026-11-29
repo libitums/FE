@@ -26,6 +26,8 @@ export type CommonCopy = {
   readonly answerResult: Readonly<Record<AnswerResult, string>>;
   /** 이름 뒤에 쉼표로 붙는 판정 접미 낱말입니다(소문자). */
   readonly answerResultSuffix: Readonly<Record<AnswerResult, string>>;
+  /** 오답 뒤 드러난 정답 보기 이름 뒤에 쉼표로 붙는 낱말입니다(소문자, D1-C). */
+  readonly correctAnswerSuffix: string;
   /** 채점 직후 능동 낭독입니다. */
   readonly resultAnnouncement: (result: AnswerResult) => string;
   readonly allQuestionsDone: string;

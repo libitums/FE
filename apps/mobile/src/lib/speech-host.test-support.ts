@@ -29,7 +29,10 @@ export type SpeechHostOptions = {
   readonly status?: Readonly<Record<string, unknown>>;
   /** 참이면 `getStatus`가 지금 권한으로 답합니다(ADR-0206 — 화면이 열릴 때 확인). 거짓이면 예전처럼 답하지 않습니다. */
   readonly answerStatus?: boolean;
-  /** `requestPermissions`가 미요청 권한에 내릴 답입니다(시스템 창). 주지 않으면 미요청은 그대로 남습니다. */
+  /**
+   * `requestPermissions`가 미요청 권한에 내릴 답입니다(시스템 창). 주지 않으면 미요청은 그대로 남습니다. 호스트처럼 마이크를 먼저 묻고,
+   * 마이크가 허용이 아니면 음성 인식은 묻지 않습니다(QA I4-1).
+   */
   readonly onAsk?: "granted" | "denied";
   /** 있으면 `StorageModule`을 이 표로 세웁니다(사전 안내를 봤는가 기록). */
   readonly storage?: Map<string, string>;
@@ -75,8 +78,13 @@ export function stubSpeechHost(options: SpeechHostOptions = {}): SpeechHost {
       host.calls.request += 1;
       const answer = options.onAsk;
       if (answer !== undefined) {
-        for (const key of ["microphone", "speechRecognition"] as const) {
-          if (host.permissions[key] === "not-determined") host.permissions[key] = answer;
+        const { permissions } = host;
+        if (permissions.microphone === "not-determined") permissions.microphone = answer;
+        if (
+          permissions.microphone === "granted" &&
+          permissions.speechRecognition === "not-determined"
+        ) {
+          permissions.speechRecognition = answer;
         }
       }
       callback(statusPayload());

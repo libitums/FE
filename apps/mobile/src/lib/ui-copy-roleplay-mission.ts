@@ -8,6 +8,7 @@ import {
 } from "./ui-copy-roleplay-mission-list";
 import { n } from "./ui-copy-en-plural";
 import { missionExtraEn, type MissionExtraCopy } from "./ui-copy-roleplay-mission-extra";
+import { missionSceneEn, type MissionSceneCopy } from "./ui-copy-roleplay-mission-scene";
 
 export type { MissionExtraCopy };
 
@@ -78,6 +79,8 @@ export type RoleplayMissionCopy = RoleplayMissionListCopy & {
   };
   /** 2026-11-23 서버 계약 뒤 더한 칸 — 계속하기 / 끝내기 · 성공 뒤 그만두기 · 음성 · 리포트 새 구역(`ui-copy-roleplay-mission-extra.ts`). */
   readonly extra: MissionExtraCopy;
+  /** 2026-11-29 대화 화면 안 A(장면 몰입형 · 말하기 우선) — 마이크 중심 단추 줄 · HUD · 목표 토스트 · 대화 기록 시트. */
+  readonly scene: MissionSceneCopy;
 };
 
 export const roleplayMissionEn: RoleplayMissionCopy = {
@@ -150,4 +153,5 @@ export const roleplayMissionEn: RoleplayMissionCopy = {
     retryGrading: "Try again",
   },
   extra: missionExtraEn,
+  scene: missionSceneEn,
 };

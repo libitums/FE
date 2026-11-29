@@ -69,7 +69,7 @@ export const assessmentId: AssessmentCopy = {
 export const lessonCompleteId: LessonCompleteCopy = {
   rewardCoins: (count) => `Hadiah, ${count} koin`,
   grade: (grade) => `Nilai ${grade}`,
-  gradeName: (grade) => grade,
+  gradeName: (grade) => (grade === "AMAZING" ? "LUAR BIASA" : grade),
   outcome: { passed: "Pelajaran selesai", failed: "Pelajaran belum lulus" },
   mistakes: (count) => (count === 0 ? "tanpa kesalahan" : `${count} kesalahan`),
   skippedSuffix: (count) => (count === 0 ? "" : `, ${count} soal dilewati`),

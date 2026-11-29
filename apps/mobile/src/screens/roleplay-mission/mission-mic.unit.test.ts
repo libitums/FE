@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { missionMicMode, missionMicStep, missionMicUsable } from "./mission-mic";
+import { micDeniedOf } from "../../lib/mic-permission";
+import type { SpeechStatus } from "../../lib/speech-recognition";
+import {
+  missionMicMode,
+  missionMicStep,
+  missionMicUsable,
+  missionRecorderDenied,
+} from "./mission-mic";
 import { initialMissionVoice } from "./mission-voice";
 import type { MissionVoiceNotice, MissionVoiceState } from "./mission-voice.contract";
 
@@ -40,5 +47,27 @@ describe("missionMicStep", () => {
     // 인식기만 없는 기기 · 권한 조회가 안 되는 호스트도 녹음 — 미션은 서버가 받아 적습니다.
     expect(missionMicStep("unavailable", false)).toBe("record");
     expect(missionMicStep(null, false)).toBe("record");
+  });
+});
+
+describe("missionRecorderDenied", () => {
+  const granted: SpeechStatus = {
+    microphone: "granted",
+    speechRecognition: "granted",
+    recognizerAvailable: true,
+    supportsOnDevice: true,
+    locale: "ko-KR",
+    listening: false,
+    bufferCount: 0,
+    level: 0,
+    peakLevel: 0,
+  };
+
+  test("MMIC-U4 녹음 장치가 권한 거부로 막혔으면 마이크는 거부 — 음성 인식 거부는 그대로 실어 「둘 다」를 가른다(#709)", () => {
+    expect(micDeniedOf(missionRecorderDenied(null))).toBe("microphone");
+    expect(micDeniedOf(missionRecorderDenied(granted))).toBe("microphone");
+    expect(micDeniedOf(missionRecorderDenied({ ...granted, speechRecognition: "denied" }))).toBe(
+      "both",
+    );
   });
 });

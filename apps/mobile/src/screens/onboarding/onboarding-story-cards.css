@@ -99,3 +99,30 @@
   /* Card가 elevation z-default(1)로 떠 있어 그보다 한 단계 위에 둡니다. */
   z-index: var(--libitum-elevation-z-sticky);
 }
+
+/* 큰 글자(배율 1.5 이상 — 화면은 `onboarding-screen-large`, 대화 슬롯은 `onboarding-screen-chat-grow`): 카드 영역이
+   최소 높이만 받고 내용만큼 자랍니다(넘친 만큼은 스크롤). 대화 카드는 상한 없이 버블 셋의 높이를 다 갖고, 슬롯부터
+   버블 묶음까지 `flex-basis: auto`로 재고 줄지 않습니다 — 배율 2에서 버블이 반쯤 잘리던 것(QA-U5). 그림 카드는 남는
+   높이를 받되 96 아래로는 줄지 않습니다. */
+.onboarding-screen-large .onboarding-screen-cards {
+  flex: 1 0 auto;
+}
+
+.onboarding-screen-large .onboarding-screen-hero {
+  min-height: var(--libitum-spacing-96);
+}
+
+.onboarding-screen-chat-grow {
+  flex: 0 0 auto;
+}
+
+.onboarding-screen-chat-grow .ui-lynx-card,
+.onboarding-screen-chat-grow .ui-lynx-card-regions,
+.onboarding-screen-chat-grow .ui-lynx-card-content,
+.onboarding-screen-chat-grow .onboarding-screen-chat-list {
+  flex: 0 0 auto;
+}
+
+.onboarding-screen-chat-grow .onboarding-screen-chat-list {
+  overflow: visible;
+}

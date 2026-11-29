@@ -46,7 +46,42 @@ export type QuestionOptionsState =
       readonly index: number;
       readonly result: AnswerResult;
       readonly rest: "disabled" | "collapsed";
+      /** 오답이면 함께 드러낼 정답 보기 번호입니다(D1-C 2026-11-28) — correct 꼴로 섭니다. */
+      readonly answer?: number;
     };
+
+/** 보기 하나가 지는 판정 표시입니다 — 고른 보기의 판정, 또는 오답 뒤 드러난 정답(`answer`). */
+export type ChoiceMark = AnswerResult | "answer";
+
+/**
+ * 고른 뒤의 보기 상태입니다. 오답이고 나머지 보기가 남아 있으면(`disabled`) 정답 보기를 드러냅니다(D1-C). 접힘(문화 확인
+ * 해설 판)은 고른 보기 하나만 남아 드러낼 칸이 없습니다.
+ */
+export function judgedOptionsState(
+  selected: number,
+  answerIndex: number,
+  rest: "disabled" | "collapsed",
+): QuestionOptionsState {
+  const correct = selected === answerIndex;
+  return {
+    kind: "judged",
+    index: selected,
+    result: correct ? "correct" : "incorrect",
+    rest,
+    ...(correct || rest === "collapsed" ? {} : { answer: answerIndex }),
+  };
+}
+
+/** 보기 낭독의 판정 꼬리입니다 — 답 전은 모두 `null`, 고른 보기는 판정, 오답 뒤 정답 보기는 `answer`입니다. */
+export function choiceMarkAt(
+  selected: number | null,
+  answerIndex: number,
+  index: number,
+): ChoiceMark | null {
+  if (selected === null) return null;
+  if (index === selected) return selected === answerIndex ? "correct" : "incorrect";
+  return index === answerIndex ? "answer" : null;
+}
 
 export type QuestionOptionsLayout = "stack" | "grid";
 
@@ -101,9 +136,8 @@ export function questionOptionSelectorPropsOf(
   const options = indexes.flatMap((index): OptionSelectorOption[] => {
     const option = optionOf(input, index);
     if (option === null) return [];
-    return [
-      judged !== null && judged.index === index ? { ...option, feedback: judged.result } : option,
-    ];
+    if (judged?.index === index) return [{ ...option, feedback: judged.result }];
+    return [judged?.answer === index ? { ...option, feedback: "correct" } : option];
   });
   return {
     groupLabel: input.groupLabel,

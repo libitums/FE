@@ -127,6 +127,8 @@ afterEach(() => {
 });
 
 async function say(text: string): Promise<void> {
+  // 말하기 우선(안 A) — 글은 Type을 눌러 여는 글로 쓰기 모드에서 씁니다.
+  fireEvent.tap(id("roleplay-mission-type-button"), {});
   typeInto("roleplay-mission-input", text);
   fireEvent.tap(id("roleplay-mission-send"), {});
   await flush();
@@ -145,13 +147,16 @@ test("[MI1] 스위치가 꺼져 있으면 목록에 미션 항목이 없다 — 
   expect(id("roleplay-list-item-story-u01-water")).toBeInTheDocument();
   expect(id("roleplay-list-section-row-u01-water").children).toHaveLength(1);
   expect(maybe("roleplay-list-item-mission-u06-cafe")).not.toBeInTheDocument();
+  // 꺼져 있으면 대본형 둘째 줄도 지금 문구 그대로(안 L1의 「Script」는 켜졌을 때만).
+  expect(id("roleplay-list-item-form-story-u01-water")).toHaveTextContent("Roleplay ·");
 });
 
 test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝내기 → 채점 → 리포트 → 다시 하기 → 목록으로", async () => {
   await boot({});
-  expect(id("roleplay-list-item-form-mission-u06-cafe")).toHaveTextContent(
-    "Mission · 4 goals · Best 73",
-  );
+  expect(id("roleplay-list-item-form-mission-u06-cafe")).toHaveTextContent("4 goals · Best 73");
+  // 안 L1 — 미션 카드는 주황 테 · 띠 · 「MISSION」 배지, 대본형은 「Script」.
+  expect(id("roleplay-list-item-decor-mission-u06-cafe")).toHaveTextContent("MISSION");
+  expect(id("roleplay-list-item-form-story-u01-water")).toHaveTextContent("Script ·");
   expect(id("roleplay-list-item-mission-u06-cafe")).toHaveAttribute("data-locked", "false");
   expect(maybe("roleplay-mission-report-ready-u06-cafe")).not.toBeInTheDocument();
   expect(id("roleplay-list-item-mission-u06-cafe")).toHaveAttribute(
@@ -160,16 +165,18 @@ test("[MI2] 목록 → 미리보기 → 대화 세 턴 → 성공 카드 → 끝
   );
   await openAndStart();
   expect(id("roleplay-mission-talk")).toHaveAttribute("data-phase", "talking");
-  expect(id("roleplay-mission-log")).toHaveTextContent("반가워요. 뭐 드릴까요?");
+  expect(id("roleplay-mission-subtitle")).toHaveTextContent("반가워요. 뭐 드릴까요?");
 
   await say("아이스 아메리카노 한 잔 주세요.");
-  expect(id("roleplay-mission-goal-order")).toHaveAttribute("data-done", "true");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns left");
+  expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-goal-toast")).toHaveTextContent("Order a drink");
+  expect(id("roleplay-mission-turns-left")).toHaveTextContent("9 turns");
   await say("가지고 가요.");
+  fireEvent.tap(id("roleplay-mission-feedback-tag"), {});
   expect(id("roleplay-mission-better-card")).toHaveAttribute("data-kind", "better");
   await say("카드로 할게요.");
   expect(id("roleplay-mission-success-card")).toHaveTextContent("Mission success!");
-  expect(id("roleplay-mission-turns-left")).toHaveTextContent("7 turns left · Mission success");
+  expect(id("roleplay-mission-turns-left")).toHaveAttribute("data-success", "true");
   tapButton("roleplay-mission-success-finish");
   await flush();
   await flush();
@@ -253,8 +260,8 @@ test("[MI8] 음성 한 턴 — 마이크로 말하면 서버가 받아 적어 �
   await flush();
   await flush();
   await flush();
-  expect(id("roleplay-mission-log")).toHaveTextContent("아이스 아메리카노 한 잔 주세요.");
-  expect(id("roleplay-mission-goal-order")).toHaveAttribute("data-done", "true");
+  expect(id("roleplay-mission-my-line")).toHaveTextContent("아이스 아메리카노 한 잔 주세요.");
+  expect(id("roleplay-mission-goal-dot-order")).toHaveAttribute("data-done", "true");
 });
 
 test("[MI9] 채점 대기 판의 채점이 실패하면 실패 안내 → 다시 시도(채점 중) → 리포트", async () => {

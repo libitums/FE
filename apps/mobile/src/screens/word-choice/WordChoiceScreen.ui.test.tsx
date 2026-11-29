@@ -276,8 +276,8 @@ test("정답 보기를 탭하면 '다음'이 나타난다", () => {
   expect(screen.getByTestId("learning-shell-advance")).toBeInTheDocument();
 });
 
-// 정답을 알려 주지 않습니다 — 오답을 골라도 정답 보기는 판정을 지지 않습니다.
-test("오답 보기를 탭하면 그 보기만 incorrect이고 정답 보기는 여전히 none이다", () => {
+// 오답이면 정답을 알려 줍니다(D1-C 2026-11-28) — 고른 보기는 incorrect, 정답 보기는 correct입니다.
+test("오답 보기를 탭하면 그 보기는 incorrect이고 정답 보기는 correct로 드러난다", () => {
   renderOrdering();
 
   const answerIndex = ORDERING_QUESTIONS[0]!.answerIndex;
@@ -291,11 +291,11 @@ test("오답 보기를 탭하면 그 보기만 incorrect이고 정답 보기는 
   );
   expectChoiceResult(
     screen.getByTestId(`ui-lynx-option-selector-item-choice-${answerIndex}`),
-    "none",
+    "correct",
   );
 });
 
-test("오답을 골라도 정답 보기의 라벨에 접미사가 붙지 않는다", () => {
+test("오답을 고르면 정답 보기의 라벨에 correct answer가 붙는다(D1-C)", () => {
   renderOrdering();
 
   const answerIndex = ORDERING_QUESTIONS[0]!.answerIndex;
@@ -306,7 +306,7 @@ test("오답을 골라도 정답 보기의 라벨에 접미사가 붙지 않는�
   const answerLabel = screen
     .getByTestId(`ui-lynx-option-selector-item-choice-${answerIndex}`)
     .getAttribute("accessibility-label");
-  expect(answerLabel).not.toContain(", correct");
+  expect(answerLabel).toMatch(/, correct answer$/);
 });
 
 // 응답은 문항당 한 번뿐입니다 — 게이트가 리듀서라는 것의 `ui` 쪽 관찰입니다.
@@ -428,7 +428,8 @@ test("전부 오답이어도 완료 상태로 넘어가고 onFinish가 결과 �
       screen.getByTestId(`ui-lynx-option-selector-item-choice-${(question.answerIndex + 1) % 4}`),
       {},
     );
-    fireEvent.tap(screen.getByTestId("learning-shell-advance"), {});
+    // 틀리면 넘김 층 없이 Continue를 기다립니다(D1-C).
+    fireEvent.tap(screen.getByTestId("learning-shell-action"), {});
   }
   fireEvent.tap(screen.getByTestId("learning-shell-action"), {});
 
