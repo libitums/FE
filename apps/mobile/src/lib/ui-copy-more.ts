@@ -7,7 +7,7 @@ import { moreCopyJa as ja, moreCopyVi as vi } from "./ui-copy-more-asia";
 import { moreCopyMy as my, moreCopyTh as th } from "./ui-copy-more-th-my";
 import { moreCopyZhTw as zhTw } from "./ui-copy-more-zh-tw";
 import type { MoreCopy } from "./ui-copy-more.contract";
-import { wordbookSearchCopy } from "./ui-copy-wordbook-search";
+import { wordbookExtraCopy } from "./ui-copy-wordbook-search";
 
 export type { MoreCopy };
 
@@ -79,7 +79,7 @@ const en: MoreCopy = {
     star: (word) => `Star ${word}`,
     emptyStarred: "No starred words yet",
     emptyStarredBody: "Tap the star on a word to keep it here.",
-    search: wordbookSearchCopy.en,
+    ...wordbookExtraCopy.en,
   },
   review: {
     badge: "Word review",
@@ -177,7 +177,7 @@ const es: MoreCopy = {
     star: (word) => `Destacar ${word}`,
     emptyStarred: "Aún no hay palabras destacadas",
     emptyStarredBody: "Toca la estrella de una palabra para guardarla aquí.",
-    search: wordbookSearchCopy.es,
+    ...wordbookExtraCopy.es,
   },
   review: {
     badge: "Repaso de palabras",
@@ -268,7 +268,7 @@ const id: MoreCopy = {
     star: (word) => `Beri bintang ${word}`,
     emptyStarred: "Belum ada kata berbintang",
     emptyStarredBody: "Ketuk bintang pada sebuah kata untuk menyimpannya di sini.",
-    search: wordbookSearchCopy.id,
+    ...wordbookExtraCopy.id,
   },
   review: {
     badge: "Ulang kata",

@@ -12,14 +12,17 @@ afterEach(() => {
   cleanup();
 });
 
-function mount(entry: WordbookEntry | null = sampleEntries[2] ?? null) {
+function mount(
+  entry: WordbookEntry | null = sampleEntries[2] ?? null,
+  exampleSource: string | null = "src:example",
+) {
   const play = vi.fn<(source: string, slow: boolean) => void>();
   const onBack = vi.fn();
   const onPractice = vi.fn();
   render(
     <WordbookWordScreen
       entry={entry}
-      sound={{ sourceOf: (e) => `src:${e.roman}`, play }}
+      sound={{ sourceOf: (e) => `src:${e.roman}`, exampleSourceOf: () => exampleSource, play }}
       onBack={onBack}
       onPractice={onPractice}
     />,
@@ -88,4 +91,25 @@ test("WW-E1. 예문 영어가 빈 낱말 표 예문은 로마자만 — 끝에 �
   const text = screen.getByTestId(ids.word).textContent ?? "";
   expect(text).toContain("yeolsoe juseyo.");
   expect(text).not.toContain("yeolsoe juseyo. ·");
+});
+
+// ---------------------------------------------------------------- 예문 듣기(ADR-0214 D4, 사용자 채택 2026-11-29)
+
+test("WW-P1. 예문 옆 「Play example」 — 누르면 예문 소리를 보통 빠르기로, 이름 · flatten false", () => {
+  const { play } = mount();
+  const button = screen.getByTestId(ids.playExample);
+  expect(button).toHaveAttribute("accessibility-label", "Play example");
+  expect(button).toHaveAttribute("accessibility-traits", "button");
+  expect(button).toHaveAttribute("flatten", "false");
+  fireEvent.tap(button, {});
+  expect(play).toHaveBeenLastCalledWith("src:example", false);
+});
+
+test("WW-P2. 예문 소리가 없으면(음성 정보 파일에 없음) 단추를 두지 않는다 · 예문이 없으면 없다", () => {
+  mount(sampleEntries[2], null);
+  expect(screen.getByTestId(ids.word).textContent).toContain("물 좀 주세요.");
+  expect(screen.queryByTestId(ids.playExample)).not.toBeInTheDocument();
+  cleanup();
+  mount(sampleEntries[0]);
+  expect(screen.queryByTestId(ids.playExample)).not.toBeInTheDocument();
 });

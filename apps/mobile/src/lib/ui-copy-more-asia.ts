@@ -2,7 +2,7 @@
 // 태국어 · 미얀마어 덩어리는 `ui-copy-more-th-my.ts`에 있습니다.
 
 import type { MoreCopy } from "./ui-copy-more.contract";
-import { wordbookSearchCopy } from "./ui-copy-wordbook-search";
+import { wordbookExtraCopy } from "./ui-copy-wordbook-search";
 
 export const moreCopyJa: MoreCopy = {
   menu: {
@@ -74,7 +74,7 @@ export const moreCopyJa: MoreCopy = {
     star: (word) => `お気に入り ${word}`,
     emptyStarred: "お気に入りの単語はまだありません",
     emptyStarredBody: "単語の星をタップすると、ここに保存されます。",
-    search: wordbookSearchCopy.ja,
+    ...wordbookExtraCopy.ja,
   },
   review: {
     badge: "単語の復習",
@@ -171,7 +171,7 @@ export const moreCopyVi: MoreCopy = {
     star: (word) => `Gắn sao ${word}`,
     emptyStarred: "Chưa có từ nào được gắn sao",
     emptyStarredBody: "Chạm vào ngôi sao của một từ để lưu nó ở đây.",
-    search: wordbookSearchCopy.vi,
+    ...wordbookExtraCopy.vi,
   },
   review: {
     badge: "Ôn từ",

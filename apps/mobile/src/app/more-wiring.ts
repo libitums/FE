@@ -22,7 +22,7 @@ import { composeClipOf } from "../lib/letters/compose-quiz";
 import { jamoClipOf } from "../lib/letters/jamo";
 import { letterAudioSourceOf } from "../screens/letters/letters-audio";
 import type { LetterSoundPort } from "../screens/letters/letters.contract";
-import type { WordbookFilter, WordSoundPort } from "../screens/wordbook/wordbook.contract";
+import type { WordbookFilter, WordDetailSoundPort } from "../screens/wordbook/wordbook.contract";
 import type { SettingsEventSink } from "../screens/settings/settings.contract";
 import type { EpisodeContent } from "./episode-content";
 import { loadCurrentWordbook, todayLocal, updateCurrentWordbook } from "./learning-trail-port";
@@ -38,7 +38,7 @@ export type MoreWiring = {
   readonly letterSound: LetterSoundPort;
   /** 합치기 퀴즈의 정답 뒤 음절 소리를 저절로 낼지(설정 Auto-play — 레슨 정답 음성과 같은 값, ADR-0173). */
   readonly autoPlay: AutoPlayAudio;
-  readonly wordSound: WordSoundPort;
+  readonly wordSound: WordDetailSoundPort;
   readonly emit: (event: MoreEventInput) => void;
   /** 메뉴 줄 — more 탭으로 가며 그 화면을 루트로(설정이면 `settings_opened`, Letters면 열어 본 기록). */
   readonly onSelectMoreRoot: (root: MoreRoot, nav: Nav) => void;
@@ -98,6 +98,12 @@ export function moreWiring(args: MoreWiringArgs): MoreWiring {
     wordSound: {
       sourceOf: (entry) =>
         contentAudioSourceOf(entry.audioId ?? undefined, entry.ko, episodeContent.imageUrlOf),
+      exampleSourceOf: (entry) =>
+        contentAudioSourceOf(
+          entry.exampleAudioId ?? undefined,
+          entry.example?.ko ?? "",
+          episodeContent.imageUrlOf,
+        ),
       play: (source, slow) => void playAudio(source, noop, slow ? SLOW_PLAYBACK_RATE : undefined),
     },
     emit,

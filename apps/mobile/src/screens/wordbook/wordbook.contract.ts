@@ -8,6 +8,11 @@ export type WordSoundPort = {
   readonly play: (source: string, slow: boolean) => void;
 };
 
+/** 단어 자세히의 소리 포트 — 낱말 소리에 더해 보이는 예문의 재생 주소(없으면 null, ADR-0214 D4 「Play example」). */
+export type WordDetailSoundPort = WordSoundPort & {
+  readonly exampleSourceOf: (entry: WordbookEntry) => string | null;
+};
+
 export type WordbookFilter = "all" | "starred" | "new" | "review" | "known";
 
 export type WordbookScreenProps = {
@@ -26,7 +31,7 @@ export type WordbookScreenProps = {
 export type WordbookWordScreenProps = {
   /** 카탈로그에서 사라졌으면 null — 뒤로만 남습니다. */
   readonly entry: WordbookEntry | null;
-  readonly sound: WordSoundPort;
+  readonly sound: WordDetailSoundPort;
   readonly onBack: () => void;
   readonly onPractice: () => void;
 };
@@ -55,6 +60,7 @@ export const wordbookTestIds = {
   word: "wordbook-word",
   listen: "wordbook-listen",
   slow: "wordbook-slow",
+  playExample: "wordbook-play-example",
   practice: "wordbook-practice",
   back: "wordbook-back",
   review: "wordbook-review",
