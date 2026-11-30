@@ -230,7 +230,7 @@ Section 3의 Supabase 행에 「learner profile (name and country you enter)」�
 
 ⟨2026-11-14 — 엽전 출시 · 메신저 · 새 친구 이벤트([ADR-0029](adr/0029-product-analytics-posthog.md) 「D3 목적 구분」)⟩ 새 PostHog 이벤트 열넷은 영역 · 화면 선택 · 인물 · 에피소드 id · 엽전 수 · 머문 초 · 첫 실행 뒤 날 수만 싣고 메시지 본문 · 개인정보는 싣지 않는다. 마일스톤 둘은 사람 속성 `first_lesson_day` · `first_chat_day`(날 수)를 한 번 쓴다. 새 기기 키 둘(`libitum.analytics.first-open-day` · `libitum.analytics.milestones`)은 기기 밖으로 나가지 않는다. 제품 상호작용 신고 항목 안이라 App Store 신고는 바뀌지 않는다.
 
-⟨2026-11-30 — 강제 업데이트 화면 식별([ADR-0086](adr/0086-app-version-and-forced-update.md) D6 개정)⟩ 업데이트가 필요해 막힌 실행은 `app_update_required_shown` 직전에 PostHog `identify`를 한 번 부른다 — 저장된 세션이 있으면 기존 사용자 ID(위 표 「사용자 ID」 그대로), 없으면 새 기기 키 `libitum.analytics.device-id`의 무작위 ID(`device-` + UUID v4, IDFA · IDFV 아님). 무작위 ID는 PostHog distinct id로 나가므로 **기기 ID 성격의 값이 Analytics 목적으로 PostHog에 간다** — 위 표 「기기 ID」 행의 목적에 `Analytics`가 없다. ⚠ **App Store 응답에 `Analytics`를 더할지는 사용자 확인 필요**(위 Sentry 설치 ID와 같은 판단 자리). 계정 삭제 · 로그아웃으로 지우지 않고 앱 삭제로 사라진다.
+⟨2026-11-30 — 강제 업데이트 화면 식별([ADR-0086](adr/0086-app-version-and-forced-update.md) D6 개정)⟩ 업데이트가 필요해 막힌 실행은 저장된 세션이 있을 때만 `app_update_required_shown` 직전에 PostHog `identify`를 한 번 부른다 — 기존 사용자 ID(위 표 「사용자 ID」 그대로). 세션이 없으면 식별하지 않는다. 새 기기 키 · 새 식별자는 없고 App Store 신고 항목은 바뀌지 않는다.
 
 ## 비회원 진입 — 기기 전용 표식 · 진행 (2026-11-06)
 

@@ -157,9 +157,9 @@ const analytics = __BACKGROUND__ ? productAnalyticsSession() : noAnalyticsSessio
   성질 때문에 실행마다 첫 식별은 `$identify` + `$set` 경로다. `identified_only`라 익명 구간에는 붙지 않는다.
 - ⟨2026-11-30 — 적용 기록이고 이 D8을 바꾸지 않는다⟩ **식별 자리가 하나 늘었다 — 강제 업데이트 화면.**
   [ADR-0086](0086-app-version-and-forced-update.md) D6 개정: 막힌 실행은 세션 갱신에 닿지 않아 `app_update_required_shown`이
-  익명 · 사람 없음으로 나갔으므로, 이벤트 직전에 저장된 세션 토큰의 `sub`(읽기만), 없으면 저장소의 기기 분석 ID
-  (`libitum.analytics.device-id`)로 식별한다. 이 기기 ID는 그 화면에서만 쓰고 SDK 익명 ID는 여전히 메모리뿐이다 —
-  다른 익명 구간(온보딩 · 로그인 · 비회원)은 그대로 실행마다 새 ID다.
+  익명 · 사람 없음으로 나갔으므로, 이벤트 직전에 저장된 세션 토큰의 `sub`를 읽어(갱신 없이) 식별한다. 세션이 없으면
+  식별하지 않는다 — 기기 분석 ID를 따로 두자는 안은 사용자 결정으로 뺐고, 익명 ID는 여전히 메모리뿐이다(비회원은 그
+  측정의 범위 밖).
 
 ### D9. 끄는 것
 

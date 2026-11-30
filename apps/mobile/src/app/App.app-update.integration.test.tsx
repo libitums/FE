@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@lynx-js/react/testing-library";
 
 import { APP_POLICY_KEY } from "../lib/app-policy";
-import { analyticsDeviceIdStorageKey } from "../lib/analytics-device-id";
 import { authSessionStorageKey, serializeAuthSession } from "../lib/auth-session";
 import type { EntryEvent } from "../lib/entry-flow";
 import { bootContentApp, settle } from "./test-helpers/episode-content-boot";
@@ -122,8 +121,9 @@ test("[IU6] Update를 누르면 호스트 모듈이 한 번 불리고, 못 열�
 });
 
 // ------------------------------------------------------------------------- IU7 ~ IU9
-// 강제 업데이트 화면의 이벤트가 그 기기의 사람에게 붙는다(ADR-0086 D6 개정 2026-11-30) — 저장된 세션의 사용자 ID,
-// 없으면 저장소에 남는 기기 분석 ID로 **이벤트보다 먼저** 식별합니다. 세션 갱신 · 앱 진입은 그대로 0입니다.
+// 강제 업데이트 화면의 이벤트가 로그인 사용자에게 붙는다(ADR-0086 D6 개정 2026-11-30) — 저장된 세션의 사용자 ID로
+// **이벤트보다 먼저** 식별합니다. 세션이 없으면(비회원) 식별하지 않고 익명 그대로입니다 — 익명 ID를 기기에 두지 않는다
+// (ADR-0029 D8). 세션 갱신 · 앱 진입은 그대로 0입니다.
 
 /** 식별 · 이벤트를 한 줄로 적어 순서를 봅니다. */
 function recordingAnalytics() {
@@ -136,11 +136,16 @@ function recordingAnalytics() {
   return { log, analyticsUser, onEntryEvent };
 }
 
-const DEVICE_ID = /^device-[0-9a-f-]{36}$/;
+/** 부팅 전에 없던 저장소 키 가운데 분석 ID처럼 보이는 것 — 기기에 식별자를 새로 두지 않는지 봅니다. */
+function newIdentityKeys(store: Map<string, string>, before: readonly string[]): string[] {
+  return [...store.keys()].filter(
+    (key) => !before.includes(key) && /device|distinct|anon/i.test(key),
+  );
+}
 
 test("[IU7] 저장된 세션이 있으면 그 사용자 ID로 식별한 뒤 이벤트를 낸다 — 세션 갱신은 하지 않는다", async () => {
   const { log, analyticsUser, onEntryEvent } = recordingAnalytics();
-  const { store, urls } = await boot({
+  const { urls } = await boot({
     content: { "app-policy.json": policy({ android: 7 }) },
     preStore: {
       [authSessionStorageKey]: serializeAuthSession({
@@ -157,42 +162,28 @@ test("[IU7] 저장된 세션이 있으면 그 사용자 ID로 식별한 뒤 이�
   expect(screen.getByTestId("update-required-screen-title")).toBeInTheDocument();
   expect(log).toEqual(["identify:user-update-7", "event:app_update_required_shown"]);
   expect(urls.some((url) => url.includes("grant_type=refresh_token"))).toBe(false);
-  expect(store.has(analyticsDeviceIdStorageKey)).toBe(false);
 });
 
-test("[IU8] 세션이 없으면(비회원) 기기 분석 ID로 식별한 뒤 이벤트를 내고, 다음 실행도 같은 ID다", async () => {
-  const first = recordingAnalytics();
+test("[IU8] 세션이 없으면(비회원) 식별하지 않고 익명 이벤트만 내며, 기기 ID도 저장하지 않는다", async () => {
+  const { log, analyticsUser, onEntryEvent } = recordingAnalytics();
+  const preStore = { [guestMarkerKey]: "1" };
   const { store } = await boot({
     content: { "app-policy.json": policy({ android: 7 }) },
     withoutSession: true,
-    preStore: { [guestMarkerKey]: "1" },
+    preStore,
     globalProps: android(6),
-    analyticsUser: first.analyticsUser,
-    onEntryEvent: first.onEntryEvent,
+    analyticsUser,
+    onEntryEvent,
   });
-  const deviceId = store.get(analyticsDeviceIdStorageKey) ?? "";
 
-  expect(deviceId).toMatch(DEVICE_ID);
-  expect(first.log).toEqual([`identify:${deviceId}`, "event:app_update_required_shown"]);
   expect(screen.getByTestId("update-required-screen-title")).toBeInTheDocument();
-
-  cleanup();
-  const second = recordingAnalytics();
-  await boot({
-    content: { "app-policy.json": policy({ android: 7 }) },
-    withoutSession: true,
-    preStore: { [guestMarkerKey]: "1", [analyticsDeviceIdStorageKey]: deviceId },
-    globalProps: android(6),
-    analyticsUser: second.analyticsUser,
-    onEntryEvent: second.onEntryEvent,
-  });
-
-  expect(second.log).toEqual([`identify:${deviceId}`, "event:app_update_required_shown"]);
+  expect(log).toEqual(["event:app_update_required_shown"]);
+  expect(newIdentityKeys(store, Object.keys(preStore))).toEqual([]);
 });
 
-test("[IU9] 막지 않는 실행은 이 자리에서 식별하지 않고 기기 분석 ID도 짓지 않는다", async () => {
+test("[IU9] 막지 않는 실행은 이 자리에서 식별하지 않는다", async () => {
   const { log, analyticsUser } = recordingAnalytics();
-  const { store } = await boot({
+  await boot({
     content: { "app-policy.json": policy({ android: 7 }) },
     withoutSession: true,
     preStore: { [guestMarkerKey]: "1" },
@@ -202,5 +193,4 @@ test("[IU9] 막지 않는 실행은 이 자리에서 식별하지 않고 기기 
 
   expect(screen.getByTestId("ui-lynx-bottom-navigator-item-journey")).toBeInTheDocument();
   expect(log).toEqual([]);
-  expect(store.has(analyticsDeviceIdStorageKey)).toBe(false);
 });
