@@ -24,9 +24,12 @@ type ResendThread = ThreadLike & {
 const isMine = (message: ChatMessage): boolean => message.kind === "text" && message.from === "me";
 const isReply = (message: ChatMessage): boolean =>
   message.kind === "text" && message.from === "them";
+// 답 한 통은 말(text)과 지문(action) 줄로 나뉘어 섭니다(companion-parse bubblesOf) — 지문 줄도 그 답의 일부입니다.
+const isReplyLine = (message: ChatMessage): boolean =>
+  isReply(message) || message.kind === "action";
 
 /**
- * 고친 문장으로 다시 보낼 수 있는 내 글 id입니다 — 마지막 내 글이고 그 뒤는 캐릭터 글 답뿐이며 답을 기다리는 중이 아닐 때
+ * 고친 문장으로 다시 보낼 수 있는 내 글 id입니다 — 마지막 내 글이고 그 뒤는 캐릭터 답(말 · 지문 줄)뿐이며 답을 기다리는 중이 아닐 때
  * (서버 replaces_message_id: 그 뒤에 그 답이 아닌 메시지가 오면 409 not_latest_message).
  */
 export function resendableMessageId(thread: ThreadLike, waiting: boolean): string | null {
@@ -34,7 +37,7 @@ export function resendableMessageId(thread: ThreadLike, waiting: boolean): strin
   for (let index = thread.messages.length - 1; index >= 0; index -= 1) {
     const message = thread.messages[index] as ChatMessage;
     if (isMine(message)) return message.id;
-    if (!isReply(message)) return null;
+    if (!isReplyLine(message)) return null;
   }
   return null;
 }
