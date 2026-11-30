@@ -45,6 +45,8 @@ const staggerLiteralFiles = [
   "apps/mobile/src/screens/launch/launch.css",
   "apps/mobile/src/screens/signup-reward/signup-reward.css",
 ];
+// 롤플레이 Next 채움 2초(사용자 결정 2026-11-30, ADR-0201 D6 적용 2 개정).
+const roleplayNextFill = "apps/mobile/src/screens/roleplay-story/roleplay-next-fill.css";
 
 function runCheck(scriptPath) {
   const result = spawnSync(process.execPath, [scriptPath], { encoding: "utf8" });
@@ -80,7 +82,7 @@ test("[LM1′] 저장소 전체(CSS + 소스, scale-literal 포함)에 lint:moti
   assert.equal(status, 0, output);
 });
 
-test("[LM1] allowlist는 narrative-background.css · 지표 모션 두 파일 · 문화 카드 뒤집기 · 등장 모션 두 파일 · 다시 풀기 배지 · 무제한 칩 빛 훑기 · 순위 모션 · 스토리 진행 막대 · 차례 지연 리터럴 두 파일이고 모두 실제로 존재한다", () => {
+test("[LM1] allowlist는 narrative-background.css · 지표 모션 두 파일 · 문화 카드 뒤집기 · 등장 모션 두 파일 · 다시 풀기 배지 · 무제한 칩 빛 훑기 · 순위 모션 · 스토리 진행 막대 · 차례 지연 리터럴 두 파일 · 롤플레이 Next 채움이고 모두 실제로 존재한다", () => {
   const allowlist = JSON.parse(readFileSync(path.join(here, "allowlist.json"), "utf8"));
   assert.deepEqual(
     allowlist.map((entry) => entry.path),
@@ -94,6 +96,7 @@ test("[LM1] allowlist는 narrative-background.css · 지표 모션 두 파일 ·
       rankingMotion,
       storyProgress,
       ...staggerLiteralFiles,
+      roleplayNextFill,
     ],
   );
   for (const file of [
@@ -106,6 +109,7 @@ test("[LM1] allowlist는 narrative-background.css · 지표 모션 두 파일 ·
     rankingMotion,
     storyProgress,
     ...staggerLiteralFiles,
+    roleplayNextFill,
   ]) {
     assert.ok(readFileSync(path.join(repoRoot, file), "utf8").length > 0, file);
   }
@@ -163,6 +167,7 @@ test("[LM3′] allowlist에서 narrative-background.css를 빼면 그 파일의 
       path: file,
       reason: "토큰에 없는 차례 지연(ADR-0212 개정 1)",
     })),
+    { path: roleplayNextFill, reason: "롤플레이 Next 채움 2초(ADR-0201 D6 적용 2 개정)" },
   ]);
   try {
     for (const root of roots) {

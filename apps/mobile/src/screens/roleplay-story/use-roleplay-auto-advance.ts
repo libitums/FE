@@ -13,6 +13,8 @@ export const ROLEPLAY_REPLY_WAIT_CAP_MS = 10_000;
 export type RoleplayAutoAdvance = {
   /** 내 문장 소리가 끝났을 때 — 그 소리를 낸 턴의 번호와 함께 부릅니다(늦게 온 이전 턴 신호는 버립니다). */
   readonly replyEnded: (turn: number) => void;
+  /** 저절로 넘김을 기다리는 중인가 — 맞힌 국면이고 이 턴에 앱이 뒤로 가지 않았을 때(Next 채움이 섭니다). */
+  readonly pending: boolean;
 };
 
 export function useRoleplayAutoAdvance(input: {
@@ -60,6 +62,7 @@ export function useRoleplayAutoAdvance(input: {
   });
 
   return {
+    pending: correct && awayAt !== turn,
     replyEnded: (ended) => {
       "background only";
       setReplyEndedAt(ended);

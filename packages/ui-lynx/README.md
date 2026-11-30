@@ -115,6 +115,9 @@ import "@libitums/ui-lynx/styles.css";
 <PageIndicator pageCount={4} currentPage={2} />;
 ```
 
+`Button`의 `underlay`는 surface 안 라벨 · 아이콘 아래에 깔리는 층이다(예: 저절로 넘김을 알리는 진행 채움).
+surface 모양으로 잘리고 접근성 트리 밖이며, 층의 모양 · 움직임은 소비자가 정한다.
+
 `AnswerLabel`은 한 문제의 답안 판정을 나타내는 비조작 표시 요소다. Pending에는 과제별
 `label`이 필요하고 Correct·Incorrect는 각각 `Correct`, `Incorrect`를 기본으로 쓴다.
 `result`, `emphasis`, `size`는 독립적으로 조합하며 판정 tone과 icon은 component가 결정한다.

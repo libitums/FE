@@ -306,6 +306,21 @@ D3의 「앞뒤 낱말 공짜」를 고친다. 마디마다 맞춘 구간의 시
 - 측정: `roleplay_story_turn_answered`의 `grade: close`는 이미 실린다 — 이벤트 변화 없음.
 - 확인: unit `roleplay-panel` RP8 / ui `RoleplayTalkScreen.close.ui` RT-C1 ~ RT-C5.
 
+### 적용 2 개정 ⟨Next 채움⟩(2026-11-30, 브랜치 `feat/roleplay-next-fill`)
+
+- 사용자 말: Next가 보이는데 화면이 저절로 넘어가 헷갈린다. 시안 「안 2」(사용자 승인 2026-11-30): 저절로 넘김을 기다리는 동안 Next 버튼
+  안에 왼쪽부터 차는 채움을 둔다. **넘김 동작은 그대로**(최소 2초 · 내 문장 소리 끝 · 상한 10초 · 누르면 바로 · 뒤로 가면 멈춤).
+- **채움**: 맞힌 국면이고 이 턴에 앱이 뒤로 가지 않았을 때만 선다(`roleplayNextFillOf`). 2초(`ROLEPLAY_CORRECT_ADVANCE_MS`) 동안 `scaleX(0 → 1)`로
+  차고, 내 문장 소리가 아직이면 찬 채로 넘김을 기다린다. 틀림 · close(저절로 넘기지 않음) · 뒤로 간 뒤에는 없다.
+- **색**: 버튼 `brand-primary`(#F46B18) 위에 `brand-primary-pressed`(#B94208) — 시안 #E85A1E · #B83F12에 가장 가까운 토큰. 흰 라벨은 채움
+  위에 선다(흰 대 #B94208 약 5.5:1).
+- **움직임 줄이기**: 움직이지 않고 버튼 전체에 옅은 채움(`opacity-35`). 시안과 같음.
+- **접근성**: 버튼 이름 그대로, 채움 층은 `accessibility-elements-hidden`. 새 문구 없음.
+- 구현: 공용 `Button`에 `underlay`(surface 안 라벨 아래 층, surface 모양으로 잘림 · 낭독 밖)를 더했다. 2초 · `scaleX(0)`은 motion-literals
+  allowlist(콘텐츠 길이 예외 — 친구 스토리 진행 막대와 같은 방식).
+- 확인: unit `roleplay-panel` RP9 / ui `RoleplayTalkScreen.fill.ui` RT-F1 ~ RT-F7 · `Button.ui` BU5. 보고서
+  `docs/performance/reports/roleplay-next-fill-01.md`.
+
 ## 대가 · 알려진 한계
 
 - **뒤에 덧붙은 낱말은 공짜다**: 정답 뒤로 아무 낱말이나 붙여도 감점이 없다(전 앱 규칙도 뒤 낱말은 무시했다). 앞 낱말은 E2.

@@ -230,4 +230,26 @@ describe("Button motion 컨텍스트", () => {
       expect(reduced.container.querySelectorAll("[accessibility-elements-hidden]")).toHaveLength(0);
     },
   );
+  test("BU5. underlay는 surface 안 라벨 아래에 깔리고 접근성 트리 밖이다 — 없으면 층이 없다", () => {
+    const { unmount } = render(<Button label="계속" variant="brand" />);
+    expect(screen.queryByTestId("ui-lynx-button-underlay")).toBeNull();
+    expect(screen.getByTestId("ui-lynx-button").getAttribute("class")).not.toContain(
+      "ui-lynx-button-underlaid",
+    );
+    unmount();
+
+    render(<Button label="계속" variant="brand" underlay={<view data-testid="fill" />} />);
+    const button = screen.getByTestId("ui-lynx-button");
+    const layer = screen.getByTestId("ui-lynx-button-underlay");
+    expect(button.getAttribute("class")).toContain("ui-lynx-button-underlaid");
+    expect(button).toHaveAttribute("accessibility-label", "계속");
+    expect(layer).toHaveAttribute("accessibility-elements-hidden", "true");
+    expect(layer.querySelector('[data-testid="fill"]')).not.toBeNull();
+    // 라벨보다 앞(아래)에 깔립니다.
+    const surface = logicalChildren(button)[0];
+    const order = logicalChildren(surface).map((child) => child.getAttribute("data-testid"));
+    expect(order.indexOf("ui-lynx-button-underlay")).toBeLessThan(
+      order.indexOf("ui-lynx-button-label"),
+    );
+  });
 });

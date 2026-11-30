@@ -11,6 +11,8 @@ export type RoleplayVoices = {
   readonly stop: () => void;
   /** 힌트 「Hear it」 — 내 문장 소리. 틀었으면 `onHintListen`을 부릅니다. */
   readonly hear: () => void;
+  /** 맞힌 뒤 저절로 넘김을 기다리는 중인가(Next 채움). */
+  readonly advancing: boolean;
 };
 
 export function useRoleplayVoices(input: {
@@ -55,5 +57,5 @@ export function useRoleplayVoices(input: {
     audio.stop();
     if (playAudio(turn.replyAudioSource, () => {}) === "started") input.onHintListen();
   };
-  return { stop, hear };
+  return { stop, hear, advancing: autoAdvance.pending };
 }

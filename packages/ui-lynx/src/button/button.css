@@ -178,6 +178,30 @@
   transition: none;
 }
 
+/* underlay — surface 안 라벨 아래에 깔리는 층(진행 채움 등). surface 모양으로 자릅니다. */
+.ui-lynx-button-underlaid .ui-lynx-button-surface {
+  position: relative;
+}
+
+.ui-lynx-button-underlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ui-lynx-button-s .ui-lynx-button-underlay,
+.ui-lynx-button-m .ui-lynx-button-underlay {
+  border-radius: var(--libitum-radius-md);
+}
+
+.ui-lynx-button-l .ui-lynx-button-underlay,
+.ui-lynx-button-xl .ui-lynx-button-underlay {
+  border-radius: var(--libitum-radius-lg);
+}
+
 .ui-lynx-button-shade {
   position: absolute;
   top: 0;

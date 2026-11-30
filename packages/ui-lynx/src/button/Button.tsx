@@ -49,6 +49,15 @@ export function Button(props: ButtonProps) {
       bindtap={interactive ? handleTap : undefined}
     >
       <view className="ui-lynx-button-surface">
+        {props.underlay === undefined ? null : (
+          <view
+            className="ui-lynx-button-underlay"
+            data-testid="ui-lynx-button-underlay"
+            accessibility-elements-hidden={true}
+          >
+            {props.underlay}
+          </view>
+        )}
         {shaded ? (
           <view className="ui-lynx-button-shade" data-testid="ui-lynx-button-shade" />
         ) : null}
