@@ -47,6 +47,7 @@ Android `versionCode` 6 · iOS 빌드 11까지 올렸지만(#320) 옛 빌드를 
 ### D6. 측정 — `app_update_required_shown { platform, build, minBuild }`
 
 - 스플래시가 나가는 순간 막힐 때 1회, `entryEventSink`. 숫자는 문자열(분석 속성은 문자열 · 불리언뿐 — ADR-0029). 실행 수 대비 비율이 옛 빌드 잔존이다. 이름 목록 `analytics-event-names.ts` 39개.
+- ⟨2026-11-30 개정 — **사용자 결정**⟩ **로그인 사용자는 이벤트 앞에서 식별한다.** 막힌 실행은 세션 갱신에 닿지 않아(`storeSignedInSession`의 `identify`를 지나지 않는다) 이 이벤트가 실행마다 새 메모리 익명 ID(ADR-0029 D8) · `identified_only`라 사람 없음으로 나갔다 — 11-27 이후 761건 ≈ 「사람」 759, UUID 모양 distinct id 0. 「업데이트 화면을 봄 → 업데이트함」을 사람 단위로 이을 수 없었다. 이제 `app/update-required-identity.ts`가 이벤트 직전에 **저장된 세션 액세스 토큰의 `sub`만 읽어** 식별한다(갱신 · 앱 진입 0, 만료돼도 읽는다 — 다른 자리와 같은 `AnalyticsUser.identify`). **세션이 없으면(비회원 · 로그인 전) 식별하지 않는다** — 이벤트는 전처럼 익명이고, 익명 ID를 기기에 두지 않는다는 ADR-0029 D8을 그대로 지킨다. 그래서 **비회원은 이 측정의 범위 밖이다**(막힌 실행 수만 세고 사람 단위로 잇지 않는다). 처음 안의 「비회원은 기기 분석 ID 저장」은 같은 날 사용자 결정으로 뺐다. 막지 않는 실행 · 다른 화면의 식별은 그대로다. 화면 · 문구 · 「막히면 진입 없음」 · 저장소 키 · App Store 신고 변경 0. 검증: integration `App.app-update` IU7 ~ IU9.
 
 ### D7. 300줄 · 토큰 · 스레드
 

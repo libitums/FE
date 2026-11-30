@@ -2,9 +2,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, screen, within } from "@lynx-js/react/testing-library";
 
 import { APP_POLICY_KEY } from "../lib/app-policy";
+import { authSessionStorageKey, serializeAuthSession } from "../lib/auth-session";
 import type { EntryEvent } from "../lib/entry-flow";
 import { bootContentApp, settle } from "./test-helpers/episode-content-boot";
 import type { BootOptions } from "./test-helpers/episode-content-boot";
+import { guestMarkerKey, jwtFor } from "./test-helpers/guest-entry";
 import { setGlobalProps } from "./test-helpers/journey-map-host";
 import { passSplash } from "./test-helpers/pass-splash";
 
@@ -116,4 +118,79 @@ test("[IU6] Update를 누르면 호스트 모듈이 한 번 불리고, 못 열�
   expect(openStore).toHaveBeenCalledTimes(1);
   expect(screen.getByTestId("update-required-screen-failure")).toBeInTheDocument();
   expect(screen.getByTestId("update-required-screen-title")).toBeInTheDocument();
+});
+
+// ------------------------------------------------------------------------- IU7 ~ IU9
+// 강제 업데이트 화면의 이벤트가 로그인 사용자에게 붙는다(ADR-0086 D6 개정 2026-11-30) — 저장된 세션의 사용자 ID로
+// **이벤트보다 먼저** 식별합니다. 세션이 없으면(비회원) 식별하지 않고 익명 그대로입니다 — 익명 ID를 기기에 두지 않는다
+// (ADR-0029 D8). 세션 갱신 · 앱 진입은 그대로 0입니다.
+
+/** 식별 · 이벤트를 한 줄로 적어 순서를 봅니다. */
+function recordingAnalytics() {
+  const log: string[] = [];
+  const analyticsUser = {
+    identify: (userId: string) => void log.push(`identify:${userId}`),
+    reset: () => void log.push("reset"),
+  };
+  const onEntryEvent = (event: EntryEvent) => void log.push(`event:${event.name}`);
+  return { log, analyticsUser, onEntryEvent };
+}
+
+/** 부팅 전에 없던 저장소 키 가운데 분석 ID처럼 보이는 것 — 기기에 식별자를 새로 두지 않는지 봅니다. */
+function newIdentityKeys(store: Map<string, string>, before: readonly string[]): string[] {
+  return [...store.keys()].filter(
+    (key) => !before.includes(key) && /device|distinct|anon/i.test(key),
+  );
+}
+
+test("[IU7] 저장된 세션이 있으면 그 사용자 ID로 식별한 뒤 이벤트를 낸다 — 세션 갱신은 하지 않는다", async () => {
+  const { log, analyticsUser, onEntryEvent } = recordingAnalytics();
+  const { urls } = await boot({
+    content: { "app-policy.json": policy({ android: 7 }) },
+    preStore: {
+      [authSessionStorageKey]: serializeAuthSession({
+        accessToken: jwtFor("user-update-7"),
+        refreshToken: "stored-refresh-token",
+        expiresAt: 1,
+      }),
+    },
+    globalProps: android(6),
+    analyticsUser,
+    onEntryEvent,
+  });
+
+  expect(screen.getByTestId("update-required-screen-title")).toBeInTheDocument();
+  expect(log).toEqual(["identify:user-update-7", "event:app_update_required_shown"]);
+  expect(urls.some((url) => url.includes("grant_type=refresh_token"))).toBe(false);
+});
+
+test("[IU8] 세션이 없으면(비회원) 식별하지 않고 익명 이벤트만 내며, 기기 ID도 저장하지 않는다", async () => {
+  const { log, analyticsUser, onEntryEvent } = recordingAnalytics();
+  const preStore = { [guestMarkerKey]: "1" };
+  const { store } = await boot({
+    content: { "app-policy.json": policy({ android: 7 }) },
+    withoutSession: true,
+    preStore,
+    globalProps: android(6),
+    analyticsUser,
+    onEntryEvent,
+  });
+
+  expect(screen.getByTestId("update-required-screen-title")).toBeInTheDocument();
+  expect(log).toEqual(["event:app_update_required_shown"]);
+  expect(newIdentityKeys(store, Object.keys(preStore))).toEqual([]);
+});
+
+test("[IU9] 막지 않는 실행은 이 자리에서 식별하지 않는다", async () => {
+  const { log, analyticsUser } = recordingAnalytics();
+  await boot({
+    content: { "app-policy.json": policy({ android: 7 }) },
+    withoutSession: true,
+    preStore: { [guestMarkerKey]: "1" },
+    globalProps: android(7),
+    analyticsUser,
+  });
+
+  expect(screen.getByTestId("ui-lynx-bottom-navigator-item-journey")).toBeInTheDocument();
+  expect(log).toEqual([]);
 });

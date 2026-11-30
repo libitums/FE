@@ -8,6 +8,7 @@ import { authSessionStorageKey, serializeAuthSession } from "../../lib/auth-sess
 import { minimalRoleplayTurnWire } from "../../lib/episode-content.test-support";
 import { entrySplashDurationMs } from "../../lib/entry-flow";
 import type { EntryEvent } from "../../lib/entry-flow";
+import type { AnalyticsUser } from "../../lib/analytics-user.contract";
 import { learningItemGuideSeenStorageKey } from "../../lib/learning-item-guide";
 import { allLearningItemGuidesSeenValue } from "../../lib/learning-item-guide.test-support";
 import { sha256Hex, utf8Bytes } from "../../lib/sha256";
@@ -136,6 +137,10 @@ export type BootOptions = {
   readonly progressSeed?: ProgressSeedShape;
   /** 호스트의 연결 문자열(`NetworkStatusModule.current`, 예: `cellular:metered`). 없으면 옛 호스트입니다. */
   readonly network?: string;
+  /** 분석 사용자 자리 — `App`의 `analyticsUser`로 넘깁니다(강제 업데이트 화면의 식별 — ADR-0086 D6 개정). */
+  readonly analyticsUser?: AnalyticsUser;
+  /** true면 저장된 로그인 세션 없이 부팅합니다(비회원 · 로그인 전 기기). */
+  readonly withoutSession?: boolean;
 };
 
 export type Booted = { readonly urls: string[]; readonly store: Map<string, string> };
@@ -143,7 +148,9 @@ export type Booted = { readonly urls: string[]; readonly store: Map<string, stri
 /** 로그인된 설치로 부팅합니다(`renderSignedInApp`과 같은 순서) — 콘텐츠 요청을 이 대역이 받습니다. */
 export async function bootContentApp(options: BootOptions): Promise<Booted> {
   const store = new Map<string, string>();
-  store.set(authSessionStorageKey, serializeAuthSession(signedInBootSession));
+  if (options.withoutSession !== true) {
+    store.set(authSessionStorageKey, serializeAuthSession(signedInBootSession));
+  }
   store.set(learningItemGuideSeenStorageKey, allLearningItemGuidesSeenValue);
   for (const [key, value] of Object.entries(options.preStore ?? {})) store.set(key, value);
   if (options.allowEpisodes !== undefined)
@@ -196,6 +203,7 @@ export async function bootContentApp(options: BootOptions): Promise<Booted> {
       {...(options.onEvent === undefined ? {} : { episodeIntroEventSink: options.onEvent })}
       {...(options.onEntryEvent === undefined ? {} : { entryEventSink: options.onEntryEvent })}
       {...(options.progressSeed === undefined ? {} : { progressSeed: options.progressSeed })}
+      {...(options.analyticsUser === undefined ? {} : { analyticsUser: options.analyticsUser })}
     />,
   );
   if (options.splash === "hold") {

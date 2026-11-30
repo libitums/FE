@@ -47,6 +47,7 @@ import { probeEntryRouteAfterLogin } from "./returning-learner-probe";
 import { entryScreenAfterLogin } from "./screen-routing";
 import { resumeSignupOrEnterApp, signupStepOpener } from "./signup-resume";
 import { storeSignedInSession } from "./store-session";
+import { identifyForUpdateRequired } from "./update-required-identity";
 
 export type EntryWiringArgs = {
   readonly entryEventSink: EntryEventSink;
@@ -135,6 +136,7 @@ export function entryWiring({
       const policy = loadStoredAppPolicy();
       if (appUpdateDecision(appVersion, policy) === "required" && appVersion !== null) {
         const minBuild = policy?.minBuild[appVersion.platform] ?? appVersion.build;
+        identifyForUpdateRequired(analyticsUser); // 이벤트 앞 식별 — 저장소 읽기만(ADR-0086 D6 개정)
         entryEventSink?.(appUpdateRequiredEvent(appVersion, minBuild));
         dispatch({ type: "replace", screen: { name: "update-required" } });
         return;
