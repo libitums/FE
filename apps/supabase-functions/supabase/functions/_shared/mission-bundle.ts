@@ -145,6 +145,8 @@ function missionEntry(mission: MissionDefinition) {
     goals: mission.goals,
     targetExpressions: mission.targetExpressions,
     turnLimit: mission.turnLimit,
+    // 대화 화면의 배경 그림(ADR-0193 D17) — 실험실 플레이어가 앱과 같은 그림을 깔게 싣습니다. 없는 미션은 칸을 두지 않습니다.
+    ...(mission.sceneArt === undefined ? {} : { sceneArt: mission.sceneArt }),
     turnSystemStable: turnSystemStable(mission, missionCounterpartBase(mission, null)),
     missionBrief: missionBrief(mission),
   };
