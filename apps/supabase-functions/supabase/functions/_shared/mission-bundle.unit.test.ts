@@ -82,7 +82,18 @@ describe("미션 실험실 번들", () => {
       expect(placeholders(bundle.prompts.turnDynamic)).toContain(name);
     for (const name of ["mission_brief", "goal_id", "goal_criteria", "transcript"])
       expect(placeholders(bundle.prompts.hint.user)).toContain(name);
-    expect(bundle.missions.map((mission) => mission.id)).toEqual(["u01-water", "u06-cafe"]);
+    expect(bundle.missions.map((mission) => mission.id)).toEqual([
+      "u01-water",
+      "u02-checkin",
+      "u03-mina",
+      "u04-directions",
+      "u05-baekban",
+      "u06-cafe",
+      "u07-jaemin",
+      "u08-umbrella",
+      "u09-subway",
+      "u10-laundry",
+    ]);
   });
 
   test("MB3. 미션의 고정 프롬프트는 다 채워져 있고, 캐스트만 바탕 칸이 있다", () => {
@@ -91,9 +102,13 @@ describe("미션 실험실 번들", () => {
       expect(mission.turnSystemStable).not.toMatch(/\{\{[a-z][a-z0-9_]*\}\}/);
       expect(mission.missionBrief).toContain(mission.scene);
     }
-    const [water, cafe] = bundle.missions;
-    expect(cafe?.turnSystemStable).toContain("- Name: 한도윤 (22세)");
-    expect(water?.turnSystemStable).not.toContain("- Name:");
+    const byId = (id: string) => bundle.missions.find((mission) => mission.id === id);
+    expect(byId("u06-cafe")?.turnSystemStable).toContain("- Name: 한도윤 (22세)");
+    expect(byId("u02-checkin")?.turnSystemStable).toContain("- Name: 정윤경 (69세)");
+    expect(byId("u03-mina")?.turnSystemStable).toContain("- Name: 미나 (25~26세)");
+    expect(byId("u07-jaemin")?.turnSystemStable).toContain("- Name: 서재민 (29세)");
+    for (const id of ["u01-water", "u05-baekban", "u09-subway", "u10-laundry"])
+      expect(byId(id)?.turnSystemStable, id).not.toContain("- Name:");
   });
 
   test("MB4. 교정 프롬프트는 서버의 교정 글 · 스키마를 자리표로 뽑은 것이다", () => {
@@ -101,7 +116,7 @@ describe("미션 실험실 번들", () => {
     expect(placeholders(feedback.user).sort()).toEqual(
       ["context", "counterpart_label", "counterpart_role", "learner_text"].sort(),
     );
-    expect(placeholders(feedback.system)).toEqual(["learner_l1"]);
+    expect(placeholders(feedback.system)).toEqual(["learner_l1", "taught_expressions"]);
     expect(feedback.system).toContain("You give feedback on one chat message");
     expect(feedback.user).toContain("Character: {{counterpart_label}} ({{counterpart_role}})");
     expect(feedback.user).toContain(

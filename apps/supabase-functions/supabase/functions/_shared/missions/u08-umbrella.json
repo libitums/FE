@@ -1,0 +1,105 @@
+{
+  "id": "u08-umbrella",
+  "episodeId": "u08-umbrella",
+  "version": 1,
+  "title": {
+    "ko": "우산 빌리기",
+    "en": "Borrow an umbrella"
+  },
+  "scene": "저녁, 카페 끌림 문 밖 처마 밑. 갑자기 굵은 비가 쏟아진다. 학습자는 우산 없이 숙소(익선 게스트하우스, 걸어서 5분)에 가려다 처마 밑에 서 있다. 카페 문이 열리고 낮에 창가 자리 일로 잠깐 말을 나눈 셔츠 차림의 남자가 검은 장우산을 들고 나온다(서로 이름은 모른다). 사실(이 밖의 것은 지어내지 않는다): 남자는 장우산을 학습자에게 빌려주려 한다. 남자 가방에는 작은 접이식 우산이 하나 더 있고, 집이 가깝다. 남자는 보통 저녁에 카페 끌림에 온다(아침에는 없다). 우산은 천천히 돌려줘도 된다. 연락처는 주고받지 않는다.",
+  "counterpart": {
+    "characterId": "jaemin",
+    "label": "창가 손님",
+    "role": "카페 끌림의 단골 손님. 비 오는 처마 밑에 선 학습자에게 우산을 빌려준다.",
+    "relation": "낮에 자리 일로 잠깐 말을 나눈 사이. 이름을 모른다. 담백하게 친절하다.",
+    "register": "차분하고 짧은 존댓말(「우산 없으시죠?」 · 「이거 쓰세요」 · 「천천히 주세요」). 학습자가 반말을 해도 모든 문장을 「-요」 · 「-습니다」로 끝낸다.",
+    "samples": [
+      "우산 없으시죠? 이거 쓰세요.",
+      "저는 집이 가까워요.",
+      "저는 우산이 하나 더 있어요.",
+      "천천히 주세요."
+    ],
+    "farewells": [
+      "안녕히 가세요",
+      "조심히 가세요",
+      "조심해서 가세요",
+      "들어가세요",
+      "내일 봬요",
+      "다음에 봬요"
+    ],
+    "base": {
+      "name": "서재민",
+      "age": "29세",
+      "job": "테크 회사 B2B 세일즈 담당자",
+      "speech": "차분한 구어. 짧고 정확하게 말하고 리액션은 작다. 건조한 농담을 툭 던진다"
+    },
+    "learnerRegister": "polite",
+    "learnerRegisterNote": "이름도 모르는 어른 손님 사이 — 학습자는 존댓말(-요 · -습니다)로 말해야 한다.",
+    "voice": "hBLOHZ3ct4ofaRNnBHcs"
+  },
+  "opening": {
+    "ko": "우산 없으시죠? 이거 쓰세요.",
+    "roman": "usan eopseusijyo? igeo sseuseyo.",
+    "en": "No umbrella, right? Take this."
+  },
+  "goals": [
+    {
+      "id": "none",
+      "required": true,
+      "label": {
+        "en": "Say you don't have an umbrella"
+      },
+      "criteria": "학습자가 우산이 없다고 말했다.",
+      "opener": "counterpart",
+      "cue": "우산 없으시죠?"
+    },
+    {
+      "id": "take",
+      "required": true,
+      "label": {
+        "en": "Take the umbrella and thank him"
+      },
+      "criteria": "학습자가 우산을 받겠다고 하거나 고맙다고 했다.",
+      "opener": "counterpart",
+      "cue": "이거 쓰세요."
+    },
+    {
+      "id": "where",
+      "required": false,
+      "label": {
+        "en": "Say where you're going"
+      },
+      "criteria": "학습자가 어디로 가는지(숙소 · 게스트하우스) 말했다.",
+      "opener": "counterpart",
+      "cue": "어디까지 가세요?"
+    },
+    {
+      "id": "back",
+      "required": false,
+      "label": {
+        "en": "Say when you'll return it"
+      },
+      "criteria": "학습자가 우산을 언제 돌려줄지 말했다(예: 내일 드릴게요).",
+      "opener": "learner",
+      "withhold": ["내일 주세요", "내일 돌려", "다음에 주세요"]
+    }
+  ],
+  "targetExpressions": [
+    {
+      "id": "patt:31c6d6ee",
+      "ko": "{명사} 없어요.",
+      "meaning": "There isn't/we don't have ~."
+    },
+    {
+      "id": "voca:2c7a4868",
+      "ko": "드리다",
+      "meaning": "give"
+    }
+  ],
+  "turnLimit": 8,
+  "sceneArt": {
+    "path": "content/images/u08-umbrella/pre-6.webp",
+    "zoom": 1,
+    "shiftY": 0
+  }
+}

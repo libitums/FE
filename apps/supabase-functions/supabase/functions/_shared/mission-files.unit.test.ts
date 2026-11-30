@@ -28,13 +28,41 @@ type Episode = {
 };
 
 describe("미션 파일", () => {
-  test("MF1. 1판의 미션 둘이 있다 — 6화(캐스트 도윤) · 1화(단역)", () => {
-    expect(files).toEqual(["u01-water.json", "u06-cafe.json"]);
-    const cafe = parseMission(read(`${missionsDir}u06-cafe.json`));
-    const water = parseMission(read(`${missionsDir}u01-water.json`));
-    expect(cafe.counterpart.characterId).toBe("doyun");
-    expect(water.counterpart.characterId).toBeUndefined();
-    expect(water.counterpart.base).toBeUndefined();
+  test("MF1. 미션은 열 개다 — 2 ~ 10화에 하나씩(0화 튜토리얼 없음), 캐스트 넷(윤경 · 미나 · 도윤 · 재민) · 단역은 바탕 칸 없음", () => {
+    expect(files).toEqual([
+      "u01-water.json",
+      "u02-checkin.json",
+      "u03-mina.json",
+      "u04-directions.json",
+      "u05-baekban.json",
+      "u06-cafe.json",
+      "u07-jaemin.json",
+      "u08-umbrella.json",
+      "u09-subway.json",
+      "u10-laundry.json",
+    ]);
+    const cast = Object.fromEntries(
+      files.map((name) => {
+        const mission = parseMission(read(`${missionsDir}${name}`));
+        return [mission.id, mission.counterpart.characterId ?? null];
+      }),
+    );
+    expect(cast).toEqual({
+      "u01-water": null,
+      "u02-checkin": "yoonkyung",
+      "u03-mina": "mina",
+      "u04-directions": "doyun",
+      "u05-baekban": null,
+      "u06-cafe": "doyun",
+      "u07-jaemin": "jaemin",
+      "u08-umbrella": "jaemin",
+      "u09-subway": null,
+      "u10-laundry": null,
+    });
+    for (const name of files) {
+      const { counterpart } = parseMission(read(`${missionsDir}${name}`));
+      expect(counterpart.base === undefined, name).toBe(counterpart.characterId === undefined);
+    }
   });
 
   test.each(files)("MF2. %s는 검사를 지나고 id가 파일 이름과 같다", (name) => {
@@ -68,14 +96,19 @@ describe("미션 파일", () => {
     ).toBe(true);
   });
 
-  test("MF4. 도윤의 바탕 네 칸은 캐스트 마이그레이션의 카드 값 그대로다", () => {
-    const cafe = parseMission(read(`${missionsDir}u06-cafe.json`));
-    const base = cafe.counterpart.base;
-    expect(base).toBeDefined();
-    for (const [key, value] of Object.entries(base ?? {})) {
-      expect(castSql, key).toContain(`'${key}', '${value}'`);
-    }
-  });
+  test.each(files)(
+    "MF4. %s — 캐스트의 바탕 네 칸은 캐스트 마이그레이션의 그 인물 카드 값 그대로다",
+    (name) => {
+      const { counterpart } = parseMission(read(`${missionsDir}${name}`));
+      if (counterpart.characterId === undefined) return;
+      const card = castSql.slice(castSql.indexOf(`('${counterpart.characterId}', 'backpack@`));
+      const block = card.slice(0, card.indexOf("), true,"));
+      expect(block.length, counterpart.characterId).toBeGreaterThan(0);
+      for (const [key, value] of Object.entries(counterpart.base ?? {})) {
+        expect(block, key).toContain(`'${key}', '${value}'`);
+      }
+    },
+  );
 
   test("MF5. 장면 그림(sceneArt) — 1화 pre-5 · 6화 pre-5-v2, 확대 1.1 · 위 맞춤(옛 앱 표 값 그대로)", () => {
     const sceneOf = (name: string) => parseMission(read(`${missionsDir}${name}`)).sceneArt;
@@ -106,4 +139,26 @@ describe("미션 파일", () => {
     const path = mission.sceneArt?.path;
     expect(path === undefined || imageUrls.has(path), path).toBe(true);
   });
+
+  // 「먼저 말하지 않기」(withhold)는 서버(JS)와 실험실(Python)이 같은 글을 정규식으로 쓴다. 학습자가 꺼낼 목표의 withhold에 예시 대사 ·
+  // 진입 대사가 걸리면 상대역이 예시를 따라 그 정보를 먼저 말해 버린다(문장이 빠진다). 상대역이 꺼내는 목표(u04 way · u09 platform)의
+  // withhold는 그 목표 뒤에 할 답(길 안내)이라 예시에 있어도 된다 — 목표 전에 말하면 서버가 뺀다.
+  test.each(files)(
+    "MF7. %s — 장면 그림이 있고, withhold는 정규식이며 학습자가 꺼낼 목표의 것은 예시 대사 · 진입 대사에 걸리지 않는다",
+    (name) => {
+      const mission = parseMission(read(`${missionsDir}${name}`));
+      expect(mission.sceneArt, name).toBeDefined();
+      const lines = [mission.opening.ko, ...mission.counterpart.samples];
+      for (const goal of mission.goals) {
+        for (const source of goal.withhold ?? []) {
+          const pattern = new RegExp(source);
+          if (goal.opener !== "learner") continue;
+          expect(
+            lines.filter((line) => pattern.test(line)),
+            `${goal.id}: ${source}`,
+          ).toEqual([]);
+        }
+      }
+    },
+  );
 });

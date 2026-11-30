@@ -6,7 +6,9 @@
 //   2. hurry  — 남은 턴 ≤ `hurryTurnsLeft`이고 필수가 남았다 → 필수 목표로 곧장.
 //   3. advance — 상대역이 꺼내는(`opener` ≠ learner) 남은 목표(필수 먼저 · 파일 순서) → 그것을 물어라(목표의 `cue` 예시).
 //   4. room   — 상대역이 꺼낼 목표가 없고 학습자가 꺼내야 하는 목표만 남았다 → 닫지 말고 여지만 둬라.
-// 학습자가 꺼내야 하는 목표가 남아 있으면 어느 비트든 끝에 「그것은 묻지도 먼저 말하지도 마라」 한 줄을 붙입니다.
+// 학습자가 꺼내야 하는 목표가 남아 있으면 어느 비트든 끝에 「그것은 묻지도 먼저 말하지도 마라」 한 줄을 붙입니다. 그 줄은
+// 「학습자가 물으면(지금 답하는 말 포함) 장면의 사실로 짧게 답하라」로 끝납니다(2026-12-01 — 미션 여덟 QA에서 「얼마예요?」에 room
+// 비트의 「짧게 받고 기다려라」와 이 줄만 보고 값을 끝내 말하지 않은 일, 연출 지시는 이번 말 앞의 판 상태로 만들어지기 때문).
 // 캐시되는 앞부분(`turnSystemStable`)은 바꾸지 않습니다 — 이 줄은 `turnDynamic`의 `{{direction}}` 자리에 들어갑니다.
 
 import type { MissionDefinition, MissionGoal } from "./mission-definition.ts";
@@ -28,7 +30,7 @@ export const directionTemplates = {
     "Next beat: after reacting briefly, open goal {{goal_id}} ({{criteria}}) yourself{{cue_part}}. If the learner's message already does it, {{then}}.",
   room: "Every goal you can open is done, but the scene is not over. Answer what the learner said in one short sentence (for example 「네, 알겠습니다.」 or 「천천히 보세요.」) and stop there: the next move is the learner's, so add no question and no offer. Do not close the scene unless the learner's message completes every open goal.",
   learnerGoals:
-    "Goals the learner must raise themselves: {{goals}}. Never ask about them, never give that information first, even though you know it from the scene (if the goal is to ask a question, such as the price, do not say the answer until they ask — not even when you take the order or the payment), and never hint at the exact words.",
+    "Goals the learner must raise themselves: {{goals}}. Never ask about them, never give that information first, even though you know it from the scene (if the goal is to ask a question, such as the price, do not say the answer until they ask — not even when you take the order or the payment), and never hint at the exact words. But once the learner asks it (the message you are answering included), answer it plainly in one short sentence with the facts from the scene.",
   cuePart: ", for example 「{{cue}}」",
   thenNext: "open {{goal_id}} instead{{cue_part}}",
   thenRoom: "just react and wait (do not say goodbye: the scene is not over)",
