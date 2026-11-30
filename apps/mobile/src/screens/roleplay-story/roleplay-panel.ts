@@ -71,6 +71,21 @@ export function roleplayAutoAdvanceReady(gate: RoleplayAutoAdvanceGate): boolean
   return !gate.waitsForReply || gate.replyEnded;
 }
 
+/** Next 버튼 채움(시안 「안 2」) — 차오름 · 움직임 줄이기의 멈춘 옅은 채움 · 없음. */
+export type RoleplayNextFill = "run" | "still" | "none";
+
+/**
+ * 맞힌 뒤 저절로 넘김을 기다리는 동안 Next 안에 채움을 세웁니다 — 저절로 넘어간다는 것을 버튼이 보입니다. 틀림 · close · 앱이 뒤로
+ * 간 뒤(누르기를 기다림)에는 채움이 없습니다. 움직임 줄이기면 움직이지 않는 옅은 채움입니다.
+ */
+export function roleplayNextFillOf(input: {
+  readonly pending: boolean;
+  readonly reducedMotion: boolean;
+}): RoleplayNextFill {
+  if (!input.pending) return "none";
+  return input.reducedMotion ? "still" : "run";
+}
+
 /** 대사 상자 아래 줄 — `VisualNovelDialog`의 `romanization` · `translation`에 그대로 넘깁니다. */
 export type RoleplayDialogLines = {
   readonly romanization: string | undefined;

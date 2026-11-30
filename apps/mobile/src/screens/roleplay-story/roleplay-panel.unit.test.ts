@@ -8,6 +8,7 @@ import {
   roleplayCloseOf,
   roleplayDialogLinesOf,
   roleplayHeaderLabel,
+  roleplayNextFillOf,
   roleplayProgressSegments,
   roleplayTurnReportOf,
 } from "./roleplay-panel";
@@ -177,6 +178,18 @@ describe("RP7 맞힌 뒤 저절로 넘김 — 한 번에 한 목소리(2026-11-2
   it("맞힌 국면이 아니거나 앱이 뒤로 간 뒤에는 넘기지 않는다(누르면 넘어감)", () => {
     expect(roleplayAutoAdvanceReady({ ...gate, correct: false })).toBe(false);
     expect(roleplayAutoAdvanceReady({ ...gate, away: true })).toBe(false);
+  });
+});
+
+describe("RP9 Next 채움 — 저절로 넘김을 기다리는 동안(시안 「안 2」)", () => {
+  it("기다리는 중이면 차오르는 채움, 움직임 줄이기면 멈춘 옅은 채움", () => {
+    expect(roleplayNextFillOf({ pending: true, reducedMotion: false })).toBe("run");
+    expect(roleplayNextFillOf({ pending: true, reducedMotion: true })).toBe("still");
+  });
+
+  it("기다리지 않으면(틀림 · close · 앱이 뒤로 감) 채움이 없다", () => {
+    expect(roleplayNextFillOf({ pending: false, reducedMotion: false })).toBe("none");
+    expect(roleplayNextFillOf({ pending: false, reducedMotion: true })).toBe("none");
   });
 });
 

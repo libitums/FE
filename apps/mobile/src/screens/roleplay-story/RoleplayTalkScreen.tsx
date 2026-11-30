@@ -27,6 +27,7 @@ import {
   roleplayCloseOf,
   roleplayDialogLinesOf,
   roleplayHeaderLabel,
+  roleplayNextFillOf,
   roleplayProgressSegments,
   roleplayTurnReportOf,
 } from "./roleplay-panel";
@@ -85,7 +86,11 @@ export function RoleplayTalkScreen({
   });
 
   // 소리 — 상대 줄 · 내 문장(맞힌 뒤) · 힌트 듣기. 한 번에 한 목소리, 맞힌 뒤에는 내 문장 소리가 끝나야(최소 2초) 넘깁니다.
-  const { stop: stopVoices, hear } = useRoleplayVoices({
+  const {
+    stop: stopVoices,
+    hear,
+    advancing,
+  } = useRoleplayVoices({
     turnIndex: state.turnIndex,
     turn,
     correct,
@@ -253,6 +258,7 @@ export function RoleplayTalkScreen({
                 meaning={turn.replyTranslation}
                 heard={state.heard}
                 isLast={isLast}
+                nextFill={roleplayNextFillOf({ pending: advancing, reducedMotion })}
                 onHear={turn.replyAudioSource === undefined ? undefined : hear}
                 onRetry={run("retry")}
                 onNext={run("next")}

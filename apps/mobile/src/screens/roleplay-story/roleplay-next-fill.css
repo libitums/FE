@@ -1,0 +1,32 @@
+/* 롤플레이 Next 채움(시안 「안 2」, ADR-0201 D6 적용 2 개정) — 콘텐츠 길이 예외(motion-literals allowlist). 이 파일에만 둡니다.
+   맞힌 뒤 최소 머무는 2초(`ROLEPLAY_CORRECT_ADVANCE_MS`)와 같은 길이로 왼쪽부터 찹니다. 가속은 토큰(linear).
+   흰 라벨은 채움 위에 섭니다 — 흰 글자 대 brand-primary-pressed(#B94208) 명도 대비 약 5.5:1. */
+
+.roleplay-next-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--libitum-color-brand-primary-pressed);
+}
+
+/* 2초 동안 왼쪽부터 찹니다(`ROLEPLAY_CORRECT_ADVANCE_MS`와 같은 값). 다 차면 넘길 때까지 그 자리에 섭니다. */
+.roleplay-next-fill-run {
+  transform-origin: 0% 50%;
+  animation-name: roleplay-next-fill-grow;
+  animation-duration: 2000ms;
+  animation-timing-function: var(--libitum-motion-easing-linear);
+  animation-fill-mode: forwards;
+}
+
+/* 움직임 줄이기 — 움직이지 않고 버튼 전체에 옅게 섭니다. */
+.roleplay-next-fill-still {
+  opacity: var(--libitum-opacity-35);
+}
+
+@keyframes roleplay-next-fill-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

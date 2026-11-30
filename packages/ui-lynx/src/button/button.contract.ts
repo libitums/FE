@@ -1,3 +1,5 @@
+import type { ReactNode } from "@lynx-js/react";
+
 export type ButtonVariant = "neutral" | "brand" | "outline" | "subtle" | "text";
 export type ButtonSize = "s" | "m" | "l" | "xl";
 export type ButtonWidth = "hug" | "fill";
@@ -13,6 +15,11 @@ export type ButtonProps = {
   icon?: string;
   iconPosition?: IconPosition;
   bindtap?: () => void;
+  /**
+   * surface 안, 라벨 · 아이콘 아래에 깔리는 층(예: 진행 채움). surface 모양으로 잘리고 접근성 트리 밖입니다.
+   * 층의 모양 · 움직임은 소비자가 정합니다.
+   */
+  underlay?: ReactNode;
 };
 
 export type ButtonContract = {
@@ -41,6 +48,7 @@ export function getButtonContract(
       `ui-lynx-button-${width}`,
       props.disabled ? "ui-lynx-button-disabled" : undefined,
       props.loading ? "ui-lynx-button-loading" : undefined,
+      props.underlay === undefined ? undefined : "ui-lynx-button-underlaid",
       motionClassName("ui-lynx-button", contextMotion),
     ]
       .filter((value): value is string => value !== undefined)
