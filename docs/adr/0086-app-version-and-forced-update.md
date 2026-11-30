@@ -47,6 +47,7 @@ Android `versionCode` 6 · iOS 빌드 11까지 올렸지만(#320) 옛 빌드를 
 ### D6. 측정 — `app_update_required_shown { platform, build, minBuild }`
 
 - 스플래시가 나가는 순간 막힐 때 1회, `entryEventSink`. 숫자는 문자열(분석 속성은 문자열 · 불리언뿐 — ADR-0029). 실행 수 대비 비율이 옛 빌드 잔존이다. 이름 목록 `analytics-event-names.ts` 39개.
+- ⟨2026-11-30 개정 — **사용자 승인**⟩ **이벤트 앞에서 식별한다.** 막힌 실행은 세션 갱신에 닿지 않아(`storeSignedInSession`의 `identify`를 지나지 않는다) 이 이벤트가 실행마다 새 메모리 익명 ID(ADR-0029 D8) · `identified_only`라 사람 없음으로 나갔다 — 11-27 이후 761건 ≈ 「사람」 759, UUID 모양 distinct id 0. 「업데이트 화면을 봄 → 업데이트함」을 사람 단위로 이을 수 없었다. 이제 `app/update-required-identity.ts`가 이벤트 직전에 **기기에 남은 것만 읽어** 식별한다 — 저장된 세션 액세스 토큰의 `sub`(갱신 · 앱 진입 0, 만료돼도 읽는다), 없으면(비회원 · 로그인 전) 저장소 키 `libitum.analytics.device-id`의 기기 분석 ID(`device-` + UUID v4, 처음 막힐 때 짓고 다음 실행도 같다 — `lib/analytics-device-id.ts`). 분석 자리가 없으면 읽지도 적지도 않는다. 막지 않는 실행 · 다른 화면의 식별은 그대로다. 화면 · 문구 · 「막히면 진입 없음」 변경 0. 한계: 비회원은 업데이트 뒤 실행이 다시 실행마다 익명이라 「기기 ID → 업데이트 뒤 이벤트」는 이어지지 않는다(로그인 사용자만 이어짐) — 비회원 익명 ID 영속은 ADR-0029 D8의 사용자 결정을 바꾸는 일이라 여기서 하지 않았다. 검증: unit `analytics-device-id`(AD-U1 ~ U4) · integration `App.app-update` IU7 ~ IU9.
 
 ### D7. 300줄 · 토큰 · 스레드
 

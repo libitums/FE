@@ -155,6 +155,11 @@ const analytics = __BACKGROUND__ ? productAnalyticsSession() : noAnalyticsSessio
   소셜 로그인 · 전화 코드 검증 · 부팅 세션 갱신)는 그대로다. 부팅 세션 갱신이 식별을 다시 하므로 앱 업데이트 뒤
   첫 온라인 실행에서 재로그인 없이 새 값으로 바뀐다 — 마지막 값이 이긴다. 영속 속성이 메모리뿐이라는 이 D8의
   성질 때문에 실행마다 첫 식별은 `$identify` + `$set` 경로다. `identified_only`라 익명 구간에는 붙지 않는다.
+- ⟨2026-11-30 — 적용 기록이고 이 D8을 바꾸지 않는다⟩ **식별 자리가 하나 늘었다 — 강제 업데이트 화면.**
+  [ADR-0086](0086-app-version-and-forced-update.md) D6 개정: 막힌 실행은 세션 갱신에 닿지 않아 `app_update_required_shown`이
+  익명 · 사람 없음으로 나갔으므로, 이벤트 직전에 저장된 세션 토큰의 `sub`(읽기만), 없으면 저장소의 기기 분석 ID
+  (`libitum.analytics.device-id`)로 식별한다. 이 기기 ID는 그 화면에서만 쓰고 SDK 익명 ID는 여전히 메모리뿐이다 —
+  다른 익명 구간(온보딩 · 로그인 · 비회원)은 그대로 실행마다 새 ID다.
 
 ### D9. 끄는 것
 
