@@ -1,7 +1,7 @@
 {
   "id": "u04-directions",
   "episodeId": "u04-directions",
-  "version": 1,
+  "version": 2,
   "title": {
     "ko": "식당 가는 길 묻기",
     "en": "Ask the way to the restaurant"
@@ -109,7 +109,7 @@
   "turnLimit": 8,
   "sceneArt": {
     "path": "content/images/u04-directions/pre-5-v2.webp",
-    "zoom": 1.1,
+    "zoom": 1,
     "shiftY": 0
   }
 }
