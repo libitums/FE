@@ -132,7 +132,7 @@ export async function settleReply<T extends ReplyResult>(
       result: { ...retry, segments: second.segments },
       outcome: tag(`retried:${first.issues.join("+")}`),
     };
-  if (first.issues.includes("monologue"))
+  if (first.issues.includes("monologue") || first.issues.includes("foreign"))
     return {
       result: { ...base, segments: [{ kind: "speech", text: fallbackLineOf(mission) }] },
       outcome: tag("fallback"),

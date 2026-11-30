@@ -116,7 +116,7 @@ describe("미션 실험실 번들", () => {
     expect(placeholders(feedback.user).sort()).toEqual(
       ["context", "counterpart_label", "counterpart_role", "learner_text"].sort(),
     );
-    expect(placeholders(feedback.system)).toEqual(["learner_l1"]);
+    expect(placeholders(feedback.system)).toEqual(["learner_l1", "taught_expressions"]);
     expect(feedback.system).toContain("You give feedback on one chat message");
     expect(feedback.user).toContain("Character: {{counterpart_label}} ({{counterpart_role}})");
     expect(feedback.user).toContain(

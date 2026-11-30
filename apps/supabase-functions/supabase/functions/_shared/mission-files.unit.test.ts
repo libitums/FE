@@ -143,16 +143,12 @@ describe("미션 파일", () => {
   // 「먼저 말하지 않기」(withhold)는 서버(JS)와 실험실(Python)이 같은 글을 정규식으로 쓴다. 학습자가 꺼낼 목표의 withhold에 예시 대사 ·
   // 진입 대사가 걸리면 상대역이 예시를 따라 그 정보를 먼저 말해 버린다(문장이 빠진다). 상대역이 꺼내는 목표(u04 way · u09 platform)의
   // withhold는 그 목표 뒤에 할 답(길 안내)이라 예시에 있어도 된다 — 목표 전에 말하면 서버가 뺀다.
-  // 알려진 예외: u06의 예시 「오천 원이에요.」(price) — 1판 두 미션은 이번(2026-12-01 미션 여덟 추가)에 고치지 않았다(사용자 결정 대기).
-  const knownHits = new Set(["u06-cafe:오천 원이에요."]);
   test.each(files)(
     "MF7. %s — 장면 그림이 있고, withhold는 정규식이며 학습자가 꺼낼 목표의 것은 예시 대사 · 진입 대사에 걸리지 않는다",
     (name) => {
       const mission = parseMission(read(`${missionsDir}${name}`));
       expect(mission.sceneArt, name).toBeDefined();
-      const lines = [mission.opening.ko, ...mission.counterpart.samples].filter(
-        (line) => !knownHits.has(`${mission.id}:${line}`),
-      );
+      const lines = [mission.opening.ko, ...mission.counterpart.samples];
       for (const goal of mission.goals) {
         for (const source of goal.withhold ?? []) {
           const pattern = new RegExp(source);

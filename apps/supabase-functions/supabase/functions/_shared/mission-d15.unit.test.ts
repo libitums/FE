@@ -43,6 +43,12 @@ describe("화계", () => {
     });
     expect(polite.character?.banmalFeedback).toBe("correction");
     expect(polite.extraRules).toContain("it is NEVER a correction");
+    // (2026-12-01) 배운 그대로 · 현재형 미래는 틀림 아님 + 그 미션의 목표 표현 — 시스템 글의 뒷부분(extraRules)이라 캐시 앞부분과 무관
+    expect(polite.extraRules).toContain("Taught Korean is correct");
+    expect(polite.extraRules).toContain("The plain present tense");
+    expect(polite.extraRules).toContain(
+      "- Expressions taught in this episode: 「{음료} 한 잔 주세요.」, 「{명사} 얼마예요?」",
+    );
   });
 });
 

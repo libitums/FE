@@ -45,6 +45,16 @@
       "cue": "뭐 드릴까요?"
     },
     {
+      "id": "side",
+      "required": false,
+      "label": {
+        "en": "Answer about a side dish"
+      },
+      "criteria": "학습자가 계란말이를 더 시킬지 말지 답했다.",
+      "opener": "counterpart",
+      "cue": "계란말이도 드릴까요?"
+    },
+    {
       "id": "best",
       "required": false,
       "label": {
@@ -53,16 +63,6 @@
       "criteria": "학습자가 이 집에서 무엇이 맛있는지(추천) 물었다.",
       "opener": "learner",
       "withhold": ["맛있어요", "제일 잘 나가", "추천", "잘 팔"]
-    },
-    {
-      "id": "spicy",
-      "required": false,
-      "label": {
-        "en": "Ask if it's spicy"
-      },
-      "criteria": "학습자가 음식이 매운지 물었다.",
-      "opener": "learner",
-      "withhold": ["매워요", "맵지", "매운", "안 매", "맵게"]
     }
   ],
   "targetExpressions": [

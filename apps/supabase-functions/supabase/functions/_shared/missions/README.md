@@ -26,13 +26,14 @@
 | `u01-water` 편의점에서 계산하기 | 편의점 점원 | bag · pay | receipt · ⟵ask | 8 |
 | `u02-checkin` 체크인하기 | 게스트하우스 사장님(윤경) | name · passport | nights · ⟵wifi | 8 |
 | `u03-mina` 룸메이트와 인사하기 | 룸메이트(미나) | name · country | job · ⟵ask | 8 |
-| `u04-directions` 식당 가는 길 묻기 | 카페 직원(도윤) | place · way | ⟵far · ⟵check | 8 |
-| `u05-baekban` 백반집에서 주문하기 | 백반집 이모 | people · dish | ⟵best · ⟵spicy | 8 |
+| `u04-directions` 식당 가는 길 묻기 | 카페 직원(도윤) | place · way | trip · ⟵far | 8 |
+| `u05-baekban` 백반집에서 주문하기 | 백반집 이모 | people · dish | side · ⟵best | 8 |
 | `u06-cafe` 커피 주문하기 | 카페 직원(도윤) | order · pay | stay · ⟵price | 10 |
 | `u07-jaemin` 자리 착각 사과하기 | 창가 손님(재민) | sorry · move | trip · ⟵may | 8 |
-| `u08-umbrella` 우산 빌리기 | 창가 손님(재민) | none · take | ⟵back · ⟵when | 8 |
-| `u09-subway` 지하철 길 묻기 | 역무원 | route · platform | ⟵stop · ⟵exit | 10 |
-| `u10-laundry` 코인 빨래방 쓰기 | 빨래방 손님 | how · card | ⟵price · ⟵time | 8 |
+| `u08-umbrella` 우산 빌리기 | 창가 손님(재민) | none · take | where · ⟵back | 8 |
+| `u09-subway` 지하철 길 묻기 | 역무원 | route · platform | tcard · ⟵exit | 10 |
+| `u10-laundry` 코인 빨래방 쓰기 | 빨래방 손님 | how · card | wait · ⟵price | 8 |
 
 - 모든 장면의 기대 화계는 존댓말(polite)입니다 — 미나도 본편(3화)에서 서로 해요체로 말합니다.
+- 선택 목표는 상대역이 여는 것 하나 + 학습자가 꺼내는 것 하나로 둡니다(2026-12-01 결정 — 둘 다 학습자 몫이면 필수 뒤 상대역이 기다리기만 한다).
 - 필수 목표는 늘 상대역이 꺼낼 수 있는 것(`opener` counterpart)으로 둡니다. 학습자가 꺼낼 필수 목표는 연출 지시의 hurry 비트(「필수로 곧장」)와 「묻지 마라」가 부딪힙니다.
