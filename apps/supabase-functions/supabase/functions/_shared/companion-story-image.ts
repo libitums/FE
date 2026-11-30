@@ -2,6 +2,8 @@
 // - 인물이 나오는 컷(`selfie` 셀카 · `other` 남이 찍어 준 컷): 묶음(manifest) → 장면 설계(초안의 그림 주문을 무대 지시로) → 라우팅 · 조립 → 기준 그림 한 장 + 편집 호출 → 검사(v2m 검사 글).
 //   묶음이 없으면 그리지 않는다(`no_bundle` — 그림 주문이 인물을 전제로 쓰여 있어 풍경 컷으로 바꾸면 주문과 어긋난다. 사람이 컷을 바꾼다).
 // - 인물 없는 컷(`scene` — 사물 · 풍경, 손까지): 그림 주문을 고정 규칙 문장과 조립 → 기준 그림 없이 생성 호출 → 검사(사람 얼굴 · 글자 · 로고 없음).
+// - 고정 대상(ADR-0179 D8 — 반려동물 · 장소 · 물건)은 그 그림에 보일 때만 기준 그림을 붙인다(ADR-0192 D11). 그래서 인물 없는 컷도 묶음을
+//   읽는다(대상 목록) — 묶음이 없으면 전과 같이 기준 그림 없이 그린다.
 // - 모두에게 보이므로 규칙은 미성년자 기준(`minor`)이고 검사는 늘 돈다. 세로 2:3(1024x1536), webp.
 // - 안전하지 않다는 판정은 올리지 않는다. 그 밖의 탈락(동일성 · 깨진 글자 · 주문과 다름)은 다시 그리고, 마지막 시도면 경고를 달아 사람에게 보인다.
 // - 그림이 검사를 통과하면 그 그림을 보고 문구를 맞춘다(D10 — `deps.caption`). 고친 글은 결과의 `line`으로 돌려준다.
@@ -144,9 +146,11 @@ export async function drawStoryImage(
       timed,
     };
     // 인물 컷은 묶음(manifest)이 있어야 한다. 읽기 오류는 다음 회차에 다시, 없거나 틀리면 사람에게 넘긴다.
+    // 인물 없는 컷은 묶음에서 고정 대상 목록만 읽는다 — 없거나 틀리면 대상 없이 그린다(읽기 오류는 똑같이 다음 회차에 다시).
+    const character = job.shot !== "scene";
     let manifest = null;
-    if (job.shot !== "scene") {
-      if (job.refSlug === null) throw new Stop("no_bundle", false);
+    if (character && job.refSlug === null) throw new Stop("no_bundle", false);
+    if (job.refSlug !== null) {
       const timeout = within(8_000, 80_000);
       const name = `${bundleDir(job.refSlug)}/manifest.json`;
       const raw = await timed("bundle", () =>
@@ -155,10 +159,12 @@ export async function drawStoryImage(
         throw new Stop(`bundle: ${short(error)}`, true);
       });
       manifest = manifestFrom(raw);
-      if (manifest === null) throw new Stop("no_bundle", false);
+      if (character && manifest === null) throw new Stop("no_bundle", false);
     }
     const { bytes, warnings } =
-      manifest !== null ? await drawCharacter(ctx, manifest) : await drawScenery(ctx);
+      character && manifest !== null
+        ? await drawCharacter(ctx, manifest)
+        : await drawScenery(ctx, manifest);
 
     // 안전하지만 흠이 있는 그림 — 다시 그린다. 마지막 시도면 경고를 달아 사람이 보고 정하게 한다.
     if (warnings.length > 0 && !last) throw new Stop(`check: ${warnings.join(", ")}`, true);

@@ -242,19 +242,24 @@ export function route(manifest: Manifest, plan: Plan): Route {
     outfitText,
     defaultOutfit,
     outfitName: row?.name ?? plan.new_outfit_name,
-    subjects: plan.subjects.flatMap((chosen): RoutedSubject[] => {
-      const subject = manifest.subjects.find((s) => s.id === chosen.id);
-      const file = subject?.files.find((f) => f.file === chosen.file);
-      if (subject === undefined || file === undefined) return [];
-      return [
-        {
-          id: subject.id,
-          kind: subject.kind,
-          ref: `${bundleDir(manifest.slug)}/${file.file}`,
-          caption: file.caption,
-          description: subject.description,
-        },
-      ];
-    }),
+    subjects: routeSubjects(manifest, plan.subjects),
   };
+}
+
+/** 고른 대상(`planSubjects`의 결과) → 붙일 대상 그림. 묶음에 없는 대상 · 파일은 버린다. 친구 스토리의 인물 없는 컷도 쓴다(ADR-0192 D11). */
+export function routeSubjects(manifest: Manifest, chosen: readonly PlanSubject[]): RoutedSubject[] {
+  return chosen.flatMap((pick): RoutedSubject[] => {
+    const subject = manifest.subjects.find((s) => s.id === pick.id);
+    const file = subject?.files.find((f) => f.file === pick.file);
+    if (subject === undefined || file === undefined) return [];
+    return [
+      {
+        id: subject.id,
+        kind: subject.kind,
+        ref: `${bundleDir(manifest.slug)}/${file.file}`,
+        caption: file.caption,
+        description: subject.description,
+      },
+    ];
+  });
 }
