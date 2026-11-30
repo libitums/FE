@@ -53,6 +53,7 @@ PREVIEW_FAKE_COMPANION=1 PYTHONPATH=$PWD DURU_NO_PUSH=1 uv run --frozen python s
   시스템 프롬프트 · 모델 원문 · 해석된 상태 · 시간 · 토큰 · 원가. 턴마다 「목표 판정 · 역할 지킴」, 판마다 「채점이 맞았나」를 표시해 둘 수 있다.
   같은 대화를 다시 채점해 점수가 흔들리는지 볼 수 있다(최대 5번).
 - **시나리오 세트**: 미션 둘 × 여섯 종류(모범 · 필수만 · 틀렸지만 통함 · 주제 이탈 · 턴 상한 · 모호한 발화) 12개를 자동으로 돌려 턴 판정의 오탐 · 미탐,
+  (2026-12-01 — 미션은 열 개, 세트는 51개: 1판 둘의 27개 + 새 여덟에 대표 셋씩(모범 · 필수만 → 끝내기 · 대신 묻지 않기))
   이탈 뒤 복귀, 점수 편차를 낸다. PRD §8의 N2(평가)를 여기서 한다.
 - 번들을 바꾸려면 FE에서 `pnpm mission:bundle` → 나온 `apps/supabase-functions/mission-lab-bundle.json`을 대시보드의 `config/mission-lab-bundle.json`에 덮어쓴다.
   덮어쓴 뒤 `uv run --frozen pytest -q tests/test_companion_mission.py`가 번들 안의 사례로 포팅이 맞는지 알려 준다.
@@ -142,7 +143,7 @@ DEEPGRAM_API_KEY=
 4. 예상 원가는 생각 토큰을 셈에 넣지 않아 실제보다 낮게 나올 수 있다. 시나리오 세트 한 번에 $0.7 ~ 1.4로 추정했다.
 
 ### 4.2 미션의 내용
-5. ◆ **미션 둘의 문구** — `apps/supabase-functions/supabase/functions/_shared/missions/u06-cafe.json` · `u01-water.json`의 목표, 필수 / 선택, 역할 카드, 예시 대사. 초안이다.
+5. ◆ **미션의 문구** — `apps/supabase-functions/supabase/functions/_shared/missions/*.json`(2026-12-01 열 개 — 표는 그 폴더의 README)의 목표, 필수 / 선택, 역할 카드, 예시 대사. 초안이다.
 6. 1화를 본편대로 계산 도중(「봉투 드릴까요?」)에서 시작할지, 물건을 고르는 데서 시작할지.
 7. **시나리오 세트의 기대값**(대시보드 `config/mission-scenarios.json`) — 「아이스 라떼 하나 줘요」를 교정 대상으로 볼지, 「커피요… 아니, 잠깐만요」를 주문 안 함으로 볼지, 점수 범위.
 8. 턴 상한이 한 번 남았을 때 상대역이 마무리 대사를 하게 할지(지금은 남은 턴 수만 프롬프트에 보인다).

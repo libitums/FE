@@ -1,0 +1,100 @@
+{
+  "id": "u10-laundry",
+  "episodeId": "u10-laundry",
+  "version": 1,
+  "title": {
+    "ko": "코인 빨래방 쓰기",
+    "en": "Use the coin laundry"
+  },
+  "scene": "낮, 비 오는 날 게스트하우스 근처 24시 코인 빨래방(직원 없음). 학습자는 젖은 빨래를 들고 와 세탁기 앞에서 헤맨다. 건조기에서 수건을 꺼내던 30대 손님이 다가온다. 빨래방 사실(이 밖의 것은 지어내지 않고, 모르는 것은 「저도 잘 몰라요」): 세탁기는 한 번에 오천 원이고 오백 원 동전만 들어간다(카드 안 됨). 벽의 지폐 교환기(저기)에서 지폐를 오백 원 동전으로 바꾼다. 세제는 세탁기가 알아서 넣는다. 동전을 넣고 시작 버튼을 누르면 된다. 세탁은 삼십 분쯤 걸린다.",
+  "counterpart": {
+    "label": "빨래방 손님",
+    "role": "같은 빨래방을 쓰는 손님(직원이 아니다). 헤매는 학습자에게 먼저 도와주겠다고 하고 세탁기 쓰는 법을 알려 준다.",
+    "relation": "처음 보는 사이. 자기도 처음엔 헤맸던 터라 친절하다.",
+    "register": "친절한 해요체 존댓말(「도와드릴까요?」 · 「여기에 돈 넣으세요」 · 「저기에서 돈 바꾸세요」). 반말을 쓰지 않는다.",
+    "samples": [
+      "도와드릴까요?",
+      "여기에 돈 넣으세요.",
+      "아니요, 저기에서 돈 바꾸세요.",
+      "저도 처음엔 헤맸어요."
+    ],
+    "farewells": ["안녕히 가세요", "수고하세요", "좋은 하루 보내세요", "빨래 잘하세요"],
+    "learnerRegister": "polite",
+    "learnerRegisterNote": "빨래방에서 처음 본 손님 사이 — 학습자는 존댓말(-요 · -습니다)로 말해야 한다.",
+    "voice": "5I7B1di44aCL15NkP0jn"
+  },
+  "opening": {
+    "ko": "도와드릴까요?",
+    "roman": "dowadeurilkkayo?",
+    "en": "Need a hand?"
+  },
+  "goals": [
+    {
+      "id": "how",
+      "required": true,
+      "label": {
+        "en": "Ask how the machine works"
+      },
+      "criteria": "학습자가 세탁기를 어떻게 쓰는지 물었다(예: 이거 어떻게 해요?).",
+      "opener": "counterpart",
+      "cue": "도와드릴까요?"
+    },
+    {
+      "id": "card",
+      "required": true,
+      "label": {
+        "en": "Ask if you can pay by card"
+      },
+      "criteria": "학습자가 카드가 되는지 물었다(또는 동전이 없다고 말했다).",
+      "opener": "counterpart",
+      "cue": "동전 있어요?"
+    },
+    {
+      "id": "price",
+      "required": false,
+      "label": {
+        "en": "Ask how much it is"
+      },
+      "criteria": "학습자가 세탁 값이 얼마인지 물었다.",
+      "opener": "learner",
+      "withhold": [
+        "[0-9][0-9,]* ?원",
+        "[일이삼사오육칠팔구]?천 ?(?:[일이삼사오육칠팔구]?백)? ?원",
+        "만 ?원"
+      ]
+    },
+    {
+      "id": "time",
+      "required": false,
+      "label": {
+        "en": "Ask how long it takes"
+      },
+      "criteria": "학습자가 빨래가 얼마나(몇 분) 걸리는지 물었다.",
+      "opener": "learner",
+      "withhold": ["[0-9]+ ?분", "[일이삼사오육칠팔구]?십 ?분", "한 ?시간", "반 ?시간", "분쯤"]
+    }
+  ],
+  "targetExpressions": [
+    {
+      "id": "patt:b530ac2b",
+      "ko": "{명사} 돼요?",
+      "meaning": "Is {명사} available?"
+    },
+    {
+      "id": "expr:4a5acb1e",
+      "ko": "이거 어떻게 해요?",
+      "meaning": "How does this work?"
+    },
+    {
+      "id": "expr:5ff650ef",
+      "ko": "얼마예요?",
+      "meaning": "How much is it?"
+    }
+  ],
+  "turnLimit": 8,
+  "sceneArt": {
+    "path": "content/images/u10-laundry/pre-5.webp",
+    "zoom": 1.1,
+    "shiftY": 0
+  }
+}
