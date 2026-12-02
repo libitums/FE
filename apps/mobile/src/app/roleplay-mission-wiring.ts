@@ -83,12 +83,16 @@ export function notifyMissionResultsChanged(): void {
 /**
  * 미션 목록(`companion_list_missions()`)입니다. 스위치가 꺼져 있으면 아무것도 부르지 않고 늘 `null`입니다 —
  * 상태가 바뀌지 않으므로 지금 앱의 렌더 · 이벤트가 그대로입니다.
+ *
+ * `active`(탭 화면이 서 있음)일 때만 읽습니다 — 스플래시 · 로그인 · 강제 업데이트 화면에서는 부르지 않습니다. 부팅 때 부르면
+ * 토큰을 얻으려는 갱신이 진입의 세션 갱신과 겹쳐 같은 갱신 토큰을 두 번 쓰고, 막힌 실행에서도 갱신이 나갑니다(ADR-0086 D6).
+ * 탭 화면으로 돌아올 때마다 다시 읽어 잠금 · 최고 기록이 따라옵니다. 읽은 목록은 탭을 떠나 있는 동안에도 그대로 둡니다.
  */
-export function useRoleplayMissions(): MissionList | null {
+export function useRoleplayMissions(active: boolean): MissionList | null {
   const enabled = roleplayMissionEnabled();
   const [list, setList] = useState<MissionList | null>(null);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !active) return;
     let alive = true;
     const load = () => {
       roleplayMissionSource()
@@ -106,6 +110,6 @@ export function useRoleplayMissions(): MissionList | null {
       alive = false;
       listeners.delete(load);
     };
-  }, [enabled]);
+  }, [enabled, active]);
   return enabled ? list : null;
 }
