@@ -69,7 +69,7 @@ describe("ME 스위치가 꺼진 release에서 미션 코드는 입구 하나로
       "__ROLEPLAY_MISSION_IN_BUNDLE__ ? renderRoleplayMission(screen, wiring) : null",
     );
     expect(code(join(appDir, "roleplay-sections.ts"))).toContain(
-      "__ROLEPLAY_MISSION_IN_BUNDLE__ ? useRoleplayMissions() : null",
+      "__ROLEPLAY_MISSION_IN_BUNDLE__ ? useRoleplayMissions(active) : null",
     );
   });
 

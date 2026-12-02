@@ -36,8 +36,8 @@ const section = (episodeId: string): RoleplaySection => ({
 const content = { catalog: [], imageUrlOf: () => null } as unknown as EpisodeContent;
 
 describe("미션 목록 항목", () => {
-  test("MR-U1 스위치는 기본으로 꺼져 있다", () => {
-    expect(roleplayMissionEnabled()).toBe(false);
+  test("MR-U1 스위치는 켜져 있다(출시)", () => {
+    expect(roleplayMissionEnabled()).toBe(true);
   });
 
   test("MR-U2 미션은 그 에피소드 구획의 대본형 항목 뒤에 붙고, 구획이 없는 미션은 빠진다", () => {

@@ -4,6 +4,10 @@ import { join, relative, sep } from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import {
+  unavailableAudioDevice,
+  unavailableMissionSource,
+} from "../screens/roleplay-mission/mission-unavailable";
+import {
   roleplayMissionAudioDevice,
   roleplayMissionSource,
   setRoleplayMissionForTest,
@@ -48,20 +52,22 @@ describe("MD 미션 가짜는 dev 빌드에만", () => {
     expect(wiring).toContain("__DEV__ ? devMissionAudioDevice() : null");
   });
 
-  test("MD-U1. release(__DEV__ = false)에서는 빈 출처 — 목록이 비고 시작은 not_available", async () => {
+  // 스위치가 켜진 뒤(출시)로는 release · dev 모두 서버 출처입니다 — 가짜 출처는 개발 미리보기가 끼울 때
+  // (`setRoleplayMissionForTest`)와 `fake` 테스터 빌드에서만 섭니다. 로그인이 없는 이 테스트에서 서버 출처의 목록은 실패합니다.
+  test("MD-U1. release(__DEV__ = false)에서는 서버 출처 — 빈 출처도 가짜도 아니고, 녹음 모듈이 없으면 음성은 꺼진다", async () => {
     vi.stubGlobal("__DEV__", false);
     setRoleplayMissionForTest(null);
     const source = roleplayMissionSource();
-    expect((await source.list()).missions).toEqual([]);
-    expect(await source.start("u06-cafe")).toEqual({ kind: "rejected", code: "not_available" });
+    expect(source).not.toBe(unavailableMissionSource);
+    await expect(source.list()).rejects.toThrow("mission list unavailable");
+    expect(roleplayMissionAudioDevice()).toBe(unavailableAudioDevice);
     expect(roleplayMissionAudioDevice().play("x", () => undefined)).toBe("unavailable");
   });
 
-  test("MD-U2. dev(__DEV__ = true)에서는 가짜 출처 — 채점 대기 판 하나가 있다", async () => {
+  test("MD-U2. dev(__DEV__ = true)에서도 출처는 서버다 — 녹음 모듈이 없는 호스트에서만 가짜 기기 음성이 선다", async () => {
     vi.stubGlobal("__DEV__", true);
     setRoleplayMissionForTest(null);
-    const list = await roleplayMissionSource().list();
-    expect(list.missions.length).toBeGreaterThan(0);
-    expect(list.pendingReports).toHaveLength(1);
+    await expect(roleplayMissionSource().list()).rejects.toThrow("mission list unavailable");
+    expect(roleplayMissionAudioDevice()).not.toBe(unavailableAudioDevice);
   });
 });

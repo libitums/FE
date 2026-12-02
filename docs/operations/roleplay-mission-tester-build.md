@@ -1,17 +1,19 @@
 # 운영 절차 — 롤플레이 미션 내부 테스터 빌드 (ADR-0193, PRD §8 N3)
 
-> 출시 빌드의 기본값은 **꺼짐**이다(`ROLEPLAY_MISSION_READY = false`, 빌드 변수 없음). 그 번들에는 미션 코드가 하나도 들지 않는다.
-> 아래는 내부 테스터에게만 나눠 줄 빌드를 만드는 방법이다. 스토어 제출 빌드에는 쓰지 않는다.
+> **2026-12-02부터 출시 스위치가 켜졌다**(`ROLEPLAY_MISSION_READY = true`, ADR-0193 D20). 이 뒤로 짓는 모든 빌드는 빌드 변수 없이도
+> 미션 코드를 싣고 서버 출처를 쓴다. 누구에게 열지는 운영 서버 스위치(`missions_testers_only`)가 정한다 — 이 빌드가 스토어에
+> 나가는 날 `false`로 바꾼다(사용자 결정 뒤). 그 전에 나간 스토어 빌드(Android 33 · iOS 33까지)에는 미션 코드가 없다.
+> 아래 빌드 변수는 스위치를 다시 껐을 때의 테스터 빌드와 `fake`(화면 확인용) 빌드에만 뜻이 있다.
 
 ## 스위치 셋
 
 | 자리 | 값 | 하는 일 |
 |---|---|---|
-| 상수 `apps/mobile/src/screens/roleplay-mission/roleplay-mission-ready.ts` | `false`(지금) | 출시 스위치. `true`면 모든 빌드가 서버 출처로 미션을 싣는다 — 출시 결정 뒤에만 바꾼다 |
+| 상수 `apps/mobile/src/screens/roleplay-mission/roleplay-mission-ready.ts` | `true`(2026-12-02부터) | 출시 스위치. `true`면 모든 빌드가 서버 출처로 미션을 싣는다. `false`로 되돌리면 출시 번들에서 미션 코드가 빠진다 |
 | 빌드 변수 `ROLEPLAY_MISSION_BUILD` | 비움 · `off` | 출시와 같다(미션 코드 0) |
 | | `server` | 미션을 싣고 **실제 서버 출처**를 쓴다(테스터 빌드) |
 | | `fake` | 미션을 싣고 **가짜 출처**를 쓴다(dev 빌드에서만 가짜가 실림 — 화면 · 녹음 확인용, 서버를 부르지 않음) |
-| 운영 서버 `companion.settings` | `missions_enabled = true`, `missions_testers_only = true` | 테스터(`auth.users.raw_app_meta_data.duru_tester = "true"`)에게만 미션 목록을 준다. 그 밖의 계정은 빈 목록 → 앱에 미션 항목이 서지 않는다 |
+| 운영 서버 `companion.settings` | `missions_enabled = true`, `missions_testers_only = true`(2026-12-02 기준) | 테스터(`auth.users.raw_app_meta_data.duru_tester = "true"`)에게만 미션 목록을 준다. 그 밖의 계정은 빈 목록 → 앱에 미션 항목이 서지 않는다. 전체 공개는 `missions_testers_only = false` |
 
 앱에는 테스터 판정이 없다. 테스터가 아닌 계정이 테스터 빌드를 써도 서버가 빈 목록 · `not_available`로 막는다.
 
