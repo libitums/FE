@@ -67,8 +67,8 @@ export function farewellRisk(mission: MissionDefinition, goalsDone: readonly str
 const foreignLetter = /(?![\p{Script=Hangul}\p{Script=Latin}])\p{L}/gu;
 
 /** 한글 · 라틴이 아닌 글자가 하나라도 있는가 — 답 다듬기(`mission-reply-clean.ts`)와 교정 거르개가 같이 쓴다. */
-export const hasForeignLetter = (text: string): boolean =>
-  new RegExp(foreignLetter.source, "u").test(text);
+const foreignLetterOnce = new RegExp(foreignLetter.source, "u");
+export const hasForeignLetter = (text: string): boolean => foreignLetterOnce.test(text);
 
 /** `text`에 있고 `original`에 없는 비한글 글자. */
 export function newForeignLetters(text: string, original: string): string[] {

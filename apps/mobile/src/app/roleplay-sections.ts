@@ -75,9 +75,15 @@ export function withMissionItems(
   });
 }
 
-/** 앱 세션이 부르는 입구 — 미션 목록을 구독해 구획에 싣습니다. 스위치가 꺼져 있으면 `roleplaySectionsOf`와 같습니다. */
-export function useRoleplaySections(input: RoleplaySectionsInput): readonly RoleplaySection[] {
+/**
+ * 앱 세션이 부르는 입구 — 미션 목록을 구독해 구획에 싣습니다. 스위치가 꺼져 있으면 `roleplaySectionsOf`와 같습니다.
+ * `missionsActive`는 탭 화면이 서 있는지입니다 — 그때만 목록을 읽습니다(진입 구간에서는 서버를 부르지 않습니다).
+ */
+export function useRoleplaySections(
+  input: RoleplaySectionsInput & { readonly missionsActive: boolean },
+): readonly RoleplaySection[] {
   // 빌드 상수라 훅을 부르는 차례는 실행 중에 바뀌지 않습니다(ME-S2).
-  const missions = __ROLEPLAY_MISSION_IN_BUNDLE__ ? useRoleplayMissions() : null;
+  const active = input.missionsActive;
+  const missions = __ROLEPLAY_MISSION_IN_BUNDLE__ ? useRoleplayMissions(active) : null;
   return roleplaySectionsOf({ ...input, missions });
 }

@@ -182,7 +182,11 @@ export function createMissionSttHandler(
       return respond(
         voiceErrorResponse(kind === "busy" ? "speech_busy" : "speech_unavailable"),
         kind,
-        { seconds, vendorMs },
+        {
+          seconds,
+          vendorMs,
+          detail: error instanceof Error ? error.message.slice(0, 240) : "unknown",
+        },
       );
     }
     const vendorMs = deps.nowMs() - started;

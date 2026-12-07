@@ -87,8 +87,14 @@ export async function scribeTranscribe(
   }
   if (response.status === 429) throw new VoiceVendorError("busy", false, "scribe 429");
   if (response.status !== 200) {
-    await response.text().catch(() => "");
-    throw new VoiceVendorError("server", response.status >= 500, `scribe ${response.status}`);
+    const body = await response.text().catch(() => "");
+    // 오류 본문은 업체의 오류 코드 · 문구뿐(받아 적은 글은 200에만 온다) — 원인을 로그로 남긴다.
+    const detail = body.slice(0, 1000).replace(/\s+/g, " ").slice(0, 200);
+    throw new VoiceVendorError(
+      "server",
+      response.status >= 500,
+      `scribe ${response.status} ${detail}`,
+    );
   }
   let data: { text?: unknown; words?: unknown };
   try {

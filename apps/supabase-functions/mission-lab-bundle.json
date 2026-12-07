@@ -1,6 +1,6 @@
 {
   "bundleVersion": 1,
-  "generatedAt": "2026-11-30T21:08:27.340Z",
+  "generatedAt": "2026-12-07T05:11:46.627Z",
   "source": {
     "repo": "libitums/FE",
     "commit": "working-tree"
@@ -1979,7 +1979,7 @@
     {
       "id": "u10-laundry",
       "episodeId": "u10-laundry",
-      "version": 1,
+      "version": 2,
       "title": {
         "en": "Use the coin laundry",
         "ko": "코인 빨래방 쓰기"
@@ -2046,9 +2046,9 @@
           "criteria": "학습자가 세탁 값이 얼마인지 물었다.",
           "opener": "learner",
           "withhold": [
-            "[0-9][0-9,]* ?원",
-            "[일이삼사오육칠팔구]?천 ?(?:[일이삼사오육칠팔구]?백)? ?원",
-            "만 ?원"
+            "[0-9][0-9,]* ?원(?! ?(?:짜리|동전))",
+            "[일이삼사오육칠팔구]?천 ?(?:[일이삼사오육칠팔구]?백)? ?원(?! ?(?:짜리|동전))",
+            "만 ?원(?! ?(?:짜리|동전))"
           ]
         }
       ],

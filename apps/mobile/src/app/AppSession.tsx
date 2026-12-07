@@ -127,6 +127,7 @@ export function AppSession({
     catalog,
     learnerFill: learner.learnerFill,
     episodeLabel: uiCopyFor(entryLanguage).catalogMap.episodeLabel,
+    missionsActive: showsTabNavigator(nav), // 진입 구간(스플래시 · 로그인 · 강제 업데이트)에서는 미션 목록을 읽지 않습니다
   });
 
   const globalProps = useGlobalProps();
