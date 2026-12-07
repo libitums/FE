@@ -5,11 +5,13 @@
 //    **그 앞의 모든 조각**(버려진 초안)을 버리고 뒤의 것만 쓴다. 한국어 답에 라틴 낱말이 필요한 일은 거의 없어 보수적으로 잡는다.
 // 2. 작별 인사(D13): 판이 이 턴에 끝나지 않으면 인사 문장(`counterpart.farewells`)을 뺀다.
 // 3. 대신 묻기(D14): 학습자가 꺼낼 목표가 남았으면 「다른 필요하신 거 있으세요?」 류(`counterpart.noOffer`)의 문장을 뺀다.
-// 말이 하나도 안 남으면 호출하는 쪽이 한 번 다시 만들고, 그래도 안 되면 혼잣말 탓이면 미션의 안전한 한 줄(`counterpart.fallback`).
+// 4. 표기(2026-12-01): HTML 태그(`<br>` — 줄바꿈 태그는 문장 경계로) · 마크다운 기호는 지우고, 한자 · 가나 등 한글 · 라틴이 아닌 글자가 든
+//    문장은 말 · 행동 조각 모두에서 버린다(QA u02: 행동 지문 「여권을 받아 确인하고」, 답 끝 `<br>`). 판이 끝나는 턴에도 거른다.
+// 말이 하나도 안 남으면 호출하는 쪽이 한 번 다시 만들고, 그래도 안 되면 혼잣말 · 비한글 탓이면 미션의 안전한 한 줄(`counterpart.fallback`).
 
 import type { Segment } from "./chat-send.contract.ts";
 import type { MissionDefinition } from "./mission-definition.ts";
-import { farewellsOf } from "./mission-guards.ts";
+import { farewellsOf, hasForeignLetter } from "./mission-guards.ts";
 
 export const defaultNoOffer = [
   "다른 필요하신",
@@ -90,7 +92,42 @@ export function stripSentences(
   return { segments: out, stripped };
 }
 
-export type CleanIssue = "monologue" | "farewell" | "offer" | "withhold";
+export type CleanIssue = "monologue" | "markup" | "foreign" | "farewell" | "offer" | "withhold";
+
+/** HTML 태그 · 마크다운 기호를 지운 글. 줄바꿈 태그는 문장 경계(앞에 마침표가 없으면 「. 」)로 바꾼다. */
+export function stripMarkup(text: string): string {
+  return text
+    .replace(/([^\s.!?。！？])\s*<br\s*\/?>\s*/gi, "$1. ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/?[a-zA-Z][^<>]*>/g, "")
+    .replace(/\*\*|__|~~|`/g, "")
+    .replace(/^\s*(?:#{1,6}|[-*•])\s+/gm, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+/** 표기 다듬기 — 태그 · 마크다운을 지우고(`markup`), 비한글 글자가 든 문장을 버린다(`foreign`). 말 · 행동 조각 모두. 빈 조각은 버린다. */
+export function stripScript(segments: readonly Segment[]): {
+  segments: Segment[];
+  markup: boolean;
+  foreign: boolean;
+} {
+  let markup = false;
+  let foreign = false;
+  const out: Segment[] = [];
+  for (const segment of segments) {
+    const plain = stripMarkup(segment.text);
+    if (plain !== segment.text.trim()) markup = true;
+    const kept = sentences(plain).filter((part) => {
+      const hit = hasForeignLetter(part);
+      if (hit) foreign = true;
+      return !hit;
+    });
+    const text = kept.join("").trim();
+    if (text !== "") out.push({ ...segment, text });
+  }
+  return { segments: out, markup, foreign };
+}
 
 /** 말 조각에서 정규식 중 하나에 걸리는 문장을 뺀다. */
 export function stripPatterns(
@@ -140,7 +177,10 @@ export function cleanReply(
   const issues: CleanIssue[] = [];
   const mono = stripMonologue(segments);
   if (mono.found) issues.push("monologue");
-  let out = mono.segments;
+  const script = stripScript(mono.segments);
+  if (script.markup) issues.push("markup");
+  if (script.foreign) issues.push("foreign");
+  let out = script.segments;
   if (!endsNow) {
     const bye = stripSentences(out, farewellsOf(mission));
     if (bye.stripped) issues.push("farewell");

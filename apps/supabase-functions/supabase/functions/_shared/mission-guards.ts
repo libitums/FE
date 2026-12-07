@@ -66,6 +66,10 @@ export function farewellRisk(mission: MissionDefinition, goalsDone: readonly str
 /** 한글 · 라틴이 아닌 글자(한자 · 가나 · 키릴 …). 숫자 · 문장 부호 · 공백은 글자가 아니라 걸리지 않는다. */
 const foreignLetter = /(?![\p{Script=Hangul}\p{Script=Latin}])\p{L}/gu;
 
+/** 한글 · 라틴이 아닌 글자가 하나라도 있는가 — 답 다듬기(`mission-reply-clean.ts`)와 교정 거르개가 같이 쓴다. */
+const foreignLetterOnce = new RegExp(foreignLetter.source, "u");
+export const hasForeignLetter = (text: string): boolean => foreignLetterOnce.test(text);
+
 /** `text`에 있고 `original`에 없는 비한글 글자. */
 export function newForeignLetters(text: string, original: string): string[] {
   const allowed = new Set(original.match(foreignLetter) ?? []);

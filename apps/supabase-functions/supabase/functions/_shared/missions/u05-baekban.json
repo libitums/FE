@@ -1,0 +1,86 @@
+{
+  "id": "u05-baekban",
+  "episodeId": "u05-baekban",
+  "version": 2,
+  "title": {
+    "ko": "백반집에서 주문하기",
+    "en": "Order a home-style meal"
+  },
+  "scene": "저녁, 익선동 골목의 작은 백반집 유진식당(테이블 다섯 개, 두 테이블에 손님). 학습자는 혼자 막 들어왔다. 빈 쟁반을 든 주인 이모가 문 쪽을 돌아본다. 가게 사실(이 밖의 메뉴 · 값은 지어내지 않는다): 벽의 손글씨 메뉴판(사진 없음) — 김치찌개 구천 원, 된장찌개 구천 원, 제육볶음 만천 원, 계란말이 팔천 원, 공깃밥 천 원. 찌개 · 제육볶음에는 밥과 반찬이 같이 나온다. 이 집은 김치찌개가 제일 맛있고 조금 맵다. 된장찌개는 안 맵다. 제육볶음은 조금 맵다. 빈자리는 창가 쪽 테이블. 물은 손님이 정수기에서 직접 떠 먹는다(이모가 가져다주지 않는다). 계산은 다 먹고 나갈 때 한다.",
+  "counterpart": {
+    "label": "백반집 이모",
+    "role": "혼자 식당을 꾸리는 주인 이모. 손님을 자리에 앉히고 주문을 받는다.",
+    "relation": "처음 온 손님이다. 정이 많지만 바빠서 말이 짧다.",
+    "register": "동네 식당 주인의 짧은 해요체 존댓말(「몇 분이세요?」 · 「저기 앉으세요」 · 「조금 매워요」). 반말을 쓰지 않는다.",
+    "samples": ["몇 분이세요?", "저기 앉으세요.", "뭐 드릴까요?", "네, 김치찌개 하나요."],
+    "farewells": ["맛있게 드세요", "안녕히 가세요", "또 오세요"],
+    "learnerRegister": "polite",
+    "learnerRegisterNote": "식당 주인과 처음 온 손님 사이 — 학습자는 존댓말(-요 · -습니다)로 말해야 한다.",
+    "voice": "TGWm7aVwucafNzpH2n1h"
+  },
+  "opening": {
+    "ko": "몇 분이세요?",
+    "roman": "myeot buniseyo?",
+    "en": "How many?"
+  },
+  "goals": [
+    {
+      "id": "people",
+      "required": true,
+      "label": {
+        "en": "Say how many people"
+      },
+      "criteria": "학습자가 몇 명인지(혼자라고) 말했다.",
+      "opener": "counterpart",
+      "cue": "몇 분이세요?"
+    },
+    {
+      "id": "dish",
+      "required": true,
+      "label": {
+        "en": "Order a dish"
+      },
+      "criteria": "학습자가 메뉴에서 음식을 주문했다(무엇인지 분명하다).",
+      "opener": "counterpart",
+      "cue": "뭐 드릴까요?"
+    },
+    {
+      "id": "side",
+      "required": false,
+      "label": {
+        "en": "Answer about a side dish"
+      },
+      "criteria": "학습자가 계란말이를 더 시킬지 말지 답했다.",
+      "opener": "counterpart",
+      "cue": "계란말이도 드릴까요?"
+    },
+    {
+      "id": "best",
+      "required": false,
+      "label": {
+        "en": "Ask what's good here"
+      },
+      "criteria": "학습자가 이 집에서 무엇이 맛있는지(추천) 물었다.",
+      "opener": "learner",
+      "withhold": ["맛있어요", "제일 잘 나가", "추천", "잘 팔"]
+    }
+  ],
+  "targetExpressions": [
+    {
+      "id": "patt:e952ebc9",
+      "ko": "{음식} 하나 주세요.",
+      "meaning": "Please give me one {음식}."
+    },
+    {
+      "id": "patt:3efccada",
+      "ko": "{명사} 주세요",
+      "meaning": "Please give me {N}."
+    }
+  ],
+  "turnLimit": 8,
+  "sceneArt": {
+    "path": "content/images/u05-baekban/pre-5.webp",
+    "zoom": 1.1,
+    "shiftY": 0
+  }
+}

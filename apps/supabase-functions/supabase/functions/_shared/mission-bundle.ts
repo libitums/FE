@@ -113,6 +113,7 @@ function feedbackPrompt(sample: MissionDefinition) {
       history: [{ role: "assistant", segments: [{ kind: "speech", text: contextSentinel }] }],
       signal: new AbortController().signal,
     },
+    "{{taught_expressions}}",
   );
   return {
     system: feedbackSystem(request),
@@ -123,6 +124,8 @@ function feedbackPrompt(sample: MissionDefinition) {
     placeholders: {
       learner_text: "이번 학습자 메시지",
       learner_l1: "학습자 언어(BCP 47), 모르면 en",
+      taught_expressions:
+        "missions[i].targetExpressions의 ko를 「」로 감싸 「, 」로 이은 것(없으면 「(none listed)」) — 교정 규칙 「배운 그대로는 틀림 아님」",
       counterpart_label: "missions[i].counterpart.label",
       counterpart_role: "missions[i].counterpart.role",
       context: "이번 메시지 앞의 최근 대화(진입 대사 포함)",
@@ -142,6 +145,8 @@ function missionEntry(mission: MissionDefinition) {
     goals: mission.goals,
     targetExpressions: mission.targetExpressions,
     turnLimit: mission.turnLimit,
+    // 대화 화면의 배경 그림(ADR-0193 D17) — 실험실 플레이어가 앱과 같은 그림을 깔게 싣습니다. 없는 미션은 칸을 두지 않습니다.
+    ...(mission.sceneArt === undefined ? {} : { sceneArt: mission.sceneArt }),
     turnSystemStable: turnSystemStable(mission, missionCounterpartBase(mission, null)),
     missionBrief: missionBrief(mission),
   };
@@ -257,6 +262,8 @@ export function buildMissionLabBundle(input: MissionLabBundleInput) {
             "턴 교정이 있는 학습자 메시지마다 {n(1부터), original(학습자 글), corrected, kind, reason(교정 조각 reason을 공백으로 이은 글 | null)}",
           transcript: "transcriptLine으로 채운 전문(진입 대사 포함)",
           learner_l1: "학습자 언어(BCP 47), 모르면 en",
+          taught_expressions:
+            "missions[i].targetExpressions의 ko를 「」로 감싸 「, 」로 이은 것(없으면 「(none listed)」) — 교정 규칙 「배운 그대로는 틀림 아님」",
         },
         // 받은 결과 → 리포트(서버 normalizeGrade · buildMissionReport). 점수는 코드가 낸다.
         report:
