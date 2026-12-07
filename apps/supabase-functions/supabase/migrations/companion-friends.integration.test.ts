@@ -23,6 +23,11 @@ const geonwooEnglish = new URL(
   "./20270130120000_companion_geonwoo_english_score.sql",
   import.meta.url,
 );
+// 다은 음성 모델 · 설정(2026-11-28) — 친구 마이그레이션을 다시 적용하면 media가 씨앗으로 돌아가므로 뒤이어 다시 적용한다.
+const voicePerCharacter = new URL(
+  "./20270121130000_companion_voice_per_character.sql",
+  import.meta.url,
+);
 const friendsJson = new URL("../../../../docs/content/companion-friends.json", import.meta.url);
 const year = new Date().getUTCFullYear();
 const adultYear = year - 30;
@@ -445,6 +450,7 @@ test("FR9. 다시 적용해도 같은 결과 · 서버용 함수는 앱이 부�
   await db.admin.query(await readFile(personaTastes, "utf8"));
   await db.admin.query(await readFile(personaPetsGames, "utf8"));
   await db.admin.query(await readFile(geonwooEnglish, "utf8"));
+  await db.admin.query(await readFile(voicePerCharacter, "utf8"));
   expect((await snapshot()).rows[0]).toEqual(before);
   await signIn(app, member);
   await expect(
