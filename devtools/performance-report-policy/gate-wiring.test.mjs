@@ -29,15 +29,9 @@ test("배선 2: 감사 명령 둘은 남아 있다", () => {
   );
 });
 
-test("배선 3: workflow의 어떤 run: 줄도 보고서 정책을 부르지 않는다", () => {
-  const runLines = readFileSync(workflowPath, "utf8")
-    .split("\n")
-    .filter((line) => /^\s*run:\s*/.test(line));
-
-  assert.deepEqual(
-    runLines.filter((line) => line.includes("performance:reports:")),
-    [],
-  );
+// `run: |`처럼 여러 줄로 쓴 명령 안에 있어도 잡히게 파일 전체를 본다.
+test("배선 3: workflow 어디에도 보고서 정책이 없다", () => {
+  assert.equal(readFileSync(workflowPath, "utf8").includes("performance:reports:"), false);
 });
 
 // 크기 천장은 남는다. 성능 쪽에서 머지를 막는 검사는 이것 하나다.
