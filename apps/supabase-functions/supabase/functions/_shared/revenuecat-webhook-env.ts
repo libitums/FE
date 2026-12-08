@@ -1,4 +1,5 @@
 // RevenueCat 웹훅 환경 값(ADR-0144). 셋 중 하나라도 없거나 URL이 https가 아니면 null — 처리기가 500으로 막습니다.
+// PostHog 키는 선택입니다 — 없어도 DB 반영은 그대로 합니다(ADR-0222).
 
 import type {
   RevenuecatWebhookEnvFrom,
@@ -20,5 +21,6 @@ export const revenuecatWebhookEnvFrom: RevenuecatWebhookEnvFrom = (read) => {
     supabaseServiceRoleKey,
     webhookAuth,
     acceptSandbox: value("REVENUECAT_ACCEPT_SANDBOX") === "true",
+    postHogKey: value("POSTHOG_PROJECT_API_KEY"),
   };
 };

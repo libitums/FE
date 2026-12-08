@@ -47,6 +47,7 @@
 |---|---|---|
 | `REVENUECAT_WEBHOOK_AUTH` | Supabase Edge Function 비밀(운영 · 개발 각각) | RevenueCat 웹훅의 Authorization 헤더 값과 같은 문자열 |
 | `REVENUECAT_ACCEPT_SANDBOX` | Supabase Edge Function 비밀 | 개발(QA) 프로젝트만 `true`. 운영은 비워 둠 |
+| `POSTHOG_PROJECT_API_KEY` | Supabase Edge Function 비밀(운영 · 개발 각각) | 웹훅이 구독 이벤트를 PostHog로 보낼 때 쓰는 앱과 같은 프로젝트 키(ADR-0222). 비면 보내지 않음 |
 | RevenueCat 공개 SDK 키 — iOS(`appl_…`) | `apps/ios/Config/RevenueCat.local.xcconfig`의 `REVENUECAT_API_KEY`(추적 안 함, `.example` 참조) → Info.plist `RevenueCatAPIKey` | 앱이 SDK를 여는 키. 비면 SDK · 구매 모듈 없음 |
 | RevenueCat 공개 SDK 키 — Android(`goog_…`) | `apps/android/app/revenuecat.properties`의 `REVENUECAT_API_KEY`(추적 안 함, `.example` 참조) → `BuildConfig.REVENUECAT_API_KEY` | 같음 — `goog_`로 시작하지 않으면 SDK를 열지 않는다(2026-11-20). 릴리스 빌드도 이 두 파일을 메인 체크아웃에서 복사한다(`/release-build` 값 파일 목록) |
 | App Store In-App Purchase Key(.p8) · Issuer ID · Key ID | RevenueCat 대시보드만 | 영수증 · 서버 알림 |

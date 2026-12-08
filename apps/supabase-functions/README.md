@@ -752,6 +752,7 @@ RevenueCat이 보내는 구독 · 구매 이벤트를 받아 우리 DB(정본)�
 (`migrations/20261129120000_subscriptions.sql`). 샌드박스는 `REVENUECAT_ACCEPT_SANDBOX=true`인 프로젝트만 반영한다.
 
 - 계약: `_shared/revenuecat-webhook.contract.ts`. 처리기 `_shared/revenuecat-webhook-handler.ts`(401 · 405 · 400 · 500 재시도 · 200 outcome).
+- PostHog(ADR-0222): DB가 상태를 바꾼 구독 이벤트만 DB가 고른 사용자 uuid로 `subscription_*` capture(`_shared/store-event-analytics.ts`). 비밀 `POSTHOG_PROJECT_API_KEY`가 없으면 보내지 않는다. 실패해도 200.
 - 배포: `supabase functions deploy revenuecat-webhook` → 비밀 두 개 → RevenueCat 대시보드 Webhook URL · 헤더 값 → 「Send test event」로 `recorded` 확인.
 - 연간 구독의 매달 엽전: `cron/subscriptions.sql`(하루 한 번). 준비 목록 전체는 [스토어 준비](../../docs/subscriptions-store-setup.md).
 

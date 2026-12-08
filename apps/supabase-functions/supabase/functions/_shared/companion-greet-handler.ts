@@ -24,6 +24,7 @@ import {
 import { cannedGreeting, type GreetingPersona, unlockGreeting } from "./companion-greet-lines.ts";
 import { greetingUserText } from "./companion-prompt.ts";
 import { greetingSystem } from "./companion-greet-system.ts";
+import { promptRevOfSystem } from "./prompt-rev.ts";
 import { generateOpener, openerLearning, openerOutcome, recordOpener } from "./companion-opener.ts";
 import { callRpc } from "./companion-rpc.ts";
 import { effectiveRomanceTier, offeredRomanceLine, romanceLine } from "./companion-safety.ts";
@@ -156,15 +157,17 @@ export function createGreetHandler(deps: GreetDeps): (request: Request) => Promi
       : await openerLearning(deps.outbound, env, caller.userId, deps.random ?? Math.random);
 
     // 인사 만들기 + 출력 검사. 어느 단계든 실패하면 정해진 인사(검사를 지나지 않은 글은 내보내지 않는다). 해금 선톡은 만들지 않는다.
-    const made = scripted
-      ? { segments: [], state: null, outcome: "scripted" }
-      : await generateOpener(llm, {
-          system: greetingSystem(body.character_id, persona, context, learning),
-          userText: greetingUserText,
-          ageBand: context.ageBand,
-          romanceLine: romance,
-          timeoutMs,
-        });
+    const system = scripted ? null : greetingSystem(body.character_id, persona, context, learning);
+    const made =
+      system === null
+        ? { segments: [], state: null, outcome: "scripted" }
+        : await generateOpener(llm, {
+            system,
+            userText: greetingUserText,
+            ageBand: context.ageBand,
+            romanceLine: romance,
+            timeoutMs,
+          });
     const { outcome } = made;
     const source: "model" | "canned" | "scripted" = scripted
       ? "scripted"
@@ -223,6 +226,10 @@ export function createGreetHandler(deps: GreetDeps): (request: Request) => Promi
         p_segments: stored,
         p_meta: {
           model: llm.model,
+          // 정해진 인사 · 해금 인사는 모델 글이 아니라서 리비전을 싣지 않습니다.
+          ...(source === "model" && system !== null
+            ? { promptRev: promptRevOfSystem(system) }
+            : {}),
           ageBand: context.ageBand,
           romanceTier: effectiveRomanceTier(context.ageBand, context.romanceTier),
           romanceLine: romance,

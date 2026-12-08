@@ -31,6 +31,7 @@ import {
 } from "./companion-prompt.ts";
 import { callRpc, isServiceKey } from "./companion-rpc.ts";
 import { effectiveRomanceTier, offeredRomanceLine, romanceLine } from "./companion-safety.ts";
+import { promptRev } from "./prompt-rev.ts";
 import { speechPrefFrom } from "./companion-speech-level.ts";
 import { openerBeat } from "./companion-story.ts";
 import { generateSuggestions, suggestionRecord } from "./companion-suggest-generate.ts";
@@ -195,6 +196,7 @@ async function proactiveOne(deps: ChatSendDeps, target: Target, force: boolean):
     p_segments: stored,
     p_meta: {
       model: llm.model,
+      promptRev: promptRev(prompt.stable),
       romanceTier: effectiveRomanceTier(context.ageBand, context.romanceTier),
       romanceLine: line,
       forced: force,
