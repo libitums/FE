@@ -5,7 +5,7 @@ CLI stdout 전체, Trace 파일, Instruments export를 보관하는 곳이 아�
 
 ## 언제 기록하는가
 
-**성능 작업을 했을 때 기록한다.** 신호가 있어 측정을 시작했고 — 번들 천장에 가까워졌거나
+**성능 작업을 했을 때 기록한다.** 신호가 있어 측정을 시작했고 — 번들이 한 PR에서 크게 늘었거나
 느려졌다는 보고가 있거나 — 실제로 잰 값이 있을 때다. 기능 PR마다 쓰지 않는다
 ([ADR-0221](../../adr/0221-performance-report-on-signal.md)).
 
@@ -13,7 +13,7 @@ CLI stdout 전체, Trace 파일, Instruments export를 보관하는 곳이 아�
 요구하던 동안 기록 563건 가운데 517건이 `미측정`을 담았다. 이미 있는 `미측정` 기록은 그대로
 두되 baseline이 아니며 성능 통과를 뜻하지 않는다.
 
-머지를 막는 성능 검사는 번들 크기 천장(`pnpm size:check`) 하나다. 수집 절차는
+성능 쪽에서 머지를 막는 검사는 없다. 번들 크기는 PR 댓글의 증감 표로 본다. 수집 절차는
 [`docs/performance-analysis.md`](../../performance-analysis.md)의 `performance:capture` 명령을
 따른다.
 

@@ -34,7 +34,7 @@ test("배선 3: workflow 어디에도 보고서 정책이 없다", () => {
   assert.equal(readFileSync(workflowPath, "utf8").includes("performance:reports:"), false);
 });
 
-// 크기 천장은 남는다. 성능 쪽에서 머지를 막는 검사는 이것 하나다.
-test("배선 4: scripts.verify가 번들 크기 천장을 본다", () => {
+// 크기 실측은 남는다. PR의 증감 댓글이 이 값으로 만들어진다. 크기로 막지는 않는다.
+test("배선 4: scripts.verify가 번들 크기를 잰다", () => {
   assert.match(readPackageJson().scripts.verify, /pnpm size:check\b/);
 });

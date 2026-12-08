@@ -158,8 +158,8 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build
         run: pnpm build
-      # 천장 검사는 산출물이 있어야 뜻이 있으므로 같은 잡에서 빌드 뒤에 돕니다. 실측은 보고용으로 남깁니다.
-      - name: Check bundle size
+      # 산출물이 있어야 잴 수 있으므로 같은 잡에서 빌드 뒤에 돕니다. 크기로 막지 않습니다 — 실측을 PR 댓글용으로 남깁니다(ADR-0221).
+      - name: Measure bundle size
         run: pnpm size:check
         env:
           BUNDLE_SIZES_OUT: bundle-sizes.json

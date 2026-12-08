@@ -34,6 +34,8 @@
 - 순수 함수는 `devtools/bundle-size/report.mjs`의 `compareSizes`와 `formatSizeReport`다. 명령줄 진입점은 `report-cli.mjs`다. 테스트는 `report.unit.test.mjs` BR1 ~ BR5다.
 
 ### D2. `size:check`는 천장만 막는다. 천장은 실측에 맞춰 올리지 않는다
+
+> ⟨2026-12-08 개정 9 — [ADR-0221](0221-performance-report-on-signal.md) D4⟩ 천장은 막지 않는다. 아래는 당시의 결정이다.
 - 넘으면 먼저 줄인다.
 - 천장을 바꾸려면 저사양 기기 첫 실행 시간 근거와 사용자 결정이 필요하다([절차](../performance/startup-ceiling.md)).
 - 「초과하면 실측에 맞춰 올린다」는 2026-10-13 규칙은 이 결정으로 끝난다.
@@ -265,3 +267,11 @@
 - 층별 분석 · 남은 레버(제안만)는 `docs/performance/reports/bundle-reduce-02.md`.
 - 바꾼 자리: `apps/mobile/src/app/App.tsx` · `AppSession.tsx` · `index.tsx` · `app-shell-frame.tsx` · `first-frame-session.tsx` ·
   `main-thread-worklets.ts` · `first-frame-session.integration.test.tsx` · 이 ADR · 위 보고서.
+
+## 개정 ⟨2026-12-08⟩ 9 — 천장은 막지 않고 참고선으로 남는다 (ADR-0221 D4, 제안)
+
+- **사용자 결정(2026-12-08)**: 스스로 정한 숫자이고 넘을 때마다 올려 왔다. 머지 게이트에서 뺀다.
+- D2 · D3을 거둔다. `size:check`는 참고선(`maxBytes`)을 넘어도 실패하지 않고 알리기만 한다. 산출물이 없을 때는 여전히 실패한다.
+- D1(PR마다 증감 보고)과 메인 스레드 그리기 틀 검사(`size:snapshots`)는 그대로다.
+- 천장에 닿아 시작한 줄이기가 세 번 있었다(개정 5 · 줄인 기록 1 · 2). 그 계기는 없어진다.
+- 저사양 기기 첫 실행 시간과 크기의 관계를 잰 값이 생기면 그 값으로 선을 다시 긋고 게이트로 되돌린다.

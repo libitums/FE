@@ -109,8 +109,8 @@ merge-base부터 `HEAD`까지에 **아직 커밋 안 한 작업 트리 변경을
 - `미측정`을 baseline 또는 성능 통과로 표현함
 
 앱 런타임 변경이 없으면 "적용 대상 아님"으로 성공한다. GitHub Actions의 Linux Verify는
-이 검사를 돌지 않는다. 성능 쪽에서 머지를 막는 것은 번들 크기 천장(`pnpm size:check`)
-하나다.
+이 검사를 돌지 않는다. 성능 쪽에서 머지를 막는 검사는 없다. 번들 크기는 PR 댓글의 증감
+표로 본다(ADR-0221).
 별도 macOS workflow는 수동
 `workflow_dispatch`와 평일 정기 `schedule`에서만 `performance:capture:smoke`를 실행한다.
 관련 PR 변경은 자동 실행하지 않으며 초기에는 비차단이다. 둘 다 원본 artifact를 올리거나

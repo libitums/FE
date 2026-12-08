@@ -43,16 +43,16 @@
 | `pnpm performance:reports:gate` | **성능 기록을 쓴 뒤 형식을 본다.** 범위를 스스로 구한다. 머지 게이트가 아니다 (ADR-0221) | 임의 범위 감사 (아래가 따로) |
 | `pnpm performance:reports:check --base <base> --head <head>` | **임의의 두 commit을 감사한다.** 소급 확인용                                           | 범위 자동 산출 (위가 따로)        |
 | `pnpm --filter @libitums/mobile performance:capture:smoke`   | iOS Host 준비부터 수집·분석·cleanup까지 native 연결 확인                               | 실기 baseline·수치 threshold      |
-| `pnpm size:check`                                            | 빌드 산출물 크기를 `devtools/bundle-size/budget.json`의 천장과 대조                    | 빌드 (먼저 `pnpm build`)          |
+| `pnpm size:check` | 빌드 산출물 크기를 재고 `devtools/bundle-size/budget.json`의 참고선과 나란히 보인다. 산출물이 없을 때만 실패한다 | 빌드 (먼저 `pnpm build`) · 크기로 막기 |
 | `pnpm test:coverage`                                         | 커버리지 측정 (숫자만 남긴다). CI는 따로 돌지 않고 테스트 잡이 `VITEST_COVERAGE=1`로 센다 | 게이트 — 퍼센트로 막지 않는다     |
 | `pnpm verify` | format:check → typecheck → lint → test → build → size:check → size:snapshots | 네이티브 빌드 · 성능 보고서 정책 |
 
 - **한 명령은 한 가지 이유로만 실패한다.** 명령이 두 가지 일을 겸하게 만들지 않는다.
   이 규칙은 **잎 명령**에 걸린다 — `verify`는 잎이 아니라 순서기라서 단계가 여럿이다.
-- **번들 크기는 PR마다 증감을 보고하고, 천장만 막는다**([ADR-0149](../adr/0149-bundle-size-ceiling-and-report.md)).
-  CI가 main 대비 증감 표를 PR 댓글 하나에 고쳐 쓴다. `size:check`는 **천장**(`budget.json`의 `maxBytes`)을 넘을
-  때만 실패한다. 천장은 실측에 맞춰 올리지 않는다 — 넘으면 먼저 줄이고, 바꾸려면 저사양 기기 첫 실행 시간 근거와
-  사용자 결정이 필요하다([절차](../performance/startup-ceiling.md)).
+- **번들 크기는 PR마다 증감을 보고하고, 막지 않는다**([ADR-0221](../adr/0221-performance-report-on-signal.md) D4).
+  CI가 main 대비 증감 표를 PR 댓글 하나에 고쳐 쓴다. `size:check`는 참고선(`budget.json`의 `maxBytes`)을
+  넘어도 실패하지 않고 알리기만 한다. 크게 늘었는지는 그 PR에서 사람이 판단한다
+  ([볼 것](../performance/startup-ceiling.md)).
 - **커버리지는 게이트가 아니다.** 무엇을 덮을지는 계층별 테스트 계획이 정하고, 퍼센트는 CI
   작업 요약에 숫자로만 남는다.
 - **`pnpm verify`가 게이트의 단일 출처다.** CI는 그 안의 잎 명령을 **잡 여럿으로 나눠 병렬로**
