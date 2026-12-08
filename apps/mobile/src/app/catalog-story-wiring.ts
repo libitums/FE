@@ -12,7 +12,12 @@ import { catalogIsStoryUnit } from "../screens/journey-map/catalog-map-story";
 import type { StoryExitStage } from "../screens/story-intro/story-intro.contract";
 import type { CatalogWiringValues } from "./catalog-cover-wiring";
 import type { CatalogLessonWiring } from "./catalog-lesson-wiring";
-import { catalogStoryFormOf, catalogStoryModelOf } from "./catalog-story";
+import {
+  catalogStoryCharacterIdOf,
+  catalogStoryCutCountOf,
+  catalogStoryFormOf,
+  catalogStoryModelOf,
+} from "./catalog-story";
 import type { NavAction } from "./nav-state";
 
 type StoryHandler = (episodeId: string, unitKey: CatalogUnitKey) => void;
@@ -50,12 +55,24 @@ export function withCatalogStory(
     setCatalogProgress((progress) => markCatalogUnitDone(progress, episodeId, unitKey));
     rememberMapCleared(episodeId, unitKey);
   };
-  // 이벤트 공통 속성 — 형식을 모르면(닿지 않는 경우) 빈 문자열입니다.
-  const base = (episodeId: string, unitKey: CatalogUnitKey) => ({
-    episodeId,
-    unitKey,
-    form: catalogStoryFormOf(episodeContent, episodeId, unitKey) ?? "",
-  });
+  // 이벤트 공통 속성 — 형식을 모르면(닿지 않는 경우) 빈 문자열입니다. 상대가 메신저 인물이면 그 id를 싣습니다(ADR-0223 D2).
+  const base = (episodeId: string, unitKey: CatalogUnitKey) => {
+    const characterId = catalogStoryCharacterIdOf(episodeContent, episodeId, unitKey);
+    return {
+      episodeId,
+      unitKey,
+      form: catalogStoryFormOf(episodeContent, episodeId, unitKey) ?? "",
+      ...(characterId === null ? {} : { characterId }),
+    };
+  };
+  // 결정 이벤트(건너뜀 · 나감 · 끝까지 봄)는 이야기 길이도 싣습니다(ADR-0223 D3). 지난 초는 sink 감싸개가 붙입니다.
+  const decision = (episodeId: string, unitKey: CatalogUnitKey) => {
+    const cutCount = catalogStoryCutCountOf(episodeContent, episodeId, unitKey);
+    return {
+      ...base(episodeId, unitKey),
+      ...(cutCount === null ? {} : { cutCount: String(cutCount) }),
+    };
+  };
   return {
     ...lesson,
     onStartCatalogUnit: (episodeId, unitKey, source) => {
@@ -86,18 +103,18 @@ export function withCatalogStory(
     // 이미 끝낸 이야기를 다시 열어 건너뛴 것은 세지 않습니다 — 인트로와 같이 처음 보는 사람의 선택만 봅니다.
     onSkipCatalogStory: (episodeId, unitKey) => {
       if (!isCatalogUnitDone(catalogProgress, episodeId, unitKey)) {
-        sink?.({ name: "episode_story_skipped", ...base(episodeId, unitKey) });
+        sink?.({ name: "episode_story_skipped", ...decision(episodeId, unitKey) });
         markDone(episodeId, unitKey);
       }
       dispatch({ type: "backToRoot" });
     },
     onFinishCatalogStory: (episodeId, unitKey) => {
-      sink?.({ name: "episode_story_completed", ...base(episodeId, unitKey) });
+      sink?.({ name: "episode_story_completed", ...decision(episodeId, unitKey) });
       markDone(episodeId, unitKey);
       dispatch({ type: "backToRoot" });
     },
     onExitCatalogStory: (episodeId, unitKey, stage) => {
-      sink?.({ name: "episode_story_exited", ...base(episodeId, unitKey), stage });
+      sink?.({ name: "episode_story_exited", ...decision(episodeId, unitKey), stage });
       dispatch({ type: "backToRoot" });
     },
   };

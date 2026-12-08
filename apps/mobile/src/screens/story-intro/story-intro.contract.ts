@@ -35,11 +35,23 @@ export type StoryIntroCopy = {
   };
 };
 
-/** 이야기 이벤트의 공통 속성 — 대사는 싣지 않습니다(ADR-0029 D14). `form`은 cuts · look · message · call. */
+/**
+ * 이야기 결정 순간의 체류 속성입니다(ADR-0223 D3) — 어느 길이의 이야기에서 얼마나 머물다 나갔나. 수는 10진 문자열입니다.
+ * `cutCount`는 그 이야기의 컷 수, `elapsedSeconds`는 이야기가 선(`*_viewed`) 뒤 지난 초(정수)입니다. 시작 시각을 모르면 키가 없습니다.
+ */
+export type StoryDwellProperties = {
+  readonly cutCount?: string;
+  readonly elapsedSeconds?: string;
+};
+/**
+ * 이야기 이벤트의 공통 속성 — 대사는 싣지 않습니다(ADR-0029 D14). `form`은 cuts · look · message · call.
+ * `characterId`는 문자 · 전화 막간의 상대가 메신저 인물일 때 그 인물 id입니다(ADR-0223 D2). 인물이 아니면 키가 없습니다.
+ */
 type StoryEventBase = {
   readonly episodeId: string;
   readonly unitKey: string;
   readonly form: string;
+  readonly characterId?: string;
 };
 
 export type StoryExitStage = "intro" | "story";
@@ -48,9 +60,10 @@ export type StoryExitStage = "intro" | "story";
 export type StoryEvent =
   | ({ readonly name: "episode_story_viewed" } & StoryEventBase)
   | ({ readonly name: "episode_story_continued" } & StoryEventBase)
-  | ({ readonly name: "episode_story_skipped" } & StoryEventBase)
-  | ({ readonly name: "episode_story_exited"; readonly stage: StoryExitStage } & StoryEventBase)
-  | ({ readonly name: "episode_story_completed" } & StoryEventBase);
+  | ({ readonly name: "episode_story_skipped" } & StoryEventBase & StoryDwellProperties)
+  | ({ readonly name: "episode_story_exited"; readonly stage: StoryExitStage } & StoryEventBase &
+      StoryDwellProperties)
+  | ({ readonly name: "episode_story_completed" } & StoryEventBase & StoryDwellProperties);
 
 export const storyIntroTestIds = {
   screen: "story-intro-screen",

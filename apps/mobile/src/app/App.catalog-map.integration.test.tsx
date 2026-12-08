@@ -593,10 +593,15 @@ test("I7. (측정) 열기 · 표지에서 나가기 · 다시 열기 · Next · 
 
   expect(events).toEqual([
     { name: "episode_intro_viewed", episodeId: "u01-water" },
-    { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro" },
+    { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro", cutCount: "6" },
     { name: "episode_intro_viewed", episodeId: "u01-water" },
     { name: "episode_intro_continued", episodeId: "u01-water", hasPrologue: true },
-    { name: "episode_prologue_completed", episodeId: "u01-water", prologueKind: "cuts" },
+    {
+      name: "episode_prologue_completed",
+      episodeId: "u01-water",
+      prologueKind: "cuts",
+      cutCount: "6",
+    },
   ]);
 });
 
@@ -624,6 +629,7 @@ test("I8. 컷 화면에서 시스템 뒤로를 누르면 맵으로 돌아가고 
     name: "episode_intro_exited",
     episodeId: "u01-water",
     stage: "prologue",
+    cutCount: "6",
   });
 });
 
@@ -714,7 +720,7 @@ test("I12b. (측정) 이미 끝낸 표지를 다시 열어 건너뛰면 skipped 
   expect(screen.getByTestId("journey-map-screen")).toBeInTheDocument();
   expect(events).toEqual([
     { name: "episode_intro_viewed", episodeId: "u01-water" },
-    { name: "episode_intro_skipped", episodeId: "u01-water" },
+    { name: "episode_intro_skipped", episodeId: "u01-water", cutCount: "6" },
     { name: "episode_intro_viewed", episodeId: "u01-water" },
   ]);
 });
@@ -750,7 +756,7 @@ test("I12. (AC2) Skip 모달의 계속 보기는 표지에 남고, 건너뛰기�
   expect(presentId("episode-banner-screen")).toBe(false);
   expect(events).toEqual([
     { name: "episode_intro_viewed", episodeId: "u01-water" },
-    { name: "episode_intro_skipped", episodeId: "u01-water" },
+    { name: "episode_intro_skipped", episodeId: "u01-water", cutCount: "6" },
   ]);
 });
 
@@ -771,7 +777,7 @@ test("I13. (AC4) 표지에서 시스템 뒤로는 맵으로 돌아가 진행을 
   }
   expect(events).toEqual([
     { name: "episode_intro_viewed", episodeId: "u01-water" },
-    { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro" },
+    { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro", cutCount: "6" },
   ]);
 
   tapCover("u01-water");

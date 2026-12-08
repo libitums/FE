@@ -21,6 +21,7 @@ import { analyticsEventSinksFrom, noAnalyticsSession } from "./analytics-events"
 import { personOnceFor } from "./companion-events";
 import { readNetworkProperties } from "./network-status";
 import { readAppVersionProperties } from "./app-version-properties";
+import { loadUiLanguage } from "./ui-language";
 
 export const postHogCoreVersion = "1.55.2" as const;
 
@@ -232,11 +233,13 @@ export const createAnalyticsSession: CreateAnalyticsSession = (config, transport
       client.identify(distinctId);
       return;
     }
+    // UI 언어(ADR-0223 D4)는 저장된 값을 식별 때마다 다시 씁니다 — 설정에서 바꾸면 다음 식별(세션 저장)에 반영됩니다.
     client.identify(distinctId, {
       $set: {
         platform: version.platform,
         appVersion: version.appVersion,
         appBuild: Number(version.appBuild),
+        uiLanguage: loadUiLanguage(),
       },
     });
   };

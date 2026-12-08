@@ -172,7 +172,7 @@ test("[SI1] Story 노드 → 말풍선 없이 시작 화면 → Start → 컷 �
     "available",
   );
   expect(story("episode_story_completed")).toEqual([
-    { name: "episode_story_completed", episodeId: EP, unitKey: "INT", form: "cuts" },
+    { name: "episode_story_completed", episodeId: EP, unitKey: "INT", form: "cuts", cutCount: "2" },
   ]);
   await vi.waitFor(() =>
     expect(saved(rpcs).some((p) => p["catalogProgress"]?.[EP]?.includes("INT"))).toBe(true),
@@ -201,7 +201,7 @@ test("[SSK1] 시작 화면 Skip → 확인 → 배너 없이 맵 · INT 기록 �
     "available",
   );
   expect(story("episode_story_skipped")).toEqual([
-    { name: "episode_story_skipped", episodeId: EP, unitKey: "INT", form: "cuts" },
+    { name: "episode_story_skipped", episodeId: EP, unitKey: "INT", form: "cuts", cutCount: "2" },
   ]);
   expect(story("episode_story_completed")).toHaveLength(0);
   await vi.waitFor(() =>
@@ -220,7 +220,14 @@ test("[SEX1] 시작 화면에서 뒤로 → 기록 없이 맵 · exited(stage in
 
   expect(screen.queryByTestId("story-intro-screen")).toBeNull();
   expect(story("episode_story_exited")).toEqual([
-    { name: "episode_story_exited", episodeId: EP, unitKey: "INT", form: "cuts", stage: "intro" },
+    {
+      name: "episode_story_exited",
+      episodeId: EP,
+      unitKey: "INT",
+      form: "cuts",
+      stage: "intro",
+      cutCount: "2",
+    },
   ]);
   expect(storyNode().getAttribute("data-status")).toBe("available");
 });

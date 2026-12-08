@@ -7,7 +7,7 @@ import type { ProgressLoadEvent } from "../../lib/progress-load-event.contract";
 import type { SafeAreaInsets } from "../../lib/safe-area";
 import type { TicketEvent } from "../tickets/tickets.contract";
 import type { RoleplayStoryEvent } from "../roleplay-story/roleplay-story.contract";
-import type { StoryEvent } from "../story-intro/story-intro.contract";
+import type { StoryDwellProperties, StoryEvent } from "../story-intro/story-intro.contract";
 
 /**
  * 표지 · 서사의 제품 사용 이벤트입니다. 필드는 문자열 · 불리언뿐입니다.
@@ -30,7 +30,7 @@ export type EpisodeIntroViewedEvent = {
 export type EpisodeIntroSkippedEvent = {
   readonly name: "episode_intro_skipped";
   readonly episodeId: string;
-};
+} & StoryDwellProperties;
 export type EpisodeIntroContinuedEvent = {
   readonly name: "episode_intro_continued";
   readonly episodeId: string;
@@ -41,14 +41,14 @@ export type EpisodeIntroExitedEvent = {
   readonly name: "episode_intro_exited";
   readonly episodeId: string;
   readonly stage: EpisodeIntroExitStage;
-};
+} & StoryDwellProperties;
 /** 표지 컷을 끝까지 본 것입니다. 옛 통화 · 메신저 · 비주얼 노벨 서사는 사라졌습니다. */
 export type EpisodePrologueCompletedKind = "cuts";
 export type EpisodePrologueCompletedEvent = {
   readonly name: "episode_prologue_completed";
   readonly episodeId: string;
   readonly prologueKind: EpisodePrologueCompletedKind;
-};
+} & StoryDwellProperties;
 export type EpisodeContentRefreshedEvent = {
   readonly name: "episode_content_refreshed";
   readonly manifest: "updated" | "unchanged" | "invalid";
