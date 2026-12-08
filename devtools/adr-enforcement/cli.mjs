@@ -25,11 +25,21 @@ const adrs = readdirSync(adrDir)
   .map((name) => parseAdr(name, readFileSync(path.join(adrDir, name), "utf8")));
 
 // 문서는 강제 수단이 아니고, 이 도구 자신의 테스트는 예시 번호를 담고 있어 뺍니다.
-const tracked = execFileSync("git", ["grep", "-l", "-I", "-E", "ADR-[0-9]{1,4}", "--", "."], {
-  cwd: repoRoot,
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-})
+// `git grep`은 찾은 것이 없으면 1로 끝납니다. 그것은 오류가 아니라 「인용 없음」입니다.
+function grepAdrFiles() {
+  try {
+    return execFileSync("git", ["grep", "-l", "-I", "-E", "ADR-[0-9]{1,4}", "--", "."], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (error) {
+    if (error.status === 1) return "";
+    throw error;
+  }
+}
+
+const tracked = grepAdrFiles()
   .split("\n")
   .filter(
     (file) => file && !file.startsWith("docs/") && !file.startsWith("devtools/adr-enforcement/"),

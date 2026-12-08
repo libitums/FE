@@ -11,7 +11,7 @@ export function classifyPath(path) {
   if (
     /\.(test|spec)\.[cm]?[jt]sx?$/.test(path) ||
     /(^|\/)(e2e|HostTests|androidTest)\//.test(path) ||
-    /\/src\/test\//.test(path) ||
+    /(^|\/)src\/test\//.test(path) ||
     /Tests?\.(swift|kt)$/.test(path)
   ) {
     return "test";
@@ -24,7 +24,7 @@ export function classifyPath(path) {
 /** 글에서 ADR 번호를 뽑습니다. 네 자리로 맞춥니다. */
 export function extractAdrNumbers(text) {
   const found = new Set();
-  for (const match of text.matchAll(/ADR-(\d{1,4})(?!\d)/g)) {
+  for (const match of text.matchAll(/\bADR-(\d{1,4})(?!\d)/g)) {
     found.add(match[1].padStart(4, "0"));
   }
   return [...found];

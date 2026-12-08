@@ -15,6 +15,7 @@ test("AE1. 경로를 테스트 · 검사 도구 · CI · 그 밖으로 가른다
   assert.equal(classifyPath("apps/landing/e2e/try.spec.ts"), "test");
   assert.equal(classifyPath("apps/ios/HostTests/StoreTests.swift"), "test");
   assert.equal(classifyPath("apps/android/app/src/test/java/a/B.kt"), "test");
+  assert.equal(classifyPath("src/test/java/a/B.kt"), "test");
   // 검사 도구의 테스트는 테스트입니다.
   assert.equal(classifyPath("devtools/bundle-size/budget.unit.test.mjs"), "test");
   assert.equal(classifyPath("devtools/ui-copy-literals/check.mjs"), "tool");
@@ -28,6 +29,9 @@ test("AE2. 글에서 ADR 번호를 뽑아 네 자리로 맞춘다", () => {
   assert.deepEqual(extractAdrNumbers("ADR-0149 D2, ADR-21, 다시 ADR-0149"), ["0149", "0021"]);
   assert.deepEqual(extractAdrNumbers("ADR-12345"), []);
   assert.deepEqual(extractAdrNumbers("결정 0149"), []);
+  // 다른 낱말의 일부는 인용이 아닙니다. 한글 뒤에 붙은 것은 인용입니다.
+  assert.deepEqual(extractAdrNumbers("QUADR-0001"), []);
+  assert.deepEqual(extractAdrNumbers("이것은ADR-0001의"), ["0001"]);
 });
 
 // AE3 — 제목과 상태를 읽습니다. 상태 줄의 굵은 표시 · 날짜 · 설명은 버립니다.
