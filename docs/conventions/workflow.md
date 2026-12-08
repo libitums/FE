@@ -43,6 +43,7 @@
 | `pnpm performance:reports:gate`                              | **지금 이 브랜치가 CI의 보고서 정책을 통과하나.** 범위를 스스로 구한다                 | 임의 범위 감사 (아래가 따로)      |
 | `pnpm performance:reports:check --base <base> --head <head>` | **임의의 두 commit을 감사한다.** 소급 확인용                                           | 범위 자동 산출 (위가 따로)        |
 | `pnpm --filter @libitums/mobile performance:capture:smoke`   | iOS Host 준비부터 수집·분석·cleanup까지 native 연결 확인                               | 실기 baseline·수치 threshold      |
+| `pnpm adr:enforcement` | ADR마다 테스트 · 검사 도구 · CI의 인용을 세어 요약을 찍는다. `--write`는 `docs/adr/enforcement.md`를 다시 쓴다 | 검사 — 실패하지 않는다 |
 | `pnpm size:check`                                            | 빌드 산출물 크기를 `devtools/bundle-size/budget.json`의 천장과 대조                    | 빌드 (먼저 `pnpm build`)          |
 | `pnpm test:coverage`                                         | 커버리지 측정 (숫자만 남긴다). CI는 따로 돌지 않고 테스트 잡이 `VITEST_COVERAGE=1`로 센다 | 게이트 — 퍼센트로 막지 않는다     |
 | `pnpm verify`                                                | format:check → typecheck → lint → test → build → size:check → performance:reports:gate | 네이티브 빌드                     |
