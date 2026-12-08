@@ -129,34 +129,17 @@ test("CW2. CI가 도는 검사 가운데 verify 밖의 게이트가 없다", () 
   );
 });
 
-// CW3 — 정책 게이트는 base와 head를 환경 변수로 받습니다. 그 둘이 빠지면 게이트가 비교할
-// 대상을 잃고 조용히 통과합니다.
-test("CW3. 정책 게이트 단계가 POLICY_BASE·POLICY_HEAD를 받는다", () => {
-  const index = workflowText.indexOf("run: pnpm performance:reports:gate");
-  assert.notEqual(index, -1, "performance:reports:gate를 부르는 단계를 찾을 수 없습니다");
-
-  // 그 단계가 끝나는 자리(다음 `- name:`/`- uses:` 또는 잡 끝)까지가 이 단계의 블록입니다.
-  const rest = workflowText.slice(index);
-  const end = rest.search(/\n\s*-\s*(?:name|uses):|\n\w/);
-  const stepBlock = end === -1 ? rest : rest.slice(0, end);
-
-  assert.match(stepBlock, /POLICY_BASE\s*:/);
-  assert.match(stepBlock, /POLICY_HEAD\s*:/);
-});
-
-// CW4 — 정책 잡은 base~head 사이의 변경 목록을 읽으므로 얕은 체크아웃이면 못 셉니다.
-test("CW4. 정책 잡이 전체 이력을 받는다", () => {
-  const policyJob = workflowText.slice(workflowText.indexOf("  policy:"));
-
-  assert.match(policyJob, /fetch-depth:\s*0/);
+// CW3 · CW4 — 성능 보고서 정책 잡을 보던 검사였습니다. 그 잡은 없어졌습니다 (ADR-0221).
+test("CW3. CI가 성능 보고서 정책을 부르지 않는다", () => {
+  assert.equal(workflowText.includes("performance:reports:"), false);
 });
 
 // CW5 — 크기 검사는 산출물이 있어야 뜻이 있습니다. 빌드와 같은 잡에 있어야 합니다.
 test("CW5. 번들 크기 검사가 빌드와 같은 잡에 있다", () => {
-  const buildJob = workflowText.slice(
-    workflowText.indexOf("  build:"),
-    workflowText.indexOf("  policy:"),
-  );
+  const start = workflowText.indexOf("\n  build:");
+  const next = workflowText.slice(start + 1).search(/\n {2}[\w-]+:\n/);
+  const buildJob =
+    next === -1 ? workflowText.slice(start) : workflowText.slice(start, start + 1 + next);
 
   assert.match(buildJob, /pnpm build/);
   assert.match(buildJob, /pnpm size:check/);

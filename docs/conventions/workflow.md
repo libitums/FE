@@ -37,15 +37,15 @@
 | `pnpm bundle:host`                                           | `build` + 호스트로 사본 복사                                                           | 네이티브 빌드                     |
 | `pnpm bundle:android`                                        | UI package·mobile 빌드 + Android 자산 복사                                             | 네이티브 빌드                     |
 | `pnpm test:android-bundle`                                   | Android 자산 복사 통합 테스트                                                          | Android SDK 빌드                  |
-| `pnpm test`                                                  | UI package, mobile, Storybook의 자동 테스트와 보고서 정책                              | native 수동 확인                  |
+| `pnpm test`                                                  | UI package, mobile, Storybook의 자동 테스트와 감사 도구의 테스트                              | native 수동 확인                  |
 | `pnpm storybook:lynx`                                        | Lynx Web bundle watch + Storybook dev server (`localhost:6006`)                        | native host 검증                  |
 | `pnpm storybook:lynx:build`                                  | Lynx Web bundle + 정적 Storybook 생성                                                  | dev server 유지                   |
-| `pnpm performance:reports:gate`                              | **지금 이 브랜치가 CI의 보고서 정책을 통과하나.** 범위를 스스로 구한다                 | 임의 범위 감사 (아래가 따로)      |
+| `pnpm performance:reports:gate` | **성능 기록을 쓴 뒤 형식을 본다.** 범위를 스스로 구한다. 머지 게이트가 아니다 (ADR-0221) | 임의 범위 감사 (아래가 따로) |
 | `pnpm performance:reports:check --base <base> --head <head>` | **임의의 두 commit을 감사한다.** 소급 확인용                                           | 범위 자동 산출 (위가 따로)        |
 | `pnpm --filter @libitums/mobile performance:capture:smoke`   | iOS Host 준비부터 수집·분석·cleanup까지 native 연결 확인                               | 실기 baseline·수치 threshold      |
 | `pnpm size:check`                                            | 빌드 산출물 크기를 `devtools/bundle-size/budget.json`의 천장과 대조                    | 빌드 (먼저 `pnpm build`)          |
 | `pnpm test:coverage`                                         | 커버리지 측정 (숫자만 남긴다). CI는 따로 돌지 않고 테스트 잡이 `VITEST_COVERAGE=1`로 센다 | 게이트 — 퍼센트로 막지 않는다     |
-| `pnpm verify`                                                | format:check → typecheck → lint → test → build → size:check → performance:reports:gate | 네이티브 빌드                     |
+| `pnpm verify` | format:check → typecheck → lint → test → build → size:check → size:snapshots | 네이티브 빌드 · 성능 보고서 정책 |
 
 - **한 명령은 한 가지 이유로만 실패한다.** 명령이 두 가지 일을 겸하게 만들지 않는다.
   이 규칙은 **잎 명령**에 걸린다 — `verify`는 잎이 아니라 순서기라서 단계가 여럿이다.
@@ -102,10 +102,10 @@
 1. 브랜치를 판다. **`main`에 직접 push하지 않는다.**
 2. PR 전 로컬에서 `pnpm verify`를 돌린다. **이 한 줄이 CI 잡의 검사 단계 전부다** —
    따로 돌릴 검사는 없다.
-3. 사용자 대면 기능을 바꿨다면 영향 시나리오의 분석 기록을
-   `docs/performance/reports/`에 같은 PR로 남긴다. 수집기가 없는 동안의 `미측정` 기록은
-   허용하지만 baseline이나 성능 통과로 세지 않는다
-   ([ADR-0018 D9](../adr/0018-lynx-performance-analysis-boundary.md)).
+3. 성능 작업을 했다면 — 신호가 있어 실제로 쟀다면 — 분석 기록을
+   `docs/performance/reports/`에 남긴다. 기능 PR마다 쓰지 않고, 재지 않은 값을 `미측정`으로
+   채운 기록을 새로 만들지 않는다
+   ([ADR-0221](../adr/0221-performance-report-on-signal.md)).
 4. PR을 올리고 diff를 **사람이 읽는다.** 구현 상당 부분을 에이전트가 만들기 때문에
    이 지점이 구조적으로 필요하다.
 5. **squash로 머지한다.** `main`의 커밋 하나 = PR 하나여야 `git revert <sha>` 하나로
@@ -129,9 +129,9 @@
   ([ADR-0010 D4](../adr/0010-convention-docs-and-design-done-criteria.md)).
 - 화면을 추가하거나 흐름을 바꾸는 변경 → `docs/e2e/`의 해당 흐름 파일을 같은 PR에서 고친다
   ([ADR-0006 D6](../adr/0006-command-interface-and-test-layers.md)).
-- 사용자 대면 기능을 추가하거나 바꾸는 변경 → `docs/performance/reports/`의 영향 시나리오
-  기록을 같은 PR에서 추가·갱신한다
-  ([ADR-0018 D9](../adr/0018-lynx-performance-analysis-boundary.md)).
+- 성능 작업(신호가 있어 실제로 잰 변경) → `docs/performance/reports/`에 기록을 남긴다.
+  기능 변경마다 쓰지 않는다
+  ([ADR-0221](../adr/0221-performance-report-on-signal.md)).
 - 결정을 바꾸는 변경 → ADR을 고친다. 새 번호를 붙일지 제자리에서 고칠지는
   [ADR-0010 D10](../adr/0010-convention-docs-and-design-done-criteria.md)이 정한다.
 - **ADR을 고치는 변경 → 그 ADR을 링크한 `docs/conventions/`·`docs/screens.md` 자리를
