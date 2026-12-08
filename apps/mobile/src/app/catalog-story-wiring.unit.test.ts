@@ -41,3 +41,51 @@ test("SW3. 나가면 지도로 간다", () => {
   story.onExitCatalogStory("u01", "INT", "story");
   expect(dispatch).toHaveBeenCalledWith({ type: "backToRoot" });
 });
+
+// 분석 속성(ADR-0223 D2 · D3): 문자 · 전화 막간의 상대가 메신저 인물이면 그 id를, 결정 이벤트는 컷 수를 싣는다.
+function storyWiring(story: unknown) {
+  const sink = vi.fn();
+  const args = {
+    episodeContent: {
+      catalog: [
+        { id: "u06", status: "ready", version: "v1", episode: { units: [{ id: "INT", story }] } },
+      ],
+    },
+    catalogSections: [],
+    catalogProgress: {},
+    setCatalogProgress: vi.fn(),
+    dispatch: vi.fn(),
+    episodeIntroEventSink: sink,
+    learnerFill: {},
+  } as unknown as CatalogStoryWiringArgs;
+  return { story: withCatalogStory({} as unknown as CatalogLessonWiring, args), sink };
+}
+
+test("SW4. 문자 막간의 상대가 성을 뺀 인물 이름이면 그 인물 id와 컷 수를 싣는다", () => {
+  const { story, sink } = storyWiring({
+    form: "message",
+    cuts: [{}, {}, {}],
+    chat: { counterpart: "도윤", turns: [{}] },
+  });
+  story.onFinishCatalogStory("u06", "INT");
+  expect(sink).toHaveBeenCalledWith({
+    name: "episode_story_completed",
+    episodeId: "u06",
+    unitKey: "INT",
+    form: "message",
+    characterId: "doyun",
+    cutCount: "3",
+  });
+});
+
+test("SW5. 전화 막간의 상대가 인물이 아니면(가게) characterId 키가 없다", () => {
+  const { story, sink } = storyWiring({
+    form: "call",
+    cuts: [{}],
+    call: { counterpart: "익선 게스트하우스", lines: [{}] },
+  });
+  story.onExitCatalogStory("u06", "INT", "story");
+  const [event] = sink.mock.calls[0] as [Record<string, unknown>];
+  expect(event).not.toHaveProperty("characterId");
+  expect(event).toMatchObject({ name: "episode_story_exited", form: "call", cutCount: "1" });
+});

@@ -11,6 +11,7 @@ import type { StoryCallView } from "../screens/story-call/story-call.contract";
 import type { StoryIntroView } from "../screens/story-intro/story-intro.contract";
 import { storyChatViewOf } from "../screens/story-messenger/story-messenger";
 import type { StoryChatView } from "../screens/story-messenger/story-messenger.contract";
+import { COMPANION_CHARACTERS } from "../screens/messenger-chat/companion-roster";
 import type { EpisodeContent } from "./episode-content";
 
 export type CatalogStoryModel = {
@@ -45,6 +46,34 @@ export function catalogStoryFormOf(
   unitKey: CatalogUnitKey,
 ): string | null {
   return storyOf(content, episodeId, unitKey)?.story.form ?? null;
+}
+
+/**
+ * 문자 · 전화 막간의 상대가 메신저 인물이면 그 인물 id — 분석 이벤트가 씁니다(ADR-0223 D2). 콘텐츠의 상대는 표시 이름이라
+ * 인물 이름 그대로이거나 성을 뺀 이름이면 같은 인물로 봅니다(ex. 「도윤」 → 한도윤). 인물이 아니면(가게 · 단역) `null`.
+ */
+export function catalogStoryCharacterIdOf(
+  content: EpisodeContent,
+  episodeId: string,
+  unitKey: CatalogUnitKey,
+): string | null {
+  const story = storyOf(content, episodeId, unitKey)?.story;
+  const counterpart = story?.chat?.counterpart ?? story?.call?.counterpart;
+  if (counterpart === undefined) return null;
+  const name = counterpart.trim();
+  const found = COMPANION_CHARACTERS.find(
+    (character) => character.name === name || character.name.slice(1) === name,
+  );
+  return found?.id ?? null;
+}
+
+/** 이야기 유닛의 컷 수(문자 · 전화도 컷으로 정규화한 수) — 분석 이벤트가 씁니다(ADR-0223 D3). 이야기가 아니면 `null`. */
+export function catalogStoryCutCountOf(
+  content: EpisodeContent,
+  episodeId: string,
+  unitKey: CatalogUnitKey,
+): number | null {
+  return storyOf(content, episodeId, unitKey)?.story.cuts.length ?? null;
 }
 
 /** 준비된 구획의 이야기 유닛이 아니거나 그릴 컷이 없으면 `null`. */

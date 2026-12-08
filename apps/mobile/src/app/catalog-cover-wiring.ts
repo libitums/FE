@@ -124,12 +124,19 @@ export function catalogCoverWiring(args: CatalogCoverWiringArgs): CatalogCoverWi
     rememberMapCleared(episodeId, CATALOG_INTRO_KEY);
   };
 
+  // 표지 결정 이벤트(건너뜀 · 나감 · 끝까지 봄)는 컷 수를 싣습니다(ADR-0223 D3). 지난 초는 sink 감싸개가 붙입니다.
+  const coverCutCount = (episodeId: string) => {
+    const model = catalogCoverModelOf(episodeContent, catalogSections, episodeId, learnerFill);
+    return model === null ? {} : { cutCount: String(model.cuts.length) };
+  };
+
   // 표지 컷 끝: 이벤트 → 진행 기록 순서입니다. 이동하지 않습니다 — 배너가 닫힐 때 `onCloseCatalogCover`가 합니다.
   const recordCoverDone = (episodeId: string): void => {
     episodeIntroEventSink?.({
       name: "episode_prologue_completed",
       episodeId,
       prologueKind: "cuts",
+      ...coverCutCount(episodeId),
     });
     markIntroDone(episodeId);
   };
@@ -157,13 +164,22 @@ export function catalogCoverWiring(args: CatalogCoverWiringArgs): CatalogCoverWi
       dispatch({ type: "push", screen: { name: "catalog-cover", episodeId } });
     },
     onExitCatalogCover: (episodeId, stage) => {
-      episodeIntroEventSink?.({ name: "episode_intro_exited", episodeId, stage });
+      episodeIntroEventSink?.({
+        name: "episode_intro_exited",
+        episodeId,
+        stage,
+        ...coverCutCount(episodeId),
+      });
       dispatch({ type: "back" });
     },
     // 이미 끝낸 표지를 다시 열어 건너뛴 것은 세지 않습니다 — 건너뛰기 비율은 처음 보는 사람의 선택만 봅니다.
     onSkipCatalogCover: (episodeId) => {
       if (!isCatalogUnitDone(catalogProgress, episodeId, CATALOG_INTRO_KEY)) {
-        episodeIntroEventSink?.({ name: "episode_intro_skipped", episodeId });
+        episodeIntroEventSink?.({
+          name: "episode_intro_skipped",
+          episodeId,
+          ...coverCutCount(episodeId),
+        });
         markIntroDone(episodeId);
       }
       dispatch({ type: "back" });

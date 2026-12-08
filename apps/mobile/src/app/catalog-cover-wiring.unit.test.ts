@@ -168,7 +168,12 @@ describe("튜토리얼(u00) 표지 이벤트", () => {
     const finished = harness();
     finished.wiring.onFinishCatalogCoverCuts("u00-tutorial");
     expect(finished.sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_prologue_completed", episodeId: "u00-tutorial", prologueKind: "cuts" },
+      {
+        name: "episode_prologue_completed",
+        episodeId: "u00-tutorial",
+        prologueKind: "cuts",
+        cutCount: "6",
+      },
     ]);
     const updater = finished.setCatalogProgress.mock.calls[0]?.[0] as (
       p: CatalogProgress,
@@ -178,7 +183,7 @@ describe("튜토리얼(u00) 표지 이벤트", () => {
     const skipped = harness();
     skipped.wiring.onSkipCatalogCover("u00-tutorial");
     expect(skipped.sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_intro_skipped", episodeId: "u00-tutorial" },
+      { name: "episode_intro_skipped", episodeId: "u00-tutorial", cutCount: "6" },
     ]);
   });
 
@@ -199,7 +204,12 @@ describe("onFinishCatalogCoverCuts · onCloseCatalogCover", () => {
     wiring.onFinishCatalogCoverCuts("u01-water");
 
     expect(sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_prologue_completed", episodeId: "u01-water", prologueKind: "cuts" },
+      {
+        name: "episode_prologue_completed",
+        episodeId: "u01-water",
+        prologueKind: "cuts",
+        cutCount: "6",
+      },
     ]);
     expect(setCatalogProgress).toHaveBeenCalledTimes(1);
     expect(dispatch).not.toHaveBeenCalled();
@@ -229,7 +239,7 @@ describe("onExitCatalogCover", () => {
     wiring.onExitCatalogCover("u01-water", "prologue");
 
     expect(sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_intro_exited", episodeId: "u01-water", stage: "prologue" },
+      { name: "episode_intro_exited", episodeId: "u01-water", stage: "prologue", cutCount: "6" },
     ]);
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "back" }]);
     expect(setCatalogProgress).not.toHaveBeenCalled();
@@ -243,7 +253,7 @@ describe("onExitCatalogCover", () => {
     wiring.onExitCatalogCover("u01-water", "intro");
 
     expect(sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro" },
+      { name: "episode_intro_exited", episodeId: "u01-water", stage: "intro", cutCount: "6" },
     ]);
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "back" }]);
     expect(setCatalogProgress).not.toHaveBeenCalled();
@@ -257,7 +267,7 @@ describe("onSkipCatalogCover", () => {
     wiring.onSkipCatalogCover("u01-water");
 
     expect(sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_intro_skipped", episodeId: "u01-water" },
+      { name: "episode_intro_skipped", episodeId: "u01-water", cutCount: "6" },
     ]);
     expect(setCatalogProgress).toHaveBeenCalledTimes(1);
     expect(dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "back" }]);
@@ -296,7 +306,7 @@ describe("이미 끝낸 표지의 건너뛰기", () => {
     wiring.onSkipCatalogCover("u01-water");
 
     expect(sink.mock.calls.map(([event]) => event)).toEqual([
-      { name: "episode_intro_skipped", episodeId: "u01-water" },
+      { name: "episode_intro_skipped", episodeId: "u01-water", cutCount: "6" },
     ]);
   });
 });

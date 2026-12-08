@@ -36,8 +36,9 @@ const eventsOf = (calls: readonly Call[]): BatchEvent[] =>
   calls.flatMap((call) => (JSON.parse(call.init.body) as { batch: BatchEvent[] }).batch);
 
 const androidTriple = { platform: "android", appVersion: "1.2.0", appBuild: "12" };
-// 사람 속성의 appBuild는 숫자다 — 코호트가 빌드 번호를 크기로 비교할 수 있게.
-const androidPerson = { platform: "android", appVersion: "1.2.0", appBuild: 12 };
+// 사람 속성의 appBuild는 숫자다 — 코호트가 빌드 번호를 크기로 비교할 수 있게. UI 언어도 같은 식별에 실린다(ADR-0223 D4) —
+// 저장값이 없으면 영어.
+const androidPerson = { platform: "android", appVersion: "1.2.0", appBuild: 12, uiLanguage: "en" };
 const unknownTriple = { platform: "unknown", appVersion: "unknown", appBuild: "unknown" };
 
 function stubAndroidHost(appVersion: unknown = { platform: "android", name: "1.2.0", build: 12 }) {
@@ -159,6 +160,26 @@ test("AV-I6. 식별이 앱 버전 셋을 사람 속성($set)으로 보낸다", a
   expect(identify[0]?.properties).toMatchObject(androidTriple);
 });
 
+test("AV-I12. 저장된 UI 언어가 식별의 사람 속성 uiLanguage로 간다(ADR-0223 D4)", async () => {
+  stubAndroidHost();
+  vi.stubGlobal("NativeModules", {
+    NetworkStatusModule: { current: () => "wifi:unmetered" },
+    StorageModule: {
+      get: (key: string) => (key === "libitum.ui.language" ? "ja" : null),
+      set: () => {},
+      remove: () => {},
+    },
+  });
+  const { calls, transport } = fakeTransport();
+  const session = createAnalyticsSession(config, transport);
+
+  session.user?.identify("u-1");
+  await vi.waitFor(() => expect(eventsOf(calls).length).toBeGreaterThan(0));
+
+  const identify = eventsOf(calls).find((event) => event.event === "$identify");
+  expect(identify?.properties.$set).toMatchObject({ uiLanguage: "ja" });
+});
+
 test("AV-I7. 다른 버전으로 다시 식별하면 새 값이 $set으로 간다 — 마지막 값이 이긴다", async () => {
   const appVersion = { platform: "android", name: "1.2.0", build: 12 };
   stubAndroidHost(appVersion);
@@ -177,7 +198,7 @@ test("AV-I7. 다른 버전으로 다시 식별하면 새 값이 $set으로 간�
     .map((event) => event.properties.$set);
   expect(sets).toStrictEqual([
     androidPerson,
-    { platform: "android", appVersion: "1.3.0", appBuild: 13 },
+    { platform: "android", appVersion: "1.3.0", appBuild: 13, uiLanguage: "en" },
   ]);
 });
 
