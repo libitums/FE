@@ -10,7 +10,7 @@ const targets = [
   { path: "packages/ui-lynx/dist", maxBytes: 600_000 },
 ];
 
-test("BR1. 대상마다 main 크기 · 이 PR 크기 · 증감 · 천장까지 남은 양을 낸다", () => {
+test("BR1. 대상마다 main 크기 · 이 PR 크기 · 증감 · 참고선까지 남은 양을 낸다", () => {
   const rows = compareSizes({
     targets,
     base: { "apps/mobile/dist/main.lynx.bundle": 4_800_000, "packages/ui-lynx/dist": 560_000 },
@@ -77,7 +77,7 @@ test("BR4. 증감이 0이면 「변화 없음」, main을 모르면 「main 기�
   assert.match(unknown, /main 기록 없음/);
 });
 
-test("BR5. 천장을 넘은 대상은 표에서 바로 보이게 표시한다", () => {
+test("BR5. 참고선을 넘은 대상은 표에서 바로 보이게 표시한다", () => {
   const text = formatSizeReport(
     compareSizes({
       targets: [targets[1]],
@@ -86,7 +86,7 @@ test("BR5. 천장을 넘은 대상은 표에서 바로 보이게 표시한다", 
     }),
     { baseRef: "abc1234" },
   );
-  assert.match(text, /천장 초과/);
+  assert.match(text, /참고선 넘음/);
 });
 
 test("BR6. 비교 기준 커밋을 몰라도 main 크기가 있으면 증감 보고라 적고, 커밋은 알 때만 붙인다(리뷰 #443)", () => {

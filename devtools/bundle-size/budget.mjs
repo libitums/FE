@@ -52,6 +52,15 @@ export function evaluateBundleBudget({ targets, sizes }) {
 }
 
 /**
+ * 검사를 실패로 끝낼 위반만 고릅니다. 산출물이 없는 것만 실패입니다 — 빌드를 돌리지 않고
+ * 지나가는 길은 여전히 막습니다. 참고선(`maxBytes`)을 넘은 것은 알리기만 합니다: 넘을
+ * 때마다 선을 올려 왔고 막은 적이 없었습니다(ADR-0221 D4).
+ */
+export function blockingViolations(violations) {
+  return violations.filter((violation) => violation.status === "missing");
+}
+
+/**
  * 사람이 읽을 크기입니다. 소수점 한 자리까지만 적어 표가 흔들리지 않게 합니다.
  *
  * 숫자가 아닌 값은 전부 「없음」으로 적습니다. 이 파일은 타입 검사가 없는 `.mjs`라, 크기를

@@ -7,7 +7,7 @@ import { formatBytes } from "./budget.mjs";
 export const REPORT_MARKER = "<!-- bundle-size-report -->";
 
 /**
- * 대상마다 main(`base`) · 이 PR(`head`) 크기와 증감, 천장(`maxBytes`)까지 남은 양을 냅니다.
+ * 대상마다 main(`base`) · 이 PR(`head`) 크기와 증감, 참고선(`maxBytes`)까지 남은 양을 냅니다.
  * `base`나 그 안의 값이 없으면 증감은 `null`입니다 — main 기록이 없을 때도 보고는 섭니다.
  */
 export function compareSizes({ targets, base, head }) {
@@ -36,7 +36,7 @@ function deltaText(deltaBytes) {
 function headroomText({ headroomBytes }) {
   if (headroomBytes === null) return "없음";
   return headroomBytes < 0
-    ? `**천장 초과 ${formatBytes(-headroomBytes)}**`
+    ? `**참고선 넘음 ${formatBytes(-headroomBytes)}**`
     : formatBytes(headroomBytes);
 }
 
@@ -48,10 +48,10 @@ export function formatSizeReport(rows, { baseRef }) {
     "",
     // 비교했는지는 main 크기가 한 줄이라도 있는가로 정합니다 — 기준 커밋은 알 때만 덧붙입니다(리뷰 #443).
     rows.some((row) => row.baseBytes !== null)
-      ? `main${baseRef ? `(\`${baseRef}\`)` : ""} 대비 이 PR의 증감입니다. 막는 것은 천장뿐입니다 — 천장은 저사양 기기 첫 실행 시간으로 정합니다(ADR-0149).`
-      : "main 크기 기록을 찾지 못해 증감 없이 크기만 보입니다. 막는 것은 천장뿐입니다(ADR-0149).",
+      ? `main${baseRef ? `(\`${baseRef}\`)` : ""} 대비 이 PR의 증감입니다. 크기로 머지를 막지 않습니다 — 크게 늘었으면 이 PR에서 판단하십시오(ADR-0221).`
+      : "main 크기 기록을 찾지 못해 증감 없이 크기만 보입니다. 크기로 머지를 막지 않습니다(ADR-0221).",
     "",
-    "| 대상 | main | 이 PR | 증감 | 천장까지 |",
+    "| 대상 | main | 이 PR | 증감 | 참고선까지 |",
     "|---|--:|--:|--:|--:|",
   ];
   for (const row of rows) {

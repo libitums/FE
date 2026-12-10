@@ -78,29 +78,29 @@ CLI stdout을 그대로 그 경로로 redirect하지 않는다. 먼저 로컬에
 원본 JSON/NDJSON 캡처와 검토 전 stdout은 커밋하지 않는다. 양식과 기록 전 확인 항목은
 [`docs/performance/reports/README.md`](performance/reports/README.md)에 있다.
 
-사용자 대면 기능을 추가하거나 바꾸는 PR은 영향 시나리오의 기록을 같은 PR에 남긴다.
-수집기가 없는 1단계에도 보고서를 생략하지 않고 `미측정` 사유와 다시 측정할 조건을 쓴다.
-이 기록은 baseline이나 성능 통과 증거가 아니다. 뼈대와 첫 화면의 과거 누락도 같은 규칙으로
-소급 기록하며 당시 자료에 없는 성능 수치는 만들지 않는다(ADR-0018 D9).
+기록은 성능 작업을 했을 때 남긴다. 기능 PR마다 쓰지 않고, 재지 않은 값을 `미측정`으로
+채운 기록을 새로 만들지 않는다
+([ADR-0221](adr/0221-performance-report-on-signal.md)). 이미 있는 `미측정` 기록은
+baseline이나 성능 통과 증거가 아니다.
 
 ### 보고서 정책 검사
 
-로컬에서도 CI와 같은 스크립트로 확인한다. 명령은 둘이고 **범위를 구하는 방법만** 다르다.
+**머지 게이트가 아니다**(ADR-0221). `pnpm verify`와 CI는 이 검사를 돌지 않는다. 기록을 쓴
+뒤 형식을 확인할 때 손으로 부른다. 명령은 둘이고 **범위를 구하는 방법만** 다르다.
 
 ```sh
 pnpm performance:reports:gate                                # 지금 이 브랜치. 범위를 스스로 구한다
 pnpm performance:reports:check --base <base> --head <head>   # 임의의 두 commit을 감사한다
 ```
 
-게이트는 `pnpm verify`의 **마지막 단계**이기도 하다 — `verify`를 돌렸으면 이미 돈 것이고,
-따로 부르는 것은 정책만 빨리 다시 보고 싶을 때다. 게이트의 범위는 `origin/main`과의
+게이트의 범위는 `origin/main`과의
 merge-base부터 `HEAD`까지에 **아직 커밋 안 한 작업 트리 변경을 합친 것**이라, 보고서를
 쓰기 전에 런타임 파일을 고쳐 두면 커밋 전에도 걸린다
 ([ADR-0021 D2](adr/0021-performance-report-ci-automation.md)).
 
-테스트 파일을 제외한 `apps/mobile/src/**` 또는 `apps/ios/**` 변경에는 README가 아닌
-`docs/performance/reports/*.md` 변경이 하나 이상 필요하다. 변경된 보고서에 다음 문제가
-있으면 종료 코드 1을 반환한다.
+검사는 테스트 파일을 제외한 `apps/mobile/src/**` 또는 `apps/ios/**` 변경에 README가 아닌
+`docs/performance/reports/*.md` 변경이 있는지도 보지만, 게이트가 아니므로 참고용이다.
+변경된 보고서에 다음 문제가 있으면 종료 코드 1을 반환한다.
 
 - 파일명 또는 첫 H1 제목에 날짜가 있음
 - 상태·대상 commit·기기·OS·Lynx SDK·빌드 메타데이터나 필수 절이 없음
@@ -109,8 +109,8 @@ merge-base부터 `HEAD`까지에 **아직 커밋 안 한 작업 트리 변경을
 - `미측정`을 baseline 또는 성능 통과로 표현함
 
 앱 런타임 변경이 없으면 "적용 대상 아님"으로 성공한다. GitHub Actions의 Linux Verify는
-모든 PR과 `main` push에서 **`pnpm verify` 하나**를 실행하고, 정책 검사는 그 마지막
-단계로 함께 돈다 — PR base/head는 `POLICY_BASE`·`POLICY_HEAD` 환경변수로 준다.
+이 검사를 돌지 않는다. 성능 쪽에서 머지를 막는 검사는 없다. 번들 크기는 PR 댓글의 증감
+표로 본다(ADR-0221).
 별도 macOS workflow는 수동
 `workflow_dispatch`와 평일 정기 `schedule`에서만 `performance:capture:smoke`를 실행한다.
 관련 PR 변경은 자동 실행하지 않으며 초기에는 비차단이다. 둘 다 원본 artifact를 올리거나

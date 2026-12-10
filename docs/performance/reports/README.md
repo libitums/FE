@@ -5,22 +5,17 @@ CLI stdout 전체, Trace 파일, Instruments export를 보관하는 곳이 아�
 
 ## 언제 기록하는가
 
-`apps/mobile/src/` 또는 사용자가 관찰하는 `apps/ios/` 동작을 바꾸는 기능 PR마다 영향받는
-시나리오 기록을 하나 이상 같은 PR에 추가하거나 갱신한다. 화면 뼈대도 예외가 아니다.
-문서·테스트·devtools만 바꾸고 앱 런타임과 번들에 영향을 주지 않는 PR에는 적용하지 않는다
-([ADR-0018 D9](../../adr/0018-lynx-performance-analysis-boundary.md)).
+**성능 작업을 했을 때 기록한다.** 신호가 있어 측정을 시작했고 — 번들이 한 PR에서 크게 늘었거나
+느려졌다는 보고가 있거나 — 실제로 잰 값이 있을 때다. 기능 PR마다 쓰지 않는다
+([ADR-0221](../../adr/0221-performance-report-on-signal.md)).
 
-과거 런타임 수집기가 없던 변경도 기록을 생략하지 않는다. 얻지 못한 값은 `미측정`과
-이유를 적는다. **미측정 기록은 baseline이 아니며 성능 통과를 뜻하지 않는다.** iOS
-수집기가 연결된 뒤에는 영향 시나리오의 측정을 `미측정`으로 대체할 수 없다. 수집 절차는
+**재지 않았으면 쓰지 않는다.** `미측정` 기록을 새로 만들지 않는다. 변경마다 기록을
+요구하던 동안 기록 563건 가운데 517건이 `미측정`을 담았다. 이미 있는 `미측정` 기록은 그대로
+두되 baseline이 아니며 성능 통과를 뜻하지 않는다.
+
+성능 쪽에서 머지를 막는 검사는 없다. 번들 크기는 PR 댓글의 증감 표로 본다. 수집 절차는
 [`docs/performance-analysis.md`](../../performance-analysis.md)의 `performance:capture` 명령을
 따른다.
-
-Linux Verify는 이 의무를 모든 PR과 `main` push에서 자동 검사한다. 테스트 파일(테스트 디렉터리와
-공용 헬퍼 자리 `test-helpers/` 포함)을 제외한
-`apps/mobile/src/**` 또는 `apps/ios/**` 변경에 이 README가 아닌 보고서 Markdown 변경이
-없으면 실패한다. CI는 보고서를 대신 만들거나 커밋하지 않는다
-([ADR-0021 D1·D2](../../adr/0021-performance-report-ci-automation.md)).
 
 ## 파일 규칙
 
@@ -42,9 +37,8 @@ baseline을 여러 번 측정하면 scenario·device를 같게 두고 `01`, `02`
 
 ## 정책 검사
 
-**PR 전 검사는 `pnpm verify`가 이미 돈다** — 정책 게이트가 그 마지막 단계다. 정책만
-따로 다시 보고 싶으면 게이트를 직접 부른다. 비교할 두 commit을 지정해 소급 감사할
-때는 아래쪽 명령을 쓴다.
+**머지 게이트가 아니다.** `pnpm verify`와 CI는 이 검사를 돌지 않는다. 기록을 쓴 뒤 형식을
+확인하고 싶을 때 손으로 부른다.
 
 ```sh
 pnpm performance:reports:gate                                # 지금 이 브랜치. 범위를 스스로 구한다
@@ -56,7 +50,7 @@ pnpm performance:reports:check --base <base> --head <head>   # 임의의 두 com
 
 검사는 다음을 확인한다.
 
-- 사용자 관찰 가능 앱 변경과 보고서 변경이 같은 diff에 있는가
+- 사용자 관찰 가능 앱 변경과 보고서 변경이 같은 diff에 있는가 (게이트가 아니므로 참고용이다)
 - 파일명과 첫 H1 제목에 날짜가 없고 날짜가 본문에만 있는가
 - 상태, 대상 commit, 기기, OS, Lynx SDK, 빌드와 실행 조건·시나리오·분석 결과·해석 또는
   제한 사항·결론과 후속이 있는가

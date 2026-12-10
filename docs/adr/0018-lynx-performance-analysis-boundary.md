@@ -177,6 +177,9 @@ sampling, 실패 정책을 먼저 결정해야 한다. 지금 CLI와 공유 기�
 
 ### D9. 사용자 대면 기능 change는 분석 기록을 같은 PR에 남긴다
 
+> ⟨2026-12-08 개정 — [ADR-0221](0221-performance-report-on-signal.md)⟩ 기록은 성능 작업을
+> 했을 때만 쓴다. `미측정` 기록을 새로 만들지 않는다. 아래는 당시의 결정이다.
+
 `apps/mobile/src/` 또는 사용자가 관찰하는 `apps/ios/` 동작을 바꾸는 change는 영향받는
 시나리오의 분석 기록을 `docs/performance/reports/`에 하나 이상 추가하거나 갱신한다.
 화면 뼈대도 첫 기능 경계이므로 예외가 아니다. 문서·테스트·devtools만 바꾸고 앱 런타임과

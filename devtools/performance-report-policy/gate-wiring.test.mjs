@@ -7,50 +7,34 @@ const packageJsonPath = fileURLToPath(new URL("../../package.json", import.meta.
 const workflowPath = fileURLToPath(new URL("../../.github/workflows/verify.yml", import.meta.url));
 
 function readPackageJson() {
-  const text = readFileSync(packageJsonPath, "utf8");
-  return JSON.parse(text);
+  return JSON.parse(readFileSync(packageJsonPath, "utf8"));
 }
 
-function readWorkflowText() {
-  return readFileSync(workflowPath, "utf8");
-}
-
-test("배선 1: scripts.verify가 performance:reports:gate를 부른다", () => {
-  const packageJson = readPackageJson();
-
-  assert.match(packageJson.scripts.verify, /pnpm performance:reports:gate\b/);
+// 변경마다 보고서를 요구했더니 기록 563건 가운데 517건이 「미측정」을 담았다. 보고서 정책은 머지
+// 게이트가 아니라 성능 작업을 할 때 손으로 부르는 감사 도구다 (ADR-0221).
+test("배선 1: scripts.verify가 보고서 정책을 부르지 않는다", () => {
+  assert.doesNotMatch(readPackageJson().scripts.verify, /performance:reports:/);
 });
 
-test("배선 2: scripts['performance:reports:gate']가 gate.mjs를 가리킨다", () => {
-  const packageJson = readPackageJson();
+test("배선 2: 감사 명령 둘은 남아 있다", () => {
+  const { scripts } = readPackageJson();
 
   assert.match(
-    packageJson.scripts["performance:reports:gate"] ?? "",
+    scripts["performance:reports:gate"] ?? "",
     /devtools\/performance-report-policy\/gate\.mjs\b/,
+  );
+  assert.match(
+    scripts["performance:reports:check"] ?? "",
+    /devtools\/performance-report-policy\/check\.mjs\b/,
   );
 });
 
-test("배선 3: workflow의 어떤 run: 줄도 performance:reports:check를 부르지 않는다", () => {
-  const workflowText = readWorkflowText();
-  const runLines = workflowText.split("\n").filter((line) => /^\s*run:\s*/.test(line));
-
-  const offendingLines = runLines.filter((line) => line.includes("performance:reports:check"));
-
-  assert.deepEqual(offendingLines, []);
+// `run: |`처럼 여러 줄로 쓴 명령 안에 있어도 잡히게 파일 전체를 본다.
+test("배선 3: workflow 어디에도 보고서 정책이 없다", () => {
+  assert.equal(readFileSync(workflowPath, "utf8").includes("performance:reports:"), false);
 });
 
-// CI가 잡 여럿으로 나뉘면서 게이트는 `pnpm verify` 안이 아니라 자기 잡에서 직접 돈다.
-// 이 테스트가 보는 것은 여전히 같다 — 게이트를 부르는 단계가 base·head를 받는가.
-test("배선 4: workflow가 게이트를 부르고 그 단계에 POLICY_BASE·POLICY_HEAD를 준다", () => {
-  const workflowText = readWorkflowText();
-  const index = workflowText.indexOf("run: pnpm performance:reports:gate");
-
-  assert.notEqual(index, -1, "performance:reports:gate를 실행하는 run: 줄을 찾을 수 없다");
-
-  const rest = workflowText.slice(index);
-  const end = rest.search(/\n\s*-\s*(?:name|uses):|\n\w/);
-  const stepBlock = end === -1 ? rest : rest.slice(0, end);
-
-  assert.match(stepBlock, /POLICY_BASE\s*:/);
-  assert.match(stepBlock, /POLICY_HEAD\s*:/);
+// 크기 실측은 남는다. PR의 증감 댓글이 이 값으로 만들어진다. 크기로 막지는 않는다.
+test("배선 4: scripts.verify가 번들 크기를 잰다", () => {
+  assert.match(readPackageJson().scripts.verify, /pnpm size:check\b/);
 });

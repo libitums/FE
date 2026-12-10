@@ -158,8 +158,8 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build
         run: pnpm build
-      # 천장 검사는 산출물이 있어야 뜻이 있으므로 같은 잡에서 빌드 뒤에 돕니다. 실측은 보고용으로 남깁니다.
-      - name: Check bundle size
+      # 산출물이 있어야 잴 수 있으므로 같은 잡에서 빌드 뒤에 돕니다. 크기로 막지 않습니다 — 실측을 PR 댓글용으로 남깁니다(ADR-0221).
+      - name: Measure bundle size
         run: pnpm size:check
         env:
           BUNDLE_SIZES_OUT: bundle-sizes.json
@@ -239,21 +239,3 @@ jobs:
       - name: Check Gradle output for Kotlin metadata mismatch
         if: ${{ steps.decide.outputs.build == 'true' }}
         run: node devtools/android-build/check-gradle-log.mjs "$RUNNER_TEMP/gradle-android.log"
-
-  policy:
-    name: Performance report policy
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      # 정책은 base와 head 사이의 변경 목록을 읽으므로 전체 이력이 필요합니다.
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Check performance report policy
-        run: pnpm performance:reports:gate
-        env:
-          POLICY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          POLICY_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}

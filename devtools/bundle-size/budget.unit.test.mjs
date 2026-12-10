@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { evaluateBundleBudget, formatBytes, parseBudget } from "./budget.mjs";
+import { blockingViolations, evaluateBundleBudget, formatBytes, parseBudget } from "./budget.mjs";
 
 const targets = [
   { path: "a.bundle", maxBytes: 1000 },
@@ -67,4 +67,23 @@ test("BS5. 크기를 kB 한 자리로 적고 숫자가 아닌 값은 「없음�
   assert.equal(formatBytes(undefined), "없음");
   assert.equal(formatBytes(Number.NaN), "없음");
   assert.equal(formatBytes("779615"), "없음");
+});
+
+// BS6 — 참고선을 넘은 것은 막지 않습니다. 넘을 때마다 선을 올려 왔고 막은 적이 없었습니다
+// (ADR-0221 D4). 산출물이 없는 것은 여전히 막습니다 — 빌드 없이 지나가는 길입니다.
+test("BS6. 실패로 끝내는 것은 산출물이 없을 때뿐이다", () => {
+  const { violations } = evaluateBundleBudget({
+    targets,
+    sizes: new Map([["a.bundle", 5000]]),
+  });
+
+  assert.deepEqual(
+    violations.map((violation) => violation.status),
+    ["over", "missing"],
+  );
+  assert.deepEqual(
+    blockingViolations(violations).map((violation) => violation.path),
+    ["b.js"],
+  );
+  assert.deepEqual(blockingViolations(violations.filter((v) => v.status === "over")), []);
 });
