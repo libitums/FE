@@ -48,7 +48,8 @@ export type RevenuecatWebhookEnvName =
   | "SUPABASE_URL"
   | "SUPABASE_SERVICE_ROLE_KEY"
   | "REVENUECAT_WEBHOOK_AUTH"
-  | "REVENUECAT_ACCEPT_SANDBOX";
+  | "REVENUECAT_ACCEPT_SANDBOX"
+  | "POSTHOG_PROJECT_API_KEY";
 
 export type RevenuecatWebhookEnv = {
   readonly supabaseUrl: string;
@@ -57,6 +58,8 @@ export type RevenuecatWebhookEnv = {
   readonly webhookAuth: string;
   /** 샌드박스 이벤트도 DB에 반영하는가 — 개발 프로젝트(QA)만 `true`. */
   readonly acceptSandbox: boolean;
+  /** 앱과 같은 PostHog 프로젝트 키입니다. 없으면 구독 이벤트를 PostHog로 보내지 않습니다(ADR-0222). */
+  readonly postHogKey: string | null;
 };
 
 export type RevenuecatWebhookEnvFrom = (
@@ -69,6 +72,8 @@ export type RevenuecatWebhookLogEntry = {
   readonly outcome: string;
   readonly type?: string;
   readonly environment?: string;
+  /** PostHog로 보낸 결과입니다. 보낼 이벤트가 아니거나 키가 없으면 싣지 않습니다. */
+  readonly analytics?: "sent" | "failed";
 };
 
 export type RevenuecatWebhookDeps = {

@@ -39,8 +39,8 @@ import { applyTranslation } from "./chat-send-translate.ts";
 import { outputChecker, recoverReply, startFollowUps, withheld } from "./chat-send-turn-recover.ts";
 import { chooseBranch, nextTopicState, topicStateFrom } from "./companion-branching.ts";
 import { STREAM_ERRORS, type StreamErrorCode } from "./companion-contract/index.ts";
-import { systemSplit } from "./companion-llm.ts";
-import { companionSystemPrompt, type PromptInput } from "./companion-prompt.ts";
+import type { PromptInput } from "./companion-prompt.ts";
+import { revisedSystemPrompt } from "./prompt-rev.ts";
 import { eligibleBeats, pickStory } from "./companion-story.ts";
 import { crisisResourcesFor, outputCheckRequired } from "./companion-safety.ts";
 import type { SegmentDelta } from "./companion-segments.ts";
@@ -91,7 +91,7 @@ export async function runTurn(context: TurnContext): Promise<TurnOutcome> {
     story: story.text,
     romanceTier,
   };
-  const prompt = companionSystemPrompt(promptInput);
+  const prompt = revisedSystemPrompt(promptInput);
   const withUsage = (assistant: Record<string, unknown>) => withUsageMeta(assistant, context.usage);
   const finisher = turnFinisher(context, moderation);
   const { finish, sendState, done } = finisher;
@@ -111,9 +111,8 @@ export async function runTurn(context: TurnContext): Promise<TurnOutcome> {
   sendTurnStart(context);
   const abort = new AbortController();
   const history = historyFrom(turn);
-  const system = `${prompt.stable}${systemSplit}${prompt.dynamic}`;
   const directive = turnDirective(context.story, branch.directive, persona, turnSpeech(turn));
-  let reply = startReply(context, history, system, abort, directive);
+  let reply = startReply(context, history, prompt.system, abort, directive);
   // 추천 답변 칩을 그대로 보냈으면 피드백 모델을 부르지 않는다(칩은 이미 자연스러운 문장). 고쳐 보냈거나 직접 입력 · 지난 칩이면 보통처럼.
   // 주간 순위 단어(`chat-send-chat-words.ts`)는 입력 검사를 지난 메시지만 센다 — 같은 카드 · 같은 `correction`에 실린다.
   let inputPassed: (allowed: boolean) => void = () => {};
@@ -201,7 +200,7 @@ export async function runTurn(context: TurnContext): Promise<TurnOutcome> {
       follow.stop();
       const again = await recoverReply(context, {
         history,
-        system,
+        system: prompt.system,
         abort,
         check,
         category: output.category,
@@ -244,6 +243,7 @@ export async function runTurn(context: TurnContext): Promise<TurnOutcome> {
         segments,
         meta: {
           model: llm.model,
+          promptRev: prompt.rev,
           ageBand,
           romanceTier,
           romanceLine: line,

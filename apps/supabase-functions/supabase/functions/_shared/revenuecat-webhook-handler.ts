@@ -8,6 +8,7 @@ import type {
   RevenuecatWebhookLogEntry,
 } from "./revenuecat-webhook.contract.ts";
 import { serviceKeyHeaders } from "./service-key.ts";
+import { captureStoreEvent, storeAnalyticsEvent } from "./store-event-analytics.ts";
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -70,8 +71,18 @@ export const createRevenuecatWebhookHandler: CreateRevenuecatWebhookHandler =
         body: JSON.stringify({ p_event: event }),
       });
       if (response.status < 200 || response.status >= 300) return done(500, "db_failed", tags);
-      const result = JSON.parse(await response.text()) as { outcome?: unknown } | null;
-      return done(200, typeof result?.outcome === "string" ? result.outcome : "applied", tags);
+      const result = JSON.parse(await response.text()) as {
+        outcome?: unknown;
+        userId?: unknown;
+      } | null;
+      const outcome = typeof result?.outcome === "string" ? result.outcome : "applied";
+      const userId = typeof result?.userId === "string" ? result.userId : null;
+      // PostHog 실패는 200을 바꾸지 않습니다. 500을 돌려주면 RevenueCat이 다시 보내고, DB는 `duplicate`로 거르니 이벤트만 끝내 빠집니다.
+      const analytics =
+        env.postHogKey === null ? null : storeAnalyticsEvent(event, outcome, userId);
+      if (analytics === null || env.postHogKey === null) return done(200, outcome, tags);
+      const sent = await captureStoreEvent(outbound, env.postHogKey, analytics);
+      return done(200, outcome, { ...tags, analytics: sent ? "sent" : "failed" });
     } catch {
       return done(500, "db_failed", tags);
     }

@@ -13,6 +13,7 @@ const env: RevenuecatWebhookEnv = {
   supabaseServiceRoleKey: "sb_secret_x",
   webhookAuth: "Bearer rc-secret",
   acceptSandbox: false,
+  postHogKey: null,
 };
 const event = {
   id: "evt-1",
@@ -58,6 +59,9 @@ describe("SB-W4 환경 값", () => {
     expect(
       revenuecatWebhookEnvFrom(read({ ...full, REVENUECAT_ACCEPT_SANDBOX: "yes" }))?.acceptSandbox,
     ).toBe(false);
+    expect(
+      revenuecatWebhookEnvFrom(read({ ...full, POSTHOG_PROJECT_API_KEY: " phc_x " }))?.postHogKey,
+    ).toBe("phc_x");
   });
   test("하나라도 없거나 http면 null", () => {
     for (const key of Object.keys(full)) {
@@ -127,5 +131,88 @@ describe("SB-W5 처리기", () => {
       log: () => {},
     });
     expect((await broken(post({ event }))).status).toBe(500);
+  });
+});
+
+describe("SB-W6 구독 이벤트를 PostHog로 (ADR-0222)", () => {
+  const userId = "00000000-0000-4000-8000-0000000000a1";
+  const withKey = { ...env, postHogKey: "phc_test" };
+
+  test("키가 있고 DB가 반영했으면 DB 다음에 PostHog capture 한 번 — 사용자 uuid가 distinct_id", async () => {
+    const { handler, calls, log } = setup(
+      200,
+      JSON.stringify({ outcome: "activated", userId }),
+      withKey,
+    );
+    const response = await handler(
+      post({ event: { ...event, period_type: "TRIAL", store: "APP_STORE" } }),
+    );
+    expect(response.status).toBe(200);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.url).toBe("https://us.i.posthog.com/i/v0/e/");
+    expect(JSON.parse(calls[1]?.body ?? "{}")).toEqual({
+      api_key: "phc_test",
+      event: "subscription_started",
+      distinct_id: userId,
+      properties: {
+        source: "revenuecat",
+        revenuecatType: "INITIAL_PURCHASE",
+        environment: "production",
+        productId: "duru.premium.monthly.v1",
+        store: "APP_STORE",
+        periodType: "TRIAL",
+      },
+      timestamp: "1970-01-01T00:00:00.001Z",
+    });
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "activated", analytics: "sent" }),
+    );
+  });
+
+  test("키가 없거나, 사용자를 못 찾았거나, 반영 안 된 결과면 DB만 부른다", async () => {
+    const cases: [RevenuecatWebhookEnv, Record<string, unknown>][] = [
+      [env, { outcome: "activated", userId }],
+      [withKey, { outcome: "unknown_user", userId: null }],
+      [withKey, { outcome: "stale", userId }],
+      [withKey, { outcome: "duplicate", userId: null }],
+    ];
+    for (const [withEnv, body] of cases) {
+      const run = setup(200, JSON.stringify(body), withEnv);
+      expect((await run.handler(post({ event }))).status).toBe(200);
+      expect(run.calls, JSON.stringify(body)).toHaveLength(1);
+    }
+  });
+
+  test("엽전 팩은 보내지 않고(앱이 보냄), 고객 지원 환불은 subscription_refunded", async () => {
+    const coins = setup(200, JSON.stringify({ outcome: "coins_granted", userId }), withKey);
+    await coins.handler(post({ event: { ...event, type: "NON_RENEWING_PURCHASE" } }));
+    expect(coins.calls).toHaveLength(1);
+    const refund = setup(200, JSON.stringify({ outcome: "revoked", userId }), withKey);
+    await refund.handler(
+      post({ event: { ...event, type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT" } }),
+    );
+    expect(JSON.parse(refund.calls[1]?.body ?? "{}")).toMatchObject({
+      event: "subscription_refunded",
+    });
+  });
+
+  test("PostHog가 실패해도 200 — RevenueCat이 다시 보내지 않게", async () => {
+    const calls: OutboundRequest[] = [];
+    const log = vi.fn<(entry: RevenuecatWebhookLogEntry) => void>();
+    const handler = createRevenuecatWebhookHandler({
+      env: withKey,
+      outbound: async (request) => {
+        calls.push(request);
+        if (request.url.includes("posthog")) throw new Error("network");
+        return { status: 200, text: async () => JSON.stringify({ outcome: "expired", userId }) };
+      },
+      log,
+    });
+    const response = await handler(post({ event: { ...event, type: "EXPIRATION" } }));
+    expect(response.status).toBe(200);
+    expect(calls).toHaveLength(2);
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: "expired", analytics: "failed" }),
+    );
   });
 });

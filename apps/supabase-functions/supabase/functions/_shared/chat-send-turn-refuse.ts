@@ -10,6 +10,7 @@ import { systemSplit } from "./companion-llm.ts";
 import type { RefusalStage } from "./companion-llm-prompts.ts";
 import { companionSystemPrompt, type PromptInput } from "./companion-prompt.ts";
 import { effectiveRomanceTier } from "./companion-safety.ts";
+import { promptRev } from "./prompt-rev.ts";
 
 export function turnRefuser(
   context: TurnContext,
@@ -39,6 +40,7 @@ export function turnRefuser(
         assistantMessageId: context.assistantMessageId,
         meta: {
           model: llm.model,
+          promptRev: promptRev(companionSystemPrompt(input.promptInput).stable),
           romanceTier: effectiveRomanceTier(gate.ageBand, gate.romanceTier),
           romanceLine: turnRomanceLine(context),
           trial: turn.trial,
